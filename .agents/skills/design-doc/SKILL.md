@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与基线发版。
 license: MIT
 metadata:
-  version: "10.28"
+  version: "10.29"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -99,7 +99,7 @@ compatibility: 需能访问 ued/ 目录
 
 1. 已分配编码 **MUST NOT** 删除或复用；放弃走作废。
 2. 编码 ID/类型码永不就地改；`正式`/`草案` 标题与已正式业务含义不就地改**语义**（通道见 [锁定矩阵](references/object-model.md#锁定矩阵mandatory)）；不改含义的维护走 [维护性变更](references/workflows/maintenance-change.md)，不改状态与修订号。
-3. 未入**当前**产品基线（或基线 revision 落后）的内容 **MUST NOT** 作为实现依据。
+3. **产品基线是实现范围的唯一权威。** 代码改动（含测试、配置）**MUST** 只覆盖**当前**基线 `items` 中、revision 对齐的细项；未入基线或 revision 落后的内容 **MUST NOT** 实现。设计已定稿但未入基线，不构成实现依据。编辑代码前 **MUST** 通过 [编码准入门禁](references/workflows/before-code-change.md#编码准入门禁mandatory)；准入与人类介入点见同文件。
 4. 语义引用只用细项/文档编码，**MUST NOT** 用章节编号；跨文件路径以 `./` 或 `../` 开头。
 5. `ued/` **MUST NOT** 含可执行实现代码（算法/契约/状态机可以）。
 6. 高风险生命周期与基线动作 **MUST** 经人确认（Checkpoint）；AI **MUST NOT** 自行定稿或 `--bump-product`。
@@ -152,7 +152,7 @@ python3 .agents/skills/design-doc/scripts/tests/run_fixtures.py
 - **系统根 `ued/README.md` 要产品版本或基线吗？** → 不要；由各子系统各自持有  
 - **编码怎么分？** → [allocate-and-lock.md](references/workflows/allocate-and-lock.md)  
 - **能改正式标题/含义吗？** → 语义不能就地改；不改含义的措辞维护走 [maintenance-change.md](references/workflows/maintenance-change.md)，其余见锁定矩阵与 allocate-and-lock  
-- **定稿要升基线吗？** → 定稿不自动写基线；Checkpoint 5 首份基线有漂移问 PATCH，非首份仅 revision 落后问 PATCH、成员进出问 MINOR/MAJOR  
+- **定稿要升基线吗？** → 定稿不自动写基线；Checkpoint 5 首份基线有漂移问 PATCH，非首份仅 revision 落后问 PATCH、成员进出问 MINOR/MAJOR。B / C 闭环内定稿与基线动作必须同次确认、不得拆开，基线动作未决则不改代码  
 - **正式就能实现吗？** → 还须在当前基线 `items` 且 revision 对齐  
 - **加功能只写 L4/L5？** → 已有上层则先 [change-feature.md](references/workflows/change-feature.md) 向上核对  
 - **改功能/修 bug 直接改代码？** → 有 `ued/` 或项目声明采用本技能时否；先过 [Gate](references/workflows/before-code-change.md)  

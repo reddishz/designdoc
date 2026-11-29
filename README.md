@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.28-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.29-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.2-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -40,6 +40,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.29 | 明确 B / C 闭环顺序：解冻确认不作为定稿确认；定稿与基线动作同次确认、不拆开；基线动作未决则不改代码；有运行版本展示时与 `full_version` 核对。不改设计语义，检查器无变化 |
 | v10.28 | 新增《信息安全威胁分析（STRIDE）》：适用条件、六类威胁、分析步骤（含验证缓解措施）、与 RSK / Safety / 可靠性的边界；评审增信息安全威胁审查入口；L3《安全架构概要》与 L4 模板增入口提示；不新增类型、属性或检查器规则 |
 | v10.27 | 借鉴 ATAM（CMU/SEI-2000-TR-004）完善设计论证与评审（不引入评估流程、不新增类型）：ADR 后果增质量目标影响与权衡边界；涉及架构决策或质量目标的 RSK 写明决策、质量响应与判断理由；L3 评审增重要性 × 感知风险提示；NFR 口径补 ATAM 场景概念映射；检查器无变更 |
 | v10.26 | 借鉴 SQuaRE（25030 / 25019 / 25002）完善质量需求概念与评审：L6 追溯矩阵为选用汇总（列可裁剪）；MET 评价依据可来自 AC / EVAL / 外部监控（引用按关系语义区分）；新增《质量术语与质量需求的目标实体》；评审增目标实体与条件、MET 评价路径、矩阵与引用一致三项；SCN `预期结果` 选填；检查器无变更 |
