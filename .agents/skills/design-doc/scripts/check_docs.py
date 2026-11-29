@@ -5615,6 +5615,28 @@ def _print_instantiated(tpl: str, segment: Optional[str]) -> int:
     return 0
 
 
+def release_target_version(checker: "DesignDocChecker") -> str:
+    """应用版本号：当前基线 `full_version` 去掉前缀 `v`（只读）。
+
+    单一作用域：按 README `产品版本` 定位当前基线；缺基线或 tip 不合法时抛错。
+    """
+    if yaml is None:
+        raise RuntimeError("需要 PyYAML（pip install pyyaml）")
+    if not checker.docs:
+        checker.scan_docs()
+    scopes = checker._scope_dirs_with_product()
+    if not scopes:
+        raise RuntimeError("未找到作用域根 README 的 `产品版本`（须为 vX.Y）")
+    scope, pv, _ = scopes[0]
+    bpath = find_baseline_dir(scope) / f"{pv}.yaml"
+    if not bpath.is_file():
+        raise RuntimeError(f"缺少当前基线 baselines/{pv}.yaml，无法给出应用版本号")
+    fv = effective_full_version(load_baseline(bpath))
+    if not FULL_VERSION_RE.match(fv):
+        raise RuntimeError(f"{bpath.name} 的 full_version 不合法：{fv!r}")
+    return fv[1:]
+
+
 def main() -> int:
     """命令行入口。"""
     import argparse
@@ -5650,6 +5672,8 @@ def main() -> int:
     parser.add_argument("--host", action="append", choices=["cursor"], default=[],
                         help="启用宿主适配检查（可重复）。默认不检查任何宿主专用文件；"
                              "cursor：检查 .cursor/rules/design-doc-bootstrap.mdc")
+    parser.add_argument("--print-release-version", action="store_true",
+                        help="只读输出当前基线 full_version 去掉前缀 v（单行）。不读取应用代码")
     parser.add_argument("--cross-scope-deps", action="store_true",
                         help="系统根只读跨作用域细项 `依赖` 检查（跨子系统成环与"
                              "目标状态）；须以 -p ued 在系统根运行，配合 system-design-doc 审查")
@@ -5665,6 +5689,14 @@ def main() -> int:
 
     checker = DesignDocChecker(args.path, glossary_path=args.glossary,
                                hosts=args.host or ())
+
+    if args.print_release_version:
+        try:
+            print(release_target_version(checker))
+        except RuntimeError as exc:
+            print(f"❌ {exc}", file=sys.stderr)
+            return 1
+        return 0
 
     if args.bump_product:
         if sum(bool(x) for x in (args.patch, args.minor, args.major)) > 1:
@@ -5682,6 +5714,10 @@ def main() -> int:
             return 1
         for out in outs:
             print(f"✅ 已写入产品基线：{out}")
+        if outs:
+            target = effective_full_version(load_baseline(outs[0]))
+            print(f"📌 定基线完成。应用版本号现为 {target[1:]}。"
+                  "此时应把应用对外版本号更新为该值；本工具不读取、不写入应用代码。")
         return 0
 
     if args.cross_scope_deps:

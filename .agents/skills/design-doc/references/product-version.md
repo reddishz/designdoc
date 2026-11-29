@@ -11,7 +11,8 @@
 | 用途 | 形态 | 例子 |
 |------|------|------|
 | README `产品版本`、基线**文件名**、`product_version` 字段 | 两段 `vX.Y` | `v5.26`、`baselines/v5.26.yaml` |
-| 当前 tip、`full_version`、`prev`、软件展示、EVAL 精确对照 | SemVer `vX.Y.Z` | `v5.26.2`、`prev: v5.25.3` |
+| 当前 tip、`full_version`、`prev`、EVAL 精确对照 | SemVer `vX.Y.Z` | `v5.26.2`、`prev: v5.25.3` |
+| 应用对外版本号（见[据文档实现与产品基线](#据文档实现与产品基线)） | `X.Y.Z`（`full_version` 去掉 `v`） | `5.26.2` |
 
 **MUST NOT** 按 `vX.Y.Z` 再建基线文件（禁止一 patch 一文件）。`full_version` 的前两段 **MUST** 与本文件 `product_version` 一致。
 
@@ -196,7 +197,14 @@ items:
 
 改功能/修缺陷须先走 [before-code-change.md](workflows/before-code-change.md)。实现门禁见 [implement-from-design.md](workflows/implement-from-design.md)：目标细项 MUST `正式` 且出现在**当前** `baselines/{产品版本}.yaml` 的 `items` 中，且 revision 对齐（落后则先 PATCH）。新编码未入基线 → **MUST NOT** 实现：首份基线先 PATCH 同步当前工作集（不是成员变更审批）；已有前驱的基线 MUST 立新基线后再实现。
 
-**运行中版本展示（SHOULD）**：发运或改行为时，SHOULD 使 `--version` / 启动日志 / 关于页等可见版本与当前基线 `full_version`（`vX.Y.Z`）一致；与 git SHA 正交。设计文档 **MUST NOT** 登记构建号或包路径。
+**应用版本号（固定指导，不编号、强制生效）**：应用对外展示的版本号以产品基线为准，取当前基线 `full_version` 去掉前缀 `v`。
+
+- **锁定**：应用版本号只由基线确定，只在基线动作（PATCH / MINOR / MAJOR）时改变。代码中 **MUST NOT** 另立一个号；两次基线之间的代码改动 **MUST NOT** 改动版本号。
+- **提示**：`--bump-product` 完成后 **MUST** 打印该值，并提示：此时应把应用对外版本号更新为该值。`check_docs.py -p <作用域> --print-release-version` 可随时只读取出同一值。
+- **落实**：基线动作之后的代码步骤中，执行者 **MUST** 把代码里的对外版本号改为该值。应用没有对外版本号的，在收尾回复中写明一句「无对外版本号」。
+- **对齐确认**：[实现收尾对照表](workflows/implement-from-design.md)固定含一行「应用版本号」。执行者 **MUST** 取代码中实际的版本号与基线值比对后再填写；不一致时不得报告完成。
+- **应用设计可选（MAY）**：应用可自行用 `RUL`（计算规则）记录「应用版本号 = 基线 `full_version` 去掉 `v`」，`验证方式` 指向 TC。不强制编号，不新增 README 字段或检查器规则。
+- **边界**：本技能只负责给出基线中的版本号，并要求落实与对齐；**MUST NOT** 规定代码如何实现或构建，`check_docs.py` 也不读取、不写入应用代码。设计文档 **MUST NOT** 登记构建号或包路径。
 
 ## 基线谱系缓存
 

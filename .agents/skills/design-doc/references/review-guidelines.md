@@ -17,7 +17,7 @@
 #### 定稿提示（状态即基线）
 - [ ] 遇到未冻结对象时提示是否定稿，并含「不得作为实现依据」（见 [implement-from-design.md](workflows/implement-from-design.md)）；AI 不自行升格
 - [ ] **编码准入**：本轮 Gate 记录含准入检查，代码编辑前各项通过；B / C 的执行顺序为定稿、基线动作、代码，基线动作未核对前无代码编辑（见 [编码准入门禁](workflows/before-code-change.md#编码准入门禁mandatory)）
-- [ ] B / C 闭环按序完成：解冻确认未被当作定稿确认；定稿与基线动作（PATCH / MINOR，或「无需」及依据）同次确认、未拆开；代码在基线动作之后；有运行版本展示时与 `full_version` 一致（见 [lifecycle.md](workflows/lifecycle.md)）
+- [ ] B / C 闭环按序完成：解冻确认未被当作定稿确认；定稿与基线动作（PATCH / MINOR，或「无需」及依据）同次确认、未拆开；代码在基线动作之后；收尾对照表含「应用版本号」行，代码中的实际值与基线值已比对一致（见 [lifecycle.md](workflows/lifecycle.md)）
 - [ ] 放弃 / 改标题 / 删除通道按 [object-model.md · 锁定矩阵](object-model.md#锁定矩阵mandatory)；改标题前 `--refs`；不改含义的命名维护走 [维护性变更](status-definitions.md#维护性变更第三维度mandatory)
 - [ ] **层级门控**与依据方向：解冻自顶向下、定稿与整份废止自底向上；见 [status-definitions.md · 层级门控](status-definitions.md#层级门控文档状态--细项状态mandatory) / [doc-deprecation.md · 整份废弃的前置](doc-deprecation.md#整份废弃的前置mandatory)
 - [ ] **本文引用 / 须人审**：解冻确认看「谁依赖我」；细项定稿审出边（含同文档）；文档定稿对齐钉住表。须人审项 **MUST** 列出并等人确认，不得默默升钉（见 [coding-system.md · 本文引用](coding-system.md#本文引用跨文档钉住mandatory) / [须人审](coding-system.md#须人审不能靠号)）

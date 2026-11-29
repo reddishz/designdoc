@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与基线发版。
 license: MIT
 metadata:
-  version: "10.29"
+  version: "10.30"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -138,6 +138,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径>
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --glossary <项目术语表路径>
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --bump-product --patch|--minor|--major --note '…'
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --refs {编码}
+python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --print-release-version
 python3 .agents/skills/design-doc/scripts/check_docs.py -p ued --cross-scope-deps
 python3 .agents/skills/design-doc/scripts/tests/run_fixtures.py
 ```
