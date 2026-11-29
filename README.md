@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.31-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.32-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.2-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -40,6 +40,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.32 | 修正基线 `title` 取值缺陷：只读细项自己的标题行，格式不符不再回退取上一个标题（原缺陷会把别的细项的标题静默记入基线）；基线写入前遇空标题拒绝；检查器新增 ERROR「细项标题行分隔符不合规」，执行已有的「标题行用全角冒号」MUST |
 | v10.31 | 修正 v10.30 表述：设计文档不写代码，但应用设计的方案层可以也应当具体设计应用版本号的载体、格式与读取，并约束代码（SHOULD）；等式记 `RUL` + TC，载体与格式按性质记 `CON` / `DEC`，「基线之后才改代码」是流程、不进应用设计约束。取代 v10.30 中「不规定代码如何实现」「可选」的措辞，规则与检查器无变化 |
 | v10.30 | 应用版本号作为固定指导：锁定（取基线 `full_version` 去掉 `v`，只随基线动作变化）、提示（定基线时打印并提示更新）、落实（基线之后的代码步骤）、对齐（实现收尾对照表固定含「应用版本号」行，须比对代码实际值）；另有只读 `--print-release-version`。不规定代码如何实现，工具不读写应用代码，不新增编码、属性或检查器规则 |
 | v10.29 | 明确 B / C 闭环顺序：解冻确认不作为定稿确认；定稿与基线动作同次确认、不拆开；基线动作未决则不改代码。不改设计语义，检查器无变化 |

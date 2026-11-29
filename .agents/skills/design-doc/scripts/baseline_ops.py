@@ -193,20 +193,27 @@ def compute_delta(
 
 
 def extract_item_title(lines: List[str], item_line: int) -> str:
-    idx = max(0, item_line - 1)
-    for i in range(idx, -1, -1):
-        m = HEADING_TITLE.match(lines[i])
-        if m:
-            return m.group(1).strip()
-        if re.match(r"^\s{0,3}#{1,6}\s+", lines[i]) and i < idx:
-            body = re.sub(r"^\s{0,3}#{1,6}\s+", "", lines[i]).strip()
-            body = re.sub(
-                r"^(?:[A-Z][A-Z0-9]{1,4}-)?[A-Z]{1,5}[0-9]?-\d{2,4}\s*",
-                "",
-                body,
-            ).strip(" ：:")
-            return body
-    return ""
+    """取细项**自己**定义位的标题文本；取不到返回空串。
+
+    只读定义位那一行（标题行 `{编码}：{标题}`，全角冒号）。格式不符时返回空串，
+    **MUST NOT** 回退去取上一个标题——那会把别的细项的标题静默记到本项名下。
+    空标题由调用方（`require_titles`）拒绝写入基线，标题行格式由检查器报 ERROR。
+    """
+    idx = item_line - 1
+    if not (0 <= idx < len(lines)):
+        return ""
+    m = HEADING_TITLE.match(lines[idx])
+    return m.group(1).strip() if m else ""
+
+
+def require_titles(items: List[Dict[str, Any]]) -> None:
+    """基线写入前的保护：任一正式细项标题为空即拒绝，不写入错误或缺失的标题。"""
+    empty = [r["code"] for r in items if not str(r.get("title") or "").strip()]
+    if empty:
+        shown = "、".join(empty[:10]) + (f" 等 {len(empty)} 项" if len(empty) > 10 else "")
+        raise RuntimeError(
+            f"以下细项的标题行不是 `编码：标题`（全角冒号）形态，无法取得标题：{shown}；"
+            "请先改正标题行（检查器同口径报 ERROR），再立基线")
 
 
 def extract_item_revision(lines: List[str], item_line: int) -> int:

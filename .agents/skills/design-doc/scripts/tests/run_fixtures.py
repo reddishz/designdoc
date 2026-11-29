@@ -99,6 +99,8 @@ EXPECT = {
     "L2-939-nfr-cat-ok":          set(),
     "L2-940-nfr-cat-bad":         {"类别取值非法"},
     "L2-986-nfr-cat-legacy":      {"类别取值非法"},
+    "L2-993-title-sep-ascii":     {"细项标题行分隔符不合规", "类别取值非法"},
+    "L2-994-title-sep-ok":        {"类别取值非法"},
     # TC `测试类型` / `测试优先级` 封闭枚举（可靠性等无专属取值者取 `系统`；`非功能` 非取值）
     "L6-987-tc-type-ok":          set(),
     "L6-988-tc-type-nonfunc":     {"测试类型取值非法"},
@@ -638,6 +640,23 @@ def run_baseline_bump_cases():
               any(i["title"] == "产品基线增量不一致"
                   and "首份基线无前驱" in i["description"]
                   for i in checker.issues))
+
+    # 标题取值：只读细项自己的定义位；格式不符取空，不得回退到上一个标题
+    import baseline_ops
+    doc_lines = [
+        "### XX-RUL-001：甲规则", "", "- **细项状态**：正式", "",
+        "### XX-RUL-002 乙规则（ASCII 空格）", "", "- **细项状态**：正式",
+    ]
+    check("标题取值：全角冒号取本项标题",
+          baseline_ops.extract_item_title(doc_lines, 1) == "甲规则")
+    check("标题取值：ASCII 空格取空，不串位",
+          baseline_ops.extract_item_title(doc_lines, 5) == "")
+    try:
+        baseline_ops.require_titles([{"code": "XX-RUL-002", "title": ""}])
+        rejected = False
+    except RuntimeError as exc:
+        rejected = "XX-RUL-002" in str(exc)
+    check("空标题拒绝写入基线", rejected)
 
     if fails:
         print("FAIL 产品基线 PATCH/冻结用例未通过")

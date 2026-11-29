@@ -69,6 +69,7 @@ from baseline_ops import (  # noqa: E402
     bump_full_patch,
     build_snapshot,
     collect_formal_items,
+    require_titles,
     compute_delta,
     dump_baseline,
     effective_full_version,
@@ -3218,6 +3219,7 @@ class DesignDocChecker:
         cur_data = load_baseline(out)
         scoped = self._scoped_docs(scope)
         curr_items = collect_formal_items(scoped or self.docs)
+        require_titles(curr_items)
         # 仅有首份基线（通常是 v1.0）在开发期允许成员增删；其余基线的成员集合
         # 在创建时确定，成员进出 MUST 立新基线。
         if cur_data.get("prev") not in (None, "null", ""):
@@ -3298,6 +3300,7 @@ class DesignDocChecker:
             raise RuntimeError(f"已存在 {out}，拒绝覆盖；请改号或删除后重试")
         scoped = self._scoped_docs(scope)
         curr_items = collect_formal_items(scoped or self.docs)
+        require_titles(curr_items)
         prev_tip = effective_full_version(prev_data) if prev_data else None
         snap = build_snapshot(
             new_pv, curr_items, prev_data=prev_data, note=note,
@@ -3714,10 +3717,34 @@ class DesignDocChecker:
                         "标题行（`{编码}：{标题}`，全角冒号）+ `- **{属性名}**：{值}` 属性行组 "
                         "+ 正文段」")
                     continue        # 形态整体不合规，锚点与属性行不再重复报
+                self._check_def_title_sep(doc, item, idx)
                 self._check_def_anchor(doc, item, idx)
                 self._check_attr_lines(doc, item, idx)
                 self._check_attr_segments(doc, item, idx)
                 self._check_block_contiguity(doc, item, idx)
+
+    def _check_def_title_sep(self, doc: DocInfo, item: ItemInfo, idx: int) -> None:
+        """定义位标题行 MUST 为 `{编码}：{标题}`：编码后紧跟全角冒号 `：`。
+
+        规范见 `references/coding-system.md` · 细项定义块形态。写成 `### 编码 标题`
+        （ASCII 空格 / 半角冒号 / 连字符）时，按标题取值的工具（如基线 `title`）
+        读不到标题，故在此拦截而非放行。
+        """
+        line = doc.lines[idx]
+        hm = re.match(r"^\s{0,3}#{1,6}\s+(.*)$", line)
+        if not hm:
+            return
+        head = re.sub(r"^(?:~~[^~]*~~|（[^）]*）|\[[^\]]*\]\s*)+", "", hm.group(1)).strip()
+        if not head.startswith(item.code):
+            return
+        rest = head[len(item.code):]
+        if rest.startswith("："):
+            return
+        self.add_issue(
+            "ERROR", "细项标题行分隔符不合规",
+            f"{doc.path}:{item.line} `{item.code}`: 标题行 MUST 为 `{{编码}}：{{标题}}`，"
+            "编码后紧跟全角冒号 `：`（当前为"
+            f"「{rest[:6]}」）；基线 `title` 等按标题取值的工具依赖此形态")
 
     def _check_def_anchor(self, doc: DocInfo, item: ItemInfo, idx: int) -> None:
         """定义位标题行上方 MUST 有 `<a id="{编码全小写}">`，且锚点值与编码一致。"""
