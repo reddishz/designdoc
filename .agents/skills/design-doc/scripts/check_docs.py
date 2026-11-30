@@ -4127,6 +4127,8 @@ class DesignDocChecker:
         has_verify = False
         has_source = False
         source_seen = False
+        seen_src_self = False
+        seen_src_down: Set[str] = set()
         own_rank = LAYER_ORDER.index(doc.layer) if doc.layer in LAYER_ORDER else None
         for name, val, lineno in attrs:
             blank = (not val) or "{" in val or val.lower() in EMPTY_MARKS
@@ -4137,14 +4139,26 @@ class DesignDocChecker:
                     sc = self.resolve_code(sc)
                     source_seen = True
                     if sc == item.code:
+                        if item.item_status != "废弃" and not seen_src_self:
+                            seen_src_self = True
+                            self.add_issue(
+                                "ERROR", "来源自指",
+                                f"{doc.path}:{lineno} `{item.code}`: `来源` MUST NOT 指向本细项")
                         continue            # 自指不是依据
                     tdoc = self._code_target_doc(sc)
                     t_rank = (LAYER_ORDER.index(tdoc.layer)
                               if tdoc is not None and tdoc.layer in LAYER_ORDER else None)
-                    # 目标不在本作用域或无层级（REF、`SYS-*` 等）视为有效；
+                    # 目标不在本作用域或无层级（ADR / REF / EVAL、`SYS-*` 等）视为有效；
                     # 引用是否存在由 check_references 负责
                     if own_rank is None or t_rank is None or t_rank <= own_rank:
                         has_source = True
+                    elif item.item_status != "废弃" and sc not in seen_src_down:
+                        seen_src_down.add(sc)
+                        self.add_issue(
+                            "ERROR", "来源指向下层",
+                            f"{doc.path}:{lineno} `{item.code}`（{doc.layer}）: `来源` 指向"
+                            f"下层对象 `{sc}`（{tdoc.layer}）；`来源` 表达自上而下的派生依据，"
+                            "MUST 指向本层或更上层对象（无层级的 ADR / REF / EVAL 与跨作用域依据除外）")
             if blank:
                 continue
             codes = [self.resolve_code(c) for c in self._attr_codes(val)]
