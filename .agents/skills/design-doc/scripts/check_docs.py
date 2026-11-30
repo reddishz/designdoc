@@ -93,8 +93,8 @@ def _baseline_extras(data: Dict) -> Dict:
 # 缺省快照：与 references/coding-system.md 的类型码表保持一致
 FALLBACK_TYPE_CODES = {
     "GOL", "STK", "SCN", "FR", "NFR", "UC", "PRN", "DEC", "CMP", "IF", "FLW",
-    "ALG", "DOM", "ASM", "RSK", "MET", "TC", "AC", "CON", "RUL", "ACT", "PLN",
-    "REF",
+    "ALG", "DDU", "DOM", "ASM", "RSK", "MET", "TC", "AC", "CON", "RUL", "ACT",
+    "PLN", "REF",
 }
 DOC_CODE_PREFIXES = {"L0", "L1", "L2", "L3", "L4", "L5", "L6", "ADR", "EVAL", "REF"}
 LEGACY_TYPE_CODES = {"API", "FLD", "DICT", "README", "CHANGELOG"}
@@ -111,7 +111,7 @@ FALLBACK_TYPE_ATTRS: Dict[str, Tuple[str, ...]] = {
     "NFR": ("类别", "优先级", "度量标准", "验证方式"),
     "UC": ("参与者",), "PRN": (), "DEC": (), "CMP": ("满足需求",),
     "IF": ("类型", "所属组件"), "FLW": (), "ALG": ("复杂度",),
-    "DOM": ("所属组件",), "ACT": (), "ASM": (), "RSK": ("概率",),
+    "DDU": ("所属组件",), "DOM": ("所属组件",), "ACT": (), "ASM": (), "RSK": ("概率",),
     "MET": (), "TC": ("测试类型", "测试优先级", "验收标准"),
     "AC": ("验证方式",), "CON": ("取值范围",), "RUL": ("验证方式",),
     "PLN": ("优先级", "预期落点", "落实情况", "登记日期", "建议复审日期",
@@ -512,7 +512,7 @@ TYPE_LAYER_LOCK = {
     "GOL": "L0", "MET": "L0", "STK": "L1", "SCN": "L1",
     "FR": "L2", "NFR": "L2", "UC": "L2", "AC": "L2",
     "PRN": "L3", "CMP": "L3", "IF": "L4", "ACT": "L4", "DOM": "L4",
-    "ALG": "L5", "TC": "L6",
+    "ALG": "L5", "DDU": "L5", "TC": "L6",
 }
 DEP_EXCLUSIVE_ATTRS = (
     "来源", "处理规则", "所属组件", "参与者", "验证方式", "满足需求",
@@ -3607,7 +3607,13 @@ class DesignDocChecker:
             "L2": [("系统/产品需求", [("功能需求",), ("非功能需求",)])],
             "L3": [("概念架构", [("架构",), ("组件", "子系统")])],
             "L4": [("逻辑/系统设计", [("模块", "设计概述"), ("数据", "接口")])],
-            "L5": [("详细设计", [("算法", "流程"), ("约束", "配置")])],
+            "L5": [("详细设计（按需视角）",
+                    [("目标", "概述", "范围"),
+                     ("结构", "单元", "表现", "视觉", "交互", "界面", "UI",
+                      "组件", "契约", "数据", "行为", "算法", "流程", "状态",
+                      "运行", "并发", "资源", "约束", "配置", "规则", "异常",
+                      "错误", "详细设计")]),
+                   ("详细设计（传统）", [("算法", "流程"), ("约束", "配置")])],
             "L6": [("验证与确认", [("测试",), ("追溯",)])],
             # ADR 的论证负担：完整记录背景、备选方案、选择理由、后果
             # （房规见 coding-system.md ·《ADR 与 DEC 的定位》）
@@ -4463,7 +4469,7 @@ class DesignDocChecker:
 
         房规见 `references/coding-system.md` ·《细项定义层级（MANDATORY）》·「锁定」：
         `FR` / `NFR` / `AC` / `UC` 只在 L2，`GOL` / `MET` 只在 L0，`STK` / `SCN` 只在 L1，
-        `PRN` / `CMP` 只在 L3，`IF` / `ACT` / `DOM` 只在 L4，`ALG` 只在 L5，`TC` 只在 L6。
+        `PRN` / `CMP` 只在 L3，`IF` / `ACT` / `DOM` 只在 L4，`ALG` / `DDU` 只在 L5，`TC` 只在 L6。
         该规则自 v4.6 起即为 MANDATORY；检查器按 WARNING 报，让存量文档迁移期不被阻断。
         类型码不得就地改——作废后在正确层新建，原编号永不复用。已 `废弃` 的细项无法再
         迁移，不报；`DEC` 的层级另由 `check_dec_layer` 判定；无层级的文档（ADR / EVAL /
@@ -4483,7 +4489,7 @@ class DesignDocChecker:
                     f"{doc.path}:{item.line} `{item.code}`: `{item.type_code}` 只在 {want} 定义，"
                     f"本文档属 {doc.layer}；其他层只引用，MUST NOT 开同类型定义块。"
                     "类型码不得就地改：在正确层新建并作废本项（原编号永不复用）；"
-                    "若本句实为设计手段，应作废后改用 `ALG` / `CON` / `RUL` / `IF` / `FLW`")
+                    "若本句实为设计手段，应作废后改用 `DDU` / `ALG` / `CON` / `RUL` / `IF` / `FLW` / `DEC`")
 
     def check_scn_coverage(self) -> None:
         """正式 `SCN` 没有任何 FR / NFR 经 `来源` 链（直接或经 UC / 其他需求）承接 → INFO。
@@ -4754,7 +4760,7 @@ class DesignDocChecker:
                                f"{doc.path}: 状态为 '草案'（已从 `正式` 解冻），修订完成后请定稿"
                                "（草案→正式，沿用当前修订号）；放弃本轮须在草案期内改正文再定稿，"
                                "或走 `草案→废弃`，修订号不得改回解冻前" + NOT_IMPL_BASIS)
-            pending = sorted({item.code for item in doc.items
+            pending = sorted({item.code for item in self._doc_items(doc)
                               if item.item_status in ("", "初稿", "草案")})
             if pending:
                 shown = ", ".join(pending[:30]) + (" ..." if len(pending) > 30 else "")

@@ -109,6 +109,8 @@ EXPECT = {
     "L5-990-fr-wrong-layer":      {"类型码定义层级不符"},
     "L2-991-tc-wrong-layer":      {"类型码定义层级不符"},
     "L5-992-void-wrong-layer-ok": set(),
+    "L5-995-ddu-ok":              set(),
+    "L4-996-ddu-wrong-layer":     {"类型码定义层级不符"},
     "L2-941-formal-no-verify":    {"正式需求缺验证方式"},
     "L2-942-formal-tbd":          {"正式文档含待定"},
     "L2-943-chugao-tbd-ok":       set(),
@@ -2353,6 +2355,105 @@ def run_trace_coverage_cases():
     return 1 if fails else 0
 
 
+def run_l5_ddu_and_ref_cases():
+    """v10.33：L5 按需视角必需章节、DDU 合法与越层、REF 文档 H1 不误报细项待定稿。"""
+    import tempfile
+    check_docs = _load_checker()
+    fails = []
+
+    def run_doc(relpath: str, content: str):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "README.md").write_text(
+                "# 测试项目\n\n## 项目元信息\n\n| 字段 | 值 |\n|---|---|\n"
+                "| project_name | 测试 |\n| project_code | |\n| 产品版本 | v1.0 |\n",
+                encoding="utf-8",
+            )
+            p = root / relpath
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content, encoding="utf-8")
+            checker = check_docs.DesignDocChecker(str(root))
+            with contextlib.redirect_stdout(io.StringIO()):
+                checker.run_checks()
+            return checker.issues
+
+    # 1. UI / 结构型 L5（无「算法」「配置」小节）+ DDU：不报缺少必需章节 / 未知属性 / 越层
+    l5_ui = (
+        "# L5-001 UI 视觉与共用对话框\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | L5-001 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 正式 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n\n"
+        "## 1. 设计目标\n\n规定视觉令牌与共用对话框。\n\n"
+        "## 2. 视觉与交互规格\n\n"
+        "<a id=\"ddu-001\"></a>\n"
+        "### DDU-001：共用确认对话框\n\n"
+        "- **细项状态**：正式\n- **修订版本号**：1\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n"
+        "- **所属组件**：[CMP-001（前端应用）](../L3-architecture/L3-001.md#cmp-001)\n\n"
+        "统一确认交互构件。\n\n"
+        "## 本文档细项编码清单\n\n| 编码 | 类型 | 标题 | 细项状态 |\n|---|---|---|---|\n"
+        "| DDU-001 | 详细设计单元 | 共用确认对话框 | 正式 |\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
+    )
+    iss1 = {i["title"] for i in run_doc("L5-detail-design/L5-001-ui.md", l5_ui)}
+    bad1 = iss1 & {"缺少必需章节", "属性名不在封闭集内", "类型码定义层级不符", "未知类型码"}
+    if bad1:
+        fails.append(("UI/DDU 型 L5 不应报结构/属性/类型错", sorted(bad1)))
+
+    # 2. 传统型 L5（仅含算法与配置，无设计目标小节）：保持兼容，不报缺少必需章节
+    l5_trad = (
+        "# L5-002 传统算法设计\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | L5-002 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 初稿 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n\n"
+        "## 算法设计\n\n核心计算。\n\n## 约束与配置\n\n阈值范围。\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建 |\n"
+    )
+    iss2 = {i["title"] for i in run_doc("L5-detail-design/L5-002-trad.md", l5_trad)}
+    if "缺少必需章节" in iss2:
+        fails.append(("传统算法/配置型 L5 应保持兼容", sorted(iss2)))
+
+    # 3. 既无目标/视角也无传统章节的 L5：仍应报缺少必需章节
+    l5_bad = (
+        "# L5-003 缺章节\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | L5-003 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 初稿 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n\n"
+        "## 杂项\n\n内容。\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建 |\n"
+    )
+    iss3 = {i["title"] for i in run_doc("L5-detail-design/L5-003-bad.md", l5_bad)}
+    if "缺少必需章节" not in iss3:
+        fails.append(("缺章节的 L5 仍应报缺少必需章节", sorted(iss3)))
+
+    # 4. 正式 REF 文档的 H1 标题不应被 check_draft_finalization 误报为「细项待定稿」
+    ref_doc = (
+        "# REF-001 外部规范快照\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | REF-001 |\n| 类别 | 外部参考资料 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 正式 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n\n"
+        "## 来源信息\n\n- 链接：https://example.com\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
+    )
+    iss4 = [i for i in run_doc("references/REF-001-snap.md", ref_doc)
+            if i["title"] == "细项待定稿"]
+    if iss4:
+        fails.append(("正式 REF 文档 H1 不应误报细项待定稿", iss4))
+
+    for name, detail in fails:
+        print(f"  FAIL L5/DDU/REF：{name}：{detail}")
+    print(f"L5/DDU 与 REF 回归用例{'全部通过' if not fails else '有失败'}")
+    return 1 if fails else 0
+
+
 def main():
     require_test_deps()
     verbose = "-v" in sys.argv or "--verbose" in sys.argv
@@ -2406,6 +2507,7 @@ def main():
     rc |= run_agents_block_cases()
     rc |= run_dec_layer_cases()
     rc |= run_trace_coverage_cases()
+    rc |= run_l5_ddu_and_ref_cases()
     rc |= run_check_templates_smoke()
     return 1 if rc else 0
 

@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与基线发版。
 license: MIT
 metadata:
-  version: "10.32"
+  version: "10.33"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -91,7 +91,7 @@ compatibility: 需能访问 ued/ 目录
 | **改功能 / 修缺陷 / 改行为 / 改 `ued/` 文档**（有 `ued/` 或项目声明采用本技能） | [before-code-change.md](references/workflows/before-code-change.md)（**编码前设计 Gate：先判定设计要不要改、状态能不能改**） |
 | **按已定设计实现代码** | [implement-from-design.md](references/workflows/implement-from-design.md) |
 | 项目接入 / 检查接入 / 写入或更新根 `AGENTS.md` 托管块与宿主适配文件（如 Cursor 规则） | [project-agents-guide.md](references/project-agents-guide.md) |
-| 写流程图 / 判断用 Mermaid 还是箭头 | [flowchart-guide.md](assets/guides/flowchart-guide.md) |
+| 写设计图示 / UML / 流程图（判断用 Mermaid 还是箭头或表格） | [flowchart-guide.md](assets/guides/flowchart-guide.md) |
 
 动代码或动 `ued/` 相关意图：**MUST** 先走 `before-code-change`（Gate），**MUST NOT** 默认先改业务代码或先改正式文档。
 
@@ -101,7 +101,7 @@ compatibility: 需能访问 ued/ 目录
 2. 编码 ID/类型码永不就地改；`正式`/`草案` 标题与已正式业务含义不就地改**语义**（通道见 [锁定矩阵](references/object-model.md#锁定矩阵mandatory)）；不改含义的维护走 [维护性变更](references/workflows/maintenance-change.md)，不改状态与修订号。
 3. **产品基线是实现范围的唯一权威。** 代码改动（含测试、配置）**MUST** 只覆盖**当前**基线 `items` 中、revision 对齐的细项；未入基线或 revision 落后的内容 **MUST NOT** 实现。设计已定稿但未入基线，不构成实现依据。编辑代码前 **MUST** 通过 [编码准入门禁](references/workflows/before-code-change.md#编码准入门禁mandatory)；准入与人类介入点见同文件。
 4. 语义引用只用细项/文档编码，**MUST NOT** 用章节编号；跨文件路径以 `./` 或 `../` 开头。
-5. `ued/` **MUST NOT** 含可执行实现代码（算法/契约/状态机可以）。
+5. `ued/` **MUST NOT** 含可执行源码、脚本、构建命令或工程研发流程指南；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示及 UML/Mermaid 设计图示均属合法设计内容。
 6. 高风险生命周期与基线动作 **MUST** 经人确认（Checkpoint）；AI **MUST NOT** 自行定稿或 `--bump-product`。
 7. 模板即复制源；哨兵外说明 **MUST NOT** 写入实例（[模板边界](assets/templates/index.md#模板边界哨兵)）。
 8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。
