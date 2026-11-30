@@ -59,7 +59,7 @@
 | IF | 接口契约（Interface） | L4（锁定） | 系统或模块边界上的交互契约。对外通道若要当需求，先写 FR/NFR | `IF-001`: 查询用户资料 |
 | FLW | 流程（Flow） | L4 / L5 | 系统或模块内路径；用户可见路径用 UC | `FLW-001`: 订单取消状态流转 |
 | ALG | 算法/逻辑（Algorithm） | L5（锁定） | 具体算法、计算逻辑或公式 | `ALG-001`: 阶梯价格计算 |
-| DDU | 详细设计单元（Detailed Design Unit） | L5（锁定） | 架构组件（L3 `CMP`）内部承担独立职责的结构单元或共用构件（模块、服务对象、状态管理器、交互构件、任务/处理器等）；不镜像普通代码类（见 [type-profiles.md · CMP 与 DDU](type-profiles.md#cmp-与-ddu详细设计单元)） | `DDU-001`: 订单状态管理器 |
+| DDU | 详细设计单元（Detailed Design Unit） | L5（锁定） | L5 层级承担独立设计职责、结构边界或规格定义的内部设计对象，既可是单个架构组件（L3 `CMP`）内部的结构单元，也可是跨多个架构组件复用的共用构件或通用机制；不镜像普通代码类（见 [type-profiles.md · CMP 与 DDU](type-profiles.md#cmp-与-ddu详细设计单元)） | `DDU-001`: 订单状态管理器 |
 | DOM | 领域对象（Domain Object） | L4（锁定） | 业务实体与完整性；不另立数据需求类型 | `DOM-001`: 订单 |
 | ASM | 假设（Assumption） | 所有层级 | 设计所依赖的前提假设 | `ASM-001`: 终端均支持 HTTPS |
 | RSK | 风险（Risk） | 所有层级 | 可能影响成功的风险；概率为属性，影响写正文 | `RSK-001`: 指定支付通道可能无法按期开通 |
