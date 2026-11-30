@@ -13,25 +13,28 @@
 
 ## 1. 设计目标
 
-定义前端共用确认对话框的详细设计单元与交互边界。
+定义订单状态管理单元的内部结构与协作边界。
 
 ## 2. 内部结构与详细设计单元
 
 ```mermaid
 classDiagram
-    class ConfirmDialog {
-        +open()
-        +close()
+    class OrderStateManager {
+        +transition()
     }
+    class InternalHelper {
+        +validate()
+    }
+    OrderStateManager --> InternalHelper : 委托
 ```
 
 <a id="ddu-995"></a>
-### DDU-995：共用确认对话框
+### DDU-995：订单状态管理器
 
 - **细项状态**：初稿
 - **修订版本号**：1
 - **创建日期**：2026-01-15
 - **最后修订日期**：2026-01-15
-- **所属组件**：[CMP-001（前端应用）](../L3-architecture/L3-001.md#cmp-001)
+- **来源**：[CMP-001（订单管理）](../L3-architecture/L3-001.md#cmp-001)
 
-承载所有危险操作与二次确认交互的统一前端构件。不适用范围：非阻塞轻提示（Toast）。
+负责订单状态机迁移与一致性边界控制。不适用范围：外部支付通道调用。

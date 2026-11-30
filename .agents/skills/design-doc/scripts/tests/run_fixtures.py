@@ -2356,12 +2356,12 @@ def run_trace_coverage_cases():
 
 
 def run_l5_ddu_and_ref_cases():
-    """v10.33：L5 按需视角必需章节、DDU 合法与越层、REF 文档 H1 不误报细项待定稿。"""
+    """v10.33/10.34：L5 按需视角、多来源与跨文件引用 DDU、Mermaid 未编码类、REF H1 回归。"""
     import tempfile
     check_docs = _load_checker()
     fails = []
 
-    def run_doc(relpath: str, content: str):
+    def run_docs(files: dict):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "README.md").write_text(
@@ -2369,38 +2369,107 @@ def run_l5_ddu_and_ref_cases():
                 "| project_name | 测试 |\n| project_code | |\n| 产品版本 | v1.0 |\n",
                 encoding="utf-8",
             )
-            p = root / relpath
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(content, encoding="utf-8")
+            for relpath, content in files.items():
+                p = root / relpath
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
             checker = check_docs.DesignDocChecker(str(root))
             with contextlib.redirect_stdout(io.StringIO()):
                 checker.run_checks()
             return checker.issues
 
-    # 1. UI / 结构型 L5（无「算法」「配置」小节）+ DDU：不报缺少必需章节 / 未知属性 / 越层
-    l5_ui = (
-        "# L5-001 UI 视觉与共用对话框\n\n"
+    # 1. 多 CMP 来源（含单/多来源 DDU）+ Mermaid 未编码普通类 + 跨 L5 文件引用与依赖 DDU
+    l3_doc = (
+        "# L3-001 概念架构\n\n"
         "| 属性 | 值 |\n|---|---|\n"
-        "| 文档编码 | L5-001 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 文档编码 | L3-001 |\n| 层级 | L3 - 概念架构 |\n"
         "| 修订版本号 | 1 |\n| 状态 | 正式 |\n| 作者 | 测试 |\n"
         "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n\n"
-        "## 1. 设计目标\n\n规定视觉令牌与共用对话框。\n\n"
-        "## 2. 视觉与交互规格\n\n"
-        "<a id=\"ddu-001\"></a>\n"
-        "### DDU-001：共用确认对话框\n\n"
+        "## 1. 架构目标\n\n架构分解。\n\n## 2. 组件划分\n\n"
+        "<a id=\"cmp-001\"></a>\n### CMP-001：订单管理\n\n"
         "- **细项状态**：正式\n- **修订版本号**：1\n"
-        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n"
-        "- **所属组件**：[CMP-001（前端应用）](../L3-architecture/L3-001.md#cmp-001)\n\n"
-        "统一确认交互构件。\n\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n\n订单组件。\n\n"
+        "<a id=\"cmp-002\"></a>\n### CMP-002：客户端界面层\n\n"
+        "- **细项状态**：正式\n- **修订版本号**：1\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n\n界面组件。\n\n"
         "## 本文档细项编码清单\n\n| 编码 | 类型 | 标题 | 细项状态 |\n|---|---|---|---|\n"
-        "| DDU-001 | 详细设计单元 | 共用确认对话框 | 正式 |\n\n"
+        "| CMP-001 | 组件 | 订单管理 | 正式 |\n"
+        "| CMP-002 | 组件 | 客户端界面层 | 正式 |\n\n"
         "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
         "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
     )
-    iss1 = {i["title"] for i in run_doc("L5-detail-design/L5-001-ui.md", l5_ui)}
-    bad1 = iss1 & {"缺少必需章节", "属性名不在封闭集内", "类型码定义层级不符", "未知类型码"}
+    l5_multi = (
+        "# L5-001 内部结构与共用交互单元\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | L5-001 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 正式 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n"
+        "| 关联文档 | L3-001 |\n\n"
+        "## 1. 设计目标\n\n按主题汇总跨组件的详细设计单元。\n\n"
+        "## 2. 内部结构与详细设计单元\n\n"
+        "```mermaid\nclassDiagram\n"
+        "    class StateManager\n"
+        "    class InternalHelper\n"
+        "    class TempDto\n"
+        "    StateManager --> InternalHelper\n"
+        "    InternalHelper --> TempDto\n```\n\n"
+        "<a id=\"ddu-001\"></a>\n### DDU-001：订单状态管理器\n\n"
+        "- **细项状态**：正式\n- **修订版本号**：1\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n"
+        "- **来源**：[CMP-001（订单管理）](../L3-architecture/L3-001.md#cmp-001)\n\n"
+        "负责状态迁移一致性。\n\n"
+        "<a id=\"ddu-002\"></a>\n### DDU-002：共用交互构件\n\n"
+        "- **细项状态**：正式\n- **修订版本号**：1\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n"
+        "- **来源**：\n"
+        "  - [CMP-001（订单管理）](../L3-architecture/L3-001.md#cmp-001)\n"
+        "  - [CMP-002（客户端界面层）](../L3-architecture/L3-001.md#cmp-002)\n\n"
+        "跨架构组件复用的交互构件。\n\n"
+        "## 本文档细项编码清单\n\n| 编码 | 类型 | 标题 | 细项状态 |\n|---|---|---|---|\n"
+        "| DDU-001 | 详细设计单元 | 订单状态管理器 | 正式 |\n"
+        "| DDU-002 | 详细设计单元 | 共用交互构件 | 正式 |\n\n"
+        "## 本文引用\n\n| 引用对象 | 类型 | 所在文档 | 钉住代际 | 钉住日期 |\n"
+        "|---|---|---|---|---|\n"
+        "| CMP-001 | 组件 | L3-001 | r1 | 2026-01-15 |\n"
+        "| CMP-002 | 组件 | L3-001 | r1 | 2026-01-15 |\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
+    )
+    l5_cross = (
+        "# L5-002 表现与交互细节\n\n"
+        "| 属性 | 值 |\n|---|---|\n"
+        "| 文档编码 | L5-002 |\n| 层级 | L5 - 详细设计 |\n"
+        "| 修订版本号 | 1 |\n| 状态 | 正式 |\n| 作者 | 测试 |\n"
+        "| 创建日期 | 2026-01-15 |\n| 最后更新 | 2026-01-15 |\n"
+        "| 关联文档 | L3-001、L5-001 |\n\n"
+        "## 1. 设计目标\n\n引用同层 DDU 定义交互规则。\n\n"
+        "## 2. 表现与交互设计\n\n"
+        "<a id=\"rul-001\"></a>\n### RUL-001：状态反馈规则\n\n"
+        "- **细项状态**：正式\n- **修订版本号**：1\n"
+        "- **创建日期**：2026-01-15\n- **最后修订日期**：2026-01-15\n"
+        "- **来源**：[CMP-002（客户端界面层）](../L3-architecture/L3-001.md#cmp-002)\n"
+        "- **依赖**：[DDU-002（共用交互构件）](./L5-001-struct.md#ddu-002)\n\n"
+        "共用交互构件在异步提交期间禁止重复触发。\n\n"
+        "## 本文档细项编码清单\n\n| 编码 | 类型 | 标题 | 细项状态 |\n|---|---|---|---|\n"
+        "| RUL-001 | 规则 | 状态反馈规则 | 正式 |\n\n"
+        "## 本文引用\n\n| 引用对象 | 类型 | 所在文档 | 钉住代际 | 钉住日期 |\n"
+        "|---|---|---|---|---|\n"
+        "| CMP-002 | 组件 | L3-001 | r1 | 2026-01-15 |\n"
+        "| DDU-002 | 详细设计单元 | L5-001 | r1 | 2026-01-15 |\n\n"
+        "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
+        "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
+    )
+    iss1 = {i["title"] for i in run_docs({
+        "L3-architecture/L3-001.md": l3_doc,
+        "L5-detail-design/L5-001-struct.md": l5_multi,
+        "L5-detail-design/L5-002-interact.md": l5_cross,
+    })}
+    bad1 = iss1 & {
+        "缺少必需章节", "属性名不在封闭集内", "类型码定义层级不符",
+        "未知类型码", "引用悬空", "锚点不可达", "依赖环",
+    }
     if bad1:
-        fails.append(("UI/DDU 型 L5 不应报结构/属性/类型错", sorted(bad1)))
+        fails.append(("多 CMP 来源/跨 L5 引用 DDU/Mermaid 普通类应全部合法", sorted(bad1)))
 
     # 2. 传统型 L5（仅含算法与配置，无设计目标小节）：保持兼容，不报缺少必需章节
     l5_trad = (
@@ -2413,7 +2482,7 @@ def run_l5_ddu_and_ref_cases():
         "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
         "| 1 | 2026-01-15 | 测试 | 初稿创建 |\n"
     )
-    iss2 = {i["title"] for i in run_doc("L5-detail-design/L5-002-trad.md", l5_trad)}
+    iss2 = {i["title"] for i in run_docs({"L5-detail-design/L5-002-trad.md": l5_trad})}
     if "缺少必需章节" in iss2:
         fails.append(("传统算法/配置型 L5 应保持兼容", sorted(iss2)))
 
@@ -2428,7 +2497,7 @@ def run_l5_ddu_and_ref_cases():
         "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
         "| 1 | 2026-01-15 | 测试 | 初稿创建 |\n"
     )
-    iss3 = {i["title"] for i in run_doc("L5-detail-design/L5-003-bad.md", l5_bad)}
+    iss3 = {i["title"] for i in run_docs({"L5-detail-design/L5-003-bad.md": l5_bad})}
     if "缺少必需章节" not in iss3:
         fails.append(("缺章节的 L5 仍应报缺少必需章节", sorted(iss3)))
 
@@ -2443,7 +2512,7 @@ def run_l5_ddu_and_ref_cases():
         "## 变更记录\n\n| 修订版本号 | 日期 | 作者 | 变更说明 |\n|---|---|---|---|\n"
         "| 1 | 2026-01-15 | 测试 | 初稿创建并定稿 |\n"
     )
-    iss4 = [i for i in run_doc("references/REF-001-snap.md", ref_doc)
+    iss4 = [i for i in run_docs({"references/REF-001-snap.md": ref_doc})
             if i["title"] == "细项待定稿"]
     if iss4:
         fails.append(("正式 REF 文档 H1 不应误报细项待定稿", iss4))

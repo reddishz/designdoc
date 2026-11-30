@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.33-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.34-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.2-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -40,6 +40,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.34 | 精简 `DDU` 与 L5 模板边界：移除 `DDU` 的 `所属组件` 自有属性，统一通过通用 `来源`（可多行）与 `依赖` 关联上层组件、契约、需求或同层单元；收紧 `DEC` 仅记多备选方案取舍（独立规格体系与共用构件归 `DDU` / `RUL`）；L5 模板支持按主题关联多个上层文档并补齐跨 `CMP`、跨 L5 与 Mermaid 未编码类回归用例 |
 | v10.33 | 扩展 L5 详细设计为六类按需视角（结构、契约与数据、行为与算法、运行与资源、表现与交互、约束与异常处理）；新增 L5 锁定类型码 `DDU`（详细设计单元，自有属性 `所属组件` → L3 `CMP`），明确区分 L3 架构组件与 L5 详细设计单元并限定设计粒度边界；明确 L5 类型分工、数据表示的层级归属与 UML/Mermaid 图示规则（图文冲突以文字与正式细项为准）；澄清禁止可执行源码/脚本/构建命令与合法详细设计规格的边界；检查器放宽 L5 必需章节并修复 REF 文档 H1 误报「细项待定稿」 |
 | v10.32 | 修正基线 `title` 取值缺陷：只读细项自己的标题行，格式不符不再回退取上一个标题（原缺陷会把别的细项的标题静默记入基线）；基线写入前遇空标题拒绝；检查器新增 ERROR「细项标题行分隔符不合规」，执行已有的「标题行用全角冒号」MUST |
 | v10.31 | 修正 v10.30 表述：设计文档不写代码，但应用设计的方案层可以也应当具体设计应用版本号的载体、格式与读取，并约束代码（SHOULD）；等式记 `RUL` + TC，载体与格式按性质记 `CON` / `DEC`，「基线之后才改代码」是流程、不进应用设计约束。取代 v10.30 中「不规定代码如何实现」「可选」的措辞，规则与检查器无变化 |
