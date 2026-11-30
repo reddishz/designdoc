@@ -229,6 +229,20 @@ def extract_item_revision(lines: List[str], item_line: int) -> int:
     return 1
 
 
+# 基线成员 = 正式，且不是规划项。PLN 的「正式」只表示想法记录已定论。
+NON_BASELINE_TYPES = frozenset({"PLN"})
+
+
+def is_baseline_member(item) -> bool:
+    """可进入产品基线 `items`：已定义、`正式`、类型码不是 `PLN`。"""
+    if not getattr(item, "defined", False):
+        return False
+    status = (getattr(item, "item_status", None) or getattr(item, "def_status", "") or "").strip()
+    if status != "正式":
+        return False
+    return (getattr(item, "type_code", "") or "") not in NON_BASELINE_TYPES
+
+
 def collect_formal_items(docs) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     seen = set()
@@ -237,10 +251,7 @@ def collect_formal_items(docs) -> List[Dict[str, Any]]:
             continue
         doc_code = doc.doc_code or Path(doc.path).stem
         for item in doc.items:
-            if not item.defined:
-                continue
-            st = item.item_status or item.def_status
-            if st != "正式":
+            if not is_baseline_member(item):
                 continue
             if item.code in seen:
                 continue

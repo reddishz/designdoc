@@ -660,6 +660,45 @@ def run_baseline_bump_cases():
         rejected = "XX-RUL-002" in str(exc)
     check("空标题拒绝写入基线", rejected)
 
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "README.md").write_text(readme_text, encoding="utf-8")
+        (root / "L2-901-bump.md").write_text(
+            doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
+        pln = root / "L2-905-bump.md"
+        pln.write_text(
+            doc_text("PLN-901", 905, "将来再做", "正式"), encoding="utf-8")
+        bump(root, note="首份不含 PLN")
+        v10 = load(root, "v1.0")
+        check("正式 PLN 不进首份 items",
+              [i["code"] for i in v10["items"]] == ["FR-901"])
+        bump(root, note="冻结不含 PLN")
+        check("冻结不给 PLN 写引入版本",
+              "**引入版本**" not in pln.read_text(encoding="utf-8"))
+        pln.write_text(pln.read_text(encoding="utf-8").replace(
+            "- **最后修订日期**：2026-01-15\n",
+            "- **最后修订日期**：2026-01-15\n- **引入版本**：v1.0\n"),
+            encoding="utf-8")
+        current = root / "baselines" / "v1.1.yaml"
+        data = yaml.safe_load(current.read_text(encoding="utf-8"))
+        data["items"] = list(v10["items"]) + [{
+            "code": "PLN-901", "type": "PLN", "title": "将来再做",
+            "revision": 1, "doc": "L2-905",
+        }]
+        current.write_text(
+            yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker.run_checks()
+        titles = {(i["level"], i["title"]) for i in checker.issues}
+        check("当前基线含 PLN 报 ERROR", ("ERROR", "基线含非成员") in titles)
+        check("PLN 已写引入版本报 WARNING", ("WARNING", "规划项带引入版本") in titles)
+        # 历史 v1.0 不含 PLN，不因当前规则回溯报错
+        check("历史基线无 PLN 不误报",
+              not any("v1.0.yaml" in i["description"] and i["title"] == "基线含非成员"
+                      for i in checker.issues))
+
     if fails:
         print("FAIL 产品基线 PATCH/冻结用例未通过")
         for name in fails:

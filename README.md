@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.36-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.37-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.2-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -40,6 +40,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.37 | 产品基线不再收录 `PLN`：正式规划项只表示想法已定论，不进入 `items`，也不再获得新的 `引入版本`；当前基线若仍含 `PLN` 报 ERROR，历史只读基线不改 |
 | v10.36 | 补齐全类型通用的 `来源` 方向机检：检查器新增 ERROR「来源自指」与「来源指向下层」，覆盖全部 `L0`–`L6` 活跃细项（无层级的横切文档 `ADR`/`REF`/`EVAL` 与跨作用域依据照常豁免）；负例测试收紧为精确校验严重级别并补齐 `DDU` 下层/自指/横切来源回归用例 |
 | v10.35 | 完善 `DDU` 概念定义与追溯边界：明确 `DDU` 既涵盖单架构组件内部结构单元，也涵盖跨架构组件共用构件或通用机制；厘清 `DDU` 的 `出处`（体系外由来）、`来源`（派生依据，非归属关系）、`依赖`（生效前提）与正文/图示（一般调用协作）分工；加强 `DDU` 全场景零 ERROR 回归测试（跨两份 L3 文档、无 L3 场景、`出处` 校验与 `来源` 悬空） |
 | v10.34 | 精简 `DDU` 与 L5 模板边界：移除 `DDU` 的 `所属组件` 自有属性，统一通过通用 `来源`（可多行）与 `依赖` 关联上层组件、契约、需求或同层单元；收紧 `DEC` 仅记多备选方案取舍（独立规格体系与共用构件归 `DDU` / `RUL`）；L5 模板支持按主题关联多个上层文档并补齐跨 `CMP`、跨 L5 与 Mermaid 未编码类回归用例 |

@@ -11,9 +11,9 @@ DesignDoc 文档检查工具
 - 锁定矩阵：标题与引用处的一致性（`--refs CODE` 可反查某编码的全部出现位置）
 - 修订号递增时机（仅 `正式→草案` 解冻或 `废弃→草案` 复活时 +1）、修订号不得改小、变更记录倒序
 - 维护性变更：`变更记录` 中的 `N（维护）` 行（批次片段 / 类型 / 倒序 / 末尾 `；语义不变`）、与同号语义行的位置、文档修订号只与最新语义行比对
-- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式细项；增量字段相对冻结前驱复算，首份恒空；`spec_version` 为创建时使用的规范版本（加引号，冻结后不改；不证明成员文档已迁移）
+- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对冻结前驱复算，首份恒空；`spec_version` 为创建时使用的规范版本（加引号，冻结后不改；不证明成员文档已迁移）
 - 规范版本（逐篇迁移记录）：README `规范版本目标` 与各文档 `规范版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
-- 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；有 `退出版本` 则须已 `废弃`
+- 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
 - REF 时效字段齐备性与复查周期（超期提示复核）
 - PLN 闭环：`落实情况` 与 `落实记录` 一致、已落实者被目标细项 `来源` 回指；未落实者的 `建议复审日期`（到期提示）
@@ -2917,10 +2917,12 @@ class DesignDocChecker:
 
         formal = {it["code"]: it for it in collect_formal_items(self.docs)}
         formal_status: Dict[str, str] = {}
+        formal_type: Dict[str, str] = {}
         for doc in self.docs:
             for item in doc.items:
                 if item.defined:
                     formal_status[item.code] = item.item_status or item.def_status
+                    formal_type[item.code] = item.type_code or ""
 
         # README 指针指向的当前基线才对照活状态；历史快照只检形态与增量
         checked_files: Set[Path] = set()
@@ -2932,7 +2934,7 @@ class DesignDocChecker:
                                f"`baselines/{pv}.yaml`；用 --bump-product 生成")
                 continue
             self._validate_baseline_file(
-                bpath, formal, formal_status, live_check=True)
+                bpath, formal, formal_status, formal_type, live_check=True)
             checked_files.add(bpath.resolve())
 
         for scope, _pv, _rpath in self._scope_dirs_with_product():
@@ -2940,7 +2942,7 @@ class DesignDocChecker:
                 if bpath.resolve() in checked_files:
                     continue
                 self._validate_baseline_file(
-                    bpath, formal, formal_status, live_check=False)
+                    bpath, formal, formal_status, formal_type, live_check=False)
                 checked_files.add(bpath.resolve())
 
         # 无 README 产品版本指针的 baselines/（如夹具）：按当前版严格对照
@@ -2952,7 +2954,7 @@ class DesignDocChecker:
                 if bpath.resolve() in checked_files:
                     continue
                 self._validate_baseline_file(
-                    bpath, formal, formal_status, live_check=True)
+                    bpath, formal, formal_status, formal_type, live_check=True)
 
     def _check_baseline_spec_version(self, rel: str, data: Dict) -> None:
         """基线 `spec_version`：创建时使用的规范版本（追溯生成环境，不证明成员文档已迁移），
@@ -2979,6 +2981,7 @@ class DesignDocChecker:
         bpath: Path,
         formal: Dict[str, Dict],
         formal_status: Dict[str, str],
+        formal_type: Optional[Dict[str, str]] = None,
         live_check: bool = True,
     ) -> None:
         try:
@@ -3046,6 +3049,13 @@ class DesignDocChecker:
                                f"{loc_for(code)}: `{code}` 重复")
             seen.add(code)
             codes.append(code)
+            member_type = (formal_type or {}).get(code) or str(it.get("type") or "").strip()
+            if live_check and member_type == "PLN":
+                self.add_issue(
+                    "ERROR", "基线含非成员",
+                    f"{loc_for(code)}: `{code}` 是规划项（PLN）；"
+                    "PLN 只追踪当前不做的想法，MUST NOT 进入产品基线 items")
+                continue
             if not live_check:
                 # 历史快照不可变：不对照当前细项状态 / revision
                 rev = it.get("revision")
@@ -4008,6 +4018,11 @@ class DesignDocChecker:
                                f"{doc.path}:{attrs[hits[0][0]][2]} `{item.code}`: 谱系段为 "
                                f"{' → '.join(order)}，MUST 为 {' → '.join(expect)}")
         self._check_lineage_values(loc, status, intro, exitv, reason)
+        if item.type_code == "PLN" and self._lineage_present(intro):
+            self.add_issue(
+                "WARNING", "规划项带引入版本",
+                f"{loc}: `PLN` 不是产品基线成员，`引入版本` 不表示实现范围；"
+                "历史缓存可删除，不强制迁移")
 
     def _check_rev_invariants(self, doc: DocInfo, item: ItemInfo,
                               attrs: List[Tuple[str, str, int]],
