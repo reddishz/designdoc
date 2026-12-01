@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.37-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.38-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.2-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -40,6 +40,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.38 | 规定应用版本号为四段 `A.B.C.D`：前三段为当前产品基线的基线 `vX.Y.Z`（`full_version` 去掉 `v`，设计文档决定，只随基线动作变化），第四段为应用修订号（应用定义，建议默认格式化时间戳，设计文档不追踪）；删除规范中的外部版本规范字样，统一用产品基线身份 `vX.Y` 与基线 `vX.Y.Z`；发版记录首列改为基线，每次动作一行；作用域 README 模板新增 `## 应用修订号` 固定说明（缺失 INFO）。`--print-release-version` 仍单行输出前三段；基线成员语义不变 |
 | v10.37 | 产品基线不再收录 `PLN`：正式规划项只表示想法已定论，不进入 `items`，也不再获得新的 `引入版本`；当前基线若仍含 `PLN` 报 ERROR，历史只读基线不改 |
 | v10.36 | 补齐全类型通用的 `来源` 方向机检：检查器新增 ERROR「来源自指」与「来源指向下层」，覆盖全部 `L0`–`L6` 活跃细项（无层级的横切文档 `ADR`/`REF`/`EVAL` 与跨作用域依据照常豁免）；负例测试收紧为精确校验严重级别并补齐 `DDU` 下层/自指/横切来源回归用例 |
 | v10.35 | 完善 `DDU` 概念定义与追溯边界：明确 `DDU` 既涵盖单架构组件内部结构单元，也涵盖跨架构组件共用构件或通用机制；厘清 `DDU` 的 `出处`（体系外由来）、`来源`（派生依据，非归属关系）、`依赖`（生效前提）与正文/图示（一般调用协作）分工；加强 `DDU` 全场景零 ERROR 回归测试（跨两份 L3 文档、无 L3 场景、`出处` 校验与 `来源` 悬空） |

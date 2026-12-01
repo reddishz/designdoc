@@ -2647,6 +2647,10 @@ class DesignDocChecker:
             elif not VERSION_RE.match(pv):
                 self.add_issue("WARNING", "产品版本格式错误",
                                f"{doc.path}: `产品版本` '{pv}' 应为 v主.次（如 v1.0）")
+            if "## 应用修订号" not in (doc.content or ""):
+                self.add_issue("INFO", "缺应用修订号说明",
+                               f"{doc.path}: 作用域 README 宜含 `## 应用修订号` 固定说明"
+                               "（应用版本号第四段由应用定义；见 product-version.md）")
 
     @staticmethod
     def _spec_tracked(doc: "DocInfo") -> bool:
@@ -3101,10 +3105,10 @@ class DesignDocChecker:
             if VERSION_RE.match(prev_s) and not FULL_VERSION_RE.match(prev_s):
                 self.add_issue("WARNING", "产品基线 prev 非 tip",
                                f"{rel}: prev '{prev_s}' 建议改为前一基线 tip "
-                               "（SemVer v主.次.补丁）")
+                               "（基线 v主.次.补丁）")
             elif not FULL_VERSION_RE.match(prev_s) and not VERSION_RE.match(prev_s):
                 self.add_issue("ERROR", "产品基线 prev 格式错误",
-                               f"{rel}: prev '{prev_s}' 应为 tip SemVer 或两段式")
+                               f"{rel}: prev '{prev_s}' 应为基线 vX.Y.Z 或两段式 vX.Y")
                 return
             prev_path = resolve_prev_path(bpath.parent, prev_s)
             if prev_path is None or not prev_path.is_file():
@@ -3371,7 +3375,9 @@ class DesignDocChecker:
         today = _date.today().isoformat()
         rel = baseline_path.name
         tip = full_version or product_ver
-        row = (f"| {product_ver} | {today} | {note}（{tip}，`baselines/{rel}`） |")
+        # 首列为本次写入后的基线（每次动作一行，版本号各不相同）；
+        # 产品基线身份 vX.Y 已在文件名与 `产品版本` 字段中，不重复作为行键。
+        row = f"| {tip} | {today} | {note}（`baselines/{rel}`） |"
         if "## 发版记录" in text:
             def _insert(m: re.Match) -> str:
                 return m.group(0) + row + "\n"
@@ -3383,10 +3389,10 @@ class DesignDocChecker:
             )
             if n:
                 text = text2
-            elif f"| {product_ver} |" not in text.split("## 发版记录", 1)[-1][:800]:
+            elif f"| {tip} |" not in text.split("## 发版记录", 1)[-1][:800]:
                 text = text.replace(
                     "## 发版记录\n",
-                    "## 发版记录\n\n| 产品版本 | 日期 | 说明 |\n"
+                    "## 发版记录\n\n| 基线 | 日期 | 说明 |\n"
                     "|----------|------|------|\n" + row + "\n",
                     1,
                 )
@@ -5678,7 +5684,9 @@ def _print_instantiated(tpl: str, segment: Optional[str]) -> int:
 
 
 def release_target_version(checker: "DesignDocChecker") -> str:
-    """应用版本号：当前基线 `full_version` 去掉前缀 `v`（只读）。
+    """基线前三段：当前基线 `full_version` 去掉前缀 `v`（只读）。
+
+    应用版本号 = 本值 + `.` + 应用修订号（第四段，由应用自定，本工具不读取）。
 
     单一作用域：按 README `产品版本` 定位当前基线；缺基线或 tip 不合法时抛错。
     """
@@ -5735,7 +5743,7 @@ def main() -> int:
                         help="启用宿主适配检查（可重复）。默认不检查任何宿主专用文件；"
                              "cursor：检查 .cursor/rules/design-doc-bootstrap.mdc")
     parser.add_argument("--print-release-version", action="store_true",
-                        help="只读输出当前基线 full_version 去掉前缀 v（单行）。不读取应用代码")
+                        help="只读输出当前基线 full_version 去掉前缀 v（单行，即应用版本号前三段）。不读取应用代码")
     parser.add_argument("--cross-scope-deps", action="store_true",
                         help="系统根只读跨作用域细项 `依赖` 检查（跨子系统成环与"
                              "目标状态）；须以 -p ued 在系统根运行，配合 system-design-doc 审查")
@@ -5778,8 +5786,9 @@ def main() -> int:
             print(f"✅ 已写入产品基线：{out}")
         if outs:
             target = effective_full_version(load_baseline(outs[0]))
-            print(f"📌 定基线完成。应用版本号现为 {target[1:]}。"
-                  "此时应把应用对外版本号更新为该值；本工具不读取、不写入应用代码。")
+            print(f"📌 定基线完成。基线现为 {target[1:]}。"
+                  "应用版本号前三段应更新为该值，第四段（应用修订号）由应用自定；"
+                  "本工具不读取、不写入应用代码。")
         return 0
 
     if args.cross_scope_deps:

@@ -17,7 +17,7 @@ except ImportError:  # pragma: no cover
 
 # 两段式：文件名 / README / product_version
 VERSION_RE = re.compile(r"^v\d+\.\d+$")
-# 完整 SemVer tip：full_version / prev
+# 基线 tip（vX.Y.Z）：full_version / prev
 FULL_VERSION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 HEADING_TITLE = re.compile(
     r"^\s{0,3}#{1,6}\s+"
@@ -270,7 +270,7 @@ def collect_formal_items(docs) -> List[Dict[str, Any]]:
 
 
 def resolve_prev_path(bdir: Path, prev: Any) -> Optional[Path]:
-    """`prev` 为 tip SemVer 或两段式时，解析到 `baselines/vX.Y.yaml`。"""
+    """`prev` 为基线（vX.Y.Z）或两段式时，解析到 `baselines/vX.Y.yaml`。"""
     if prev in (None, "null", ""):
         return None
     xy = xy_of(str(prev))

@@ -400,7 +400,7 @@ def run_baseline_bump_cases():
 
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -485,6 +485,13 @@ def run_baseline_bump_cases():
               "**引入版本**" not in b.read_text(encoding="utf-8"))
         check("PATCH 不改 README 两段号",
               "| 产品版本 | v1.0 |" in (root / "README.md").read_text(encoding="utf-8"))
+        release_rows = [
+            ln for ln in (root / "README.md").read_text(encoding="utf-8").splitlines()
+            if ln.startswith("| v1.0")]
+        check("发版记录每次动作一行且首列为基线",
+              len(release_rows) == 2
+              and {r.split("|")[1].strip() for r in release_rows}
+              == {"v1.0.0", "v1.0.1"})
 
         c.write_text(c.read_text(encoding="utf-8").replace(
             "**细项状态**：草案", "**细项状态**：正式"), encoding="utf-8")
@@ -698,6 +705,8 @@ def run_baseline_bump_cases():
         check("历史基线无 PLN 不误报",
               not any("v1.0.yaml" in i["description"] and i["title"] == "基线含非成员"
                       for i in checker.issues))
+        check("README 缺 `## 应用修订号` 报 INFO",
+              ("INFO", "缺应用修订号说明") in titles)
 
     if fails:
         print("FAIL 产品基线 PATCH/冻结用例未通过")
@@ -730,7 +739,7 @@ def run_single_scope_and_extension_cases():
 
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -1303,7 +1312,7 @@ def run_dep_graph_cases():
             f"| project_code | {code} |\n"
             "| 产品版本 | v1.0 |\n\n"
             "## 发版记录\n\n"
-            "| 产品版本 | 日期 | 说明 |\n"
+            "| 基线 | 日期 | 说明 |\n"
             "|----------|------|------|\n"
             "| v1.0 | 2026-01-01 | 初建 |\n")
 
@@ -1766,7 +1775,7 @@ def run_spec_version_cases():
 {target_row}
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2023,7 +2032,7 @@ def run_agents_block_cases():
 
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2211,7 +2220,7 @@ def run_dec_layer_cases():
 
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2295,7 +2304,7 @@ def run_trace_coverage_cases():
 
 ## 发版记录
 
-| 产品版本 | 日期 | 说明 |
+| 基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
