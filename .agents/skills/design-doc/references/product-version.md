@@ -24,7 +24,7 @@
 | 承载 | 当前作用域 `README.md` 项目元信息字段 `产品版本`，取值 `vX.Y` |
 | 初值 | `v1.0`（尚无基线文件时） |
 | 写入 | 仅[三种动作](#三种动作)中的 MINOR/MAJOR 时改两段号；**PATCH 不改** README `产品版本` |
-| 基线记录 | 作用域 README `## 基线记录` 表首列为**基线**（`vX.Y.Z`，列名 `基线`）；每次 `--bump-product` 追加一行，行键即该次写入后的 tip。只记设计侧修订，**MUST NOT** 把应用修订号写入本表。缺少 `## 基线记录`、章节仍叫 `## 发版记录`，或表头不是 `基线` 时，`--bump-product` 拒绝执行、不写文件 |
+| 产品基线记录 | 作用域 README `## 产品基线` 表首列为**产品基线**（`vX.Y.Z`）；每次 `--bump-product` 追加一行。只记设计侧修订，**MUST NOT** 把应用修订号写入本表。缺少 `## 产品基线`、章节仍叫 `## 发版记录` 或 `## 基线记录`，或表头不是 `产品基线` 时，`--bump-product` 拒绝执行、不写文件 |
 | 多子系统 | 每个子系统 README 各自一份；系统根 `ued/README.md` **MUST NOT** 充当子系统产品版本源（系统发布清单见 [system-design-doc](../../system-design-doc/references/version-alignment.md)） |
 | 共享库 | 无特殊规则：按普通子系统持有自己的 `产品版本` 与 `baselines/`；**MUST NOT** 设固定 `shared/` 作用域 |
 
@@ -185,7 +185,7 @@ items:
 2. 判首份：`prev` 为空即首份。首份允许成员增删；非首份若扫描出相对当前 `items` 的成员进出，**MUST** 停下改走 MINOR/MAJOR。
 3. 增量字段：首份基线无前驱，`added` / `removed` / `changed` **MUST** 均为空；其他基线按相对 `prev` 历史基线重算（累计值，不是相对上一次 PATCH）。
 4. `baseline_revision` Z+1；刷 `updated`；追加 `patch_log`；重写 `items` 与增量三块。
-5. **MUST NOT** 改 README `产品版本`；基线记录 **MUST** 追加一行（首列为本次基线）。
+5. **MUST NOT** 改 README `产品版本`；`## 产品基线` **MUST** 追加一行（首列为本次产品基线）。
 6. **MUST NOT** 改谱系缓存：PATCH 只同步 revision；首份的成员在立后继时按当时 `items` 回写，其他基线的成员变化在立新基线时按 `added` / `removed` 回写。
 
 **MINOR / MAJOR（立新基线）**
@@ -193,7 +193,7 @@ items:
 1. 定号：MINOR `vX.(Y+1)`，MAJOR `v(X+1).0`；首份 MAY 沿用当前两段号。
 2. 新建 `baselines/{新 vX.Y}.yaml`（已存在则停下）；`baseline_revision`=`{新}.0`；`prev`=当前文件 tip；`created`=`updated`=当天。当前文件自此成为历史基线，**MUST NOT** 再改。
 3. 回写谱系：为首份立后继时，其 `items` 中的成员归属**首份两段**（开发期增删不另记）；本次相对 prev 的 `added` / `removed` 归属**新两段**；`退出版本` 只写给当前已 `废弃` 的条目。
-4. 更新 README `产品版本` 与基线记录。**MUST NOT** 写 git / svn / 构建号 / 包路径。
+4. 更新 README `产品版本` 与 `## 产品基线`。**MUST NOT** 写 git / svn / 构建号 / 包路径。
 
 ## 据文档实现与产品基线
 
@@ -214,7 +214,7 @@ items:
 - **第四段（应用定义，推荐默认）**：设计文档 **MUST NOT** 追踪或解释第四段的值。**推荐**默认采用格式化时间戳（如 `YYYYMMDDHHMMSS`）；应用 MAY 改为其他格式，只要第四段仍位于末尾并以 `.` 与前三段连接。
 - **提示**：`--bump-product` 完成后 **MUST** 打印前三段。`check_docs.py -p <作用域> --print-release-version` 可随时只读取出前三段（单行）。
 - **应用设计的方案层（SHOULD）**：应用设计可把四段的载体（文件、字段、读取路径）、单一来源（不得多处手写）与第四段的生成规则具体设计出来；等式「前三段 = 基线去掉 `v`」记为 `RUL`，`验证方式` 指向 TC；载体、生成规则等外部给定或已选定的做法，按其性质记为 `CON` / `DEC`。
-- **README 固定说明**：作用域 README 宜含 `## 应用修订号` 固定说明（模板见 [readme-template.md](../assets/templates/readme-template.md)），只声明四段结构与第四段归属，**不**记录第四段取值；缺少时检查器 INFO，不阻断。
+- **README 固定说明**：作用域 README 的 `## 应用修订号` 用本产品自己的话说出规则：前三段取当前产品基线去掉 `v`，第四段由本应用生成、默认 `YYYYMMDDHHMMSS`（模板见 [readme-template.md](../assets/templates/readme-template.md)）。应用改了第四段的生成方式，就改这一段。**不**记录第四段的当次取值。缺少该章节时检查器 INFO，不阻断。
 - **边界**：设计文档**不规定**应用何时构建、发布或如何展示版本号，**MUST NOT** 写代码、脚本或构建命令，**MUST NOT** 登记构建号或包路径。`check_docs.py` 不读取、不写入应用代码。
 
 ## 基线谱系缓存
@@ -232,7 +232,7 @@ items:
 
 1. 补 README `产品版本`（若缺）。
 2. 首份或存量文件补 `baseline_revision`（缺则视为 `vX.Y.0`）、`created`/`updated`、`patch_log`；`prev` 两段式可逐步改为基线。
-3. 存量若仍为 `## 发版记录`，或表头仍为 `产品版本`（旧口径，首列为产品基线身份 `vX.Y`），**MUST** 先改章节名为 `## 基线记录`、表头为 `| 基线 | 日期 | 说明 |`，并把各行首列改为当时的基线；历史行可按 `patch_log` 对照，不删行。检查器在章节名或表头未迁移时拒绝 `--bump-product`。
+3. 存量章节若仍为 `## 发版记录` 或 `## 基线记录`，或表头仍为 `产品版本` / `基线`，**MUST** 先改章节名为 `## 产品基线`、表头为 `| 产品基线 | 日期 | 说明 |`，并把各行首列改为当时的产品基线 `vX.Y.Z`；历史行可按 `patch_log` 对照，不删行。检查器在章节名或表头未迁移时拒绝 `--bump-product`。
 4. 首份基线若带非空 `added` / `removed` / `changed`（旧口径把开发期成员记入增量），置空；`items` 不变。
 5. **MUST NOT** 把历史 `vX.Y.yaml` 拆成多个 `vX.Y.Z.yaml`。
 6. 当前基线 `items` 含 `PLN` 的，在下一次基线动作中移出（首份可 PATCH，非首份须立新基线）。已有后继的历史基线不改。`PLN` 上已写下的 `引入版本` 不强制删除。

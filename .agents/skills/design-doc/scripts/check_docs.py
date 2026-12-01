@@ -3217,22 +3217,23 @@ class DesignDocChecker:
 
     @staticmethod
     def _require_release_table_migrated(readme: Path) -> None:
-        """基线记录章节必须存在，且表头 MUST 为 `| 基线 | 日期 | 说明 |`；否则拒绝写入。"""
+        """`## 产品基线` 必须存在，且表头 MUST 为 `| 产品基线 | 日期 | 说明 |`；否则拒绝写入。"""
         text = readme.read_text(encoding="utf-8")
-        if "## 发版记录" in text and "## 基线记录" not in text:
+        if "## 产品基线" not in text and (
+                "## 发版记录" in text or "## 基线记录" in text):
             raise RuntimeError(
-                f"{readme}: 章节仍为 `## 发版记录`，须改为 `## 基线记录`；"
+                f"{readme}: 产品基线记录的章节名须为 `## 产品基线`；"
                 "请先按 product-version.md · 存量迁移 改章节名与表头，再执行 --bump-product")
-        if "## 基线记录" not in text:
+        if "## 产品基线" not in text:
             raise RuntimeError(
-                f"{readme}: 缺少 `## 基线记录`，无法记入本次基线；"
-                "请先补上该章节与表头 `| 基线 | 日期 | 说明 |`，再执行 --bump-product")
-        section = text.split("## 基线记录", 1)[1].split("\n## ", 1)[0]
+                f"{readme}: 缺少 `## 产品基线`，无法记入本次基线；"
+                "请先补上该章节与表头 `| 产品基线 | 日期 | 说明 |`，再执行 --bump-product")
+        section = text.split("## 产品基线", 1)[1].split("\n## ", 1)[0]
         header = next((ln.strip() for ln in section.splitlines()
                        if ln.strip().startswith("|")), "")
-        if header and not re.match(r"^\|\s*基线\s*\|", header):
+        if header and not re.match(r"^\|\s*产品基线\s*\|", header):
             raise RuntimeError(
-                f"{readme}: 基线记录表头为 `{header}`，不是 `| 基线 | 日期 | 说明 |`；"
+                f"{readme}: 产品基线表头为 `{header}`，不是 `| 产品基线 | 日期 | 说明 |`；"
                 "请先按 product-version.md · 存量迁移 迁移表头与历史行，再执行 --bump-product")
 
     def _patch_one_scope(
@@ -3400,21 +3401,21 @@ class DesignDocChecker:
         # 首列为本次写入后的基线（每次动作一行，版本号各不相同）；
         # 产品基线身份 vX.Y 已在文件名与 `产品版本` 字段中，不重复作为行键。
         row = f"| {tip} | {today} | {note}（`baselines/{rel}`） |"
-        if "## 基线记录" in text:
+        if "## 产品基线" in text:
             def _insert(m: re.Match) -> str:
                 return m.group(0) + row + "\n"
             text2, n = re.subn(
-                r"(## 基线记录\s*\n\s*\|[^\n]+\|\s*\n\|[-:| ]+\|\s*\n)",
+                r"(## 产品基线\s*\n\s*\|[^\n]+\|\s*\n\|[-:| ]+\|\s*\n)",
                 _insert,
                 text,
                 count=1,
             )
             if n:
                 text = text2
-            elif f"| {tip} |" not in text.split("## 基线记录", 1)[-1][:800]:
+            elif f"| {tip} |" not in text.split("## 产品基线", 1)[-1][:800]:
                 text = text.replace(
-                    "## 基线记录\n",
-                    "## 基线记录\n\n| 基线 | 日期 | 说明 |\n"
+                    "## 产品基线\n",
+                    "## 产品基线\n\n| 产品基线 | 日期 | 说明 |\n"
                     "|----------|------|------|\n" + row + "\n",
                     1,
                 )

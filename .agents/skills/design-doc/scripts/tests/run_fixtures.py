@@ -398,9 +398,9 @@ def run_baseline_bump_cases():
 | project_code | BASE |
 | 产品版本 | v1.0 |
 
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -711,7 +711,7 @@ def run_baseline_bump_cases():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(
-            readme_text.replace("| 基线 | 日期 | 说明 |", "| 产品版本 | 日期 | 说明 |"),
+            readme_text.replace("| 产品基线 | 日期 | 说明 |", "| 产品版本 | 日期 | 说明 |"),
             encoding="utf-8")
         (root / "L2-901-bump.md").write_text(
             doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
@@ -719,14 +719,14 @@ def run_baseline_bump_cases():
         try:
             bump(root, note="旧表头")
         except RuntimeError as exc:
-            refused = "基线记录表头" in str(exc)
+            refused = "产品基线表头" in str(exc)
         check("旧表头基线记录拒绝 --bump-product", refused)
         check("旧表头拒绝时不写基线", not (root / "baselines").exists())
 
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(
-            readme_text.replace("## 基线记录\n\n| 基线 | 日期 | 说明 |\n|----------|------|------|\n", ""),
+            readme_text.replace("## 产品基线\n\n| 产品基线 | 日期 | 说明 |\n|----------|------|------|\n", ""),
             encoding="utf-8")
         (root / "L2-901-bump.md").write_text(
             doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
@@ -734,14 +734,14 @@ def run_baseline_bump_cases():
         try:
             bump(root, note="缺章节")
         except RuntimeError as exc:
-            refused = "缺少 `## 基线记录`" in str(exc)
+            refused = "缺少 `## 产品基线`" in str(exc)
         check("缺少基线记录章节拒绝 --bump-product", refused)
         check("缺章节拒绝时不写基线", not (root / "baselines").exists())
 
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(
-            readme_text.replace("## 基线记录", "## 发版记录"),
+            readme_text.replace("## 产品基线", "## 发版记录"),
             encoding="utf-8")
         (root / "L2-901-bump.md").write_text(
             doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
@@ -749,7 +749,7 @@ def run_baseline_bump_cases():
         try:
             bump(root, note="旧章节名")
         except RuntimeError as exc:
-            refused = "须改为 `## 基线记录`" in str(exc)
+            refused = "须为 `## 产品基线`" in str(exc)
         check("旧章节名发版记录拒绝 --bump-product", refused)
         check("旧章节名拒绝时不写基线", not (root / "baselines").exists())
 
@@ -782,9 +782,9 @@ def run_single_scope_and_extension_cases():
 | project_code | SCP |
 | 产品版本 | v1.0 |
 
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -1356,8 +1356,8 @@ def run_dep_graph_cases():
             f"| project_name | {name} |\n"
             f"| project_code | {code} |\n"
             "| 产品版本 | v1.0 |\n\n"
-            "## 基线记录\n\n"
-            "| 基线 | 日期 | 说明 |\n"
+            "## 产品基线\n\n"
+            "| 产品基线 | 日期 | 说明 |\n"
             "|----------|------|------|\n"
             "| v1.0 | 2026-01-01 | 初建 |\n")
 
@@ -1818,9 +1818,9 @@ def run_spec_version_cases():
 | project_code | SPEC |
 | 产品版本 | v1.0 |
 {target_row}
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2075,9 +2075,9 @@ def run_agents_block_cases():
 | project_code | AGB |
 | 产品版本 | v1.0 |
 
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2263,9 +2263,9 @@ def run_dec_layer_cases():
 | project_code | DCT |
 | 产品版本 | v1.0 |
 
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
@@ -2347,9 +2347,9 @@ def run_trace_coverage_cases():
 | project_code | TRC |
 | 产品版本 | v1.0 |
 
-## 基线记录
+## 产品基线
 
-| 基线 | 日期 | 说明 |
+| 产品基线 | 日期 | 说明 |
 |----------|------|------|
 """
 
