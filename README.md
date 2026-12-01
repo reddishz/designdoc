@@ -9,6 +9,10 @@
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
 
+## 实际案例
+
+[iSouQuote](https://isou.net/) 用 design-doc 维护整套设计文档：项目规划、成本测算与报价。索引、产品基线与编码一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
+
 ## 为什么使用 design-doc？
 
 | 没有它时 | 有它之后 |
@@ -184,7 +188,7 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)
 
-Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法也可参考 [srs.pub](https://srs.pub/)。
+Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法见 [srs.pub](https://srs.pub/)；一份按本规范维护的完整索引见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
 
 ## 许可证
 
