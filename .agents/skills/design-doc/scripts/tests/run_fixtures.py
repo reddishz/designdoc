@@ -155,12 +155,12 @@ EXPECT = {
     "W3T-L2-929-prefix-digit":    set(),
     # —— 全合规正例：仅余「目标细项未回指 PLN」，因夹具内 FR 刻意不回指 ——
     "L2-901-ok-full":             {"落实目标未回指 PLN"},
-    # —— 文档修订号 / 发版谱系 ——
+    # —— 文档修订号 / 基线谱系 ——
     "L2-947-legacy-docver":       {"文档元信息仍用版本字段"},
-    "L2-948-lineage-chugao":      {"初稿带发版谱系"},
+    "L2-948-lineage-chugao":      {"初稿带基线谱系"},
     "L2-949-lineage-exit":        {"退出版本须已废弃"},
     "L2-950-unfreeze-noinc":      {"解冻未递增修订号"},
-    "L2-951-void-lineage":        {"初稿期作废带发版谱系"},
+    "L2-951-void-lineage":        {"初稿期作废带基线谱系"},
     # —— 产品基线 baselines/vX.Y.yaml ——
     "L2-952-baseline-ok":         set(),
     "L2-953-baseline-informal":   {"产品基线成员非正式"},
@@ -398,7 +398,7 @@ def run_baseline_bump_cases():
 | project_code | BASE |
 | 产品版本 | v1.0 |
 
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|
@@ -488,7 +488,7 @@ def run_baseline_bump_cases():
         release_rows = [
             ln for ln in (root / "README.md").read_text(encoding="utf-8").splitlines()
             if ln.startswith("| v1.0")]
-        check("发版记录每次动作一行且首列为基线",
+        check("基线记录每次动作一行且首列为基线",
               len(release_rows) == 2
               and {r.split("|")[1].strip() for r in release_rows}
               == {"v1.0.0", "v1.0.1"})
@@ -719,9 +719,39 @@ def run_baseline_bump_cases():
         try:
             bump(root, note="旧表头")
         except RuntimeError as exc:
-            refused = "发版记录表头" in str(exc)
-        check("旧表头发版记录拒绝 --bump-product", refused)
+            refused = "基线记录表头" in str(exc)
+        check("旧表头基线记录拒绝 --bump-product", refused)
         check("旧表头拒绝时不写基线", not (root / "baselines").exists())
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "README.md").write_text(
+            readme_text.replace("## 基线记录\n\n| 基线 | 日期 | 说明 |\n|----------|------|------|\n", ""),
+            encoding="utf-8")
+        (root / "L2-901-bump.md").write_text(
+            doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
+        refused = False
+        try:
+            bump(root, note="缺章节")
+        except RuntimeError as exc:
+            refused = "缺少 `## 基线记录`" in str(exc)
+        check("缺少基线记录章节拒绝 --bump-product", refused)
+        check("缺章节拒绝时不写基线", not (root / "baselines").exists())
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "README.md").write_text(
+            readme_text.replace("## 基线记录", "## 发版记录"),
+            encoding="utf-8")
+        (root / "L2-901-bump.md").write_text(
+            doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
+        refused = False
+        try:
+            bump(root, note="旧章节名")
+        except RuntimeError as exc:
+            refused = "须改为 `## 基线记录`" in str(exc)
+        check("旧章节名发版记录拒绝 --bump-product", refused)
+        check("旧章节名拒绝时不写基线", not (root / "baselines").exists())
 
     if fails:
         print("FAIL 产品基线 PATCH/冻结用例未通过")
@@ -752,7 +782,7 @@ def run_single_scope_and_extension_cases():
 | project_code | SCP |
 | 产品版本 | v1.0 |
 
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|
@@ -1326,7 +1356,7 @@ def run_dep_graph_cases():
             f"| project_name | {name} |\n"
             f"| project_code | {code} |\n"
             "| 产品版本 | v1.0 |\n\n"
-            "## 发版记录\n\n"
+            "## 基线记录\n\n"
             "| 基线 | 日期 | 说明 |\n"
             "|----------|------|------|\n"
             "| v1.0 | 2026-01-01 | 初建 |\n")
@@ -1788,7 +1818,7 @@ def run_spec_version_cases():
 | project_code | SPEC |
 | 产品版本 | v1.0 |
 {target_row}
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|
@@ -2045,7 +2075,7 @@ def run_agents_block_cases():
 | project_code | AGB |
 | 产品版本 | v1.0 |
 
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|
@@ -2233,7 +2263,7 @@ def run_dec_layer_cases():
 | project_code | DCT |
 | 产品版本 | v1.0 |
 
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|
@@ -2317,7 +2347,7 @@ def run_trace_coverage_cases():
 | project_code | TRC |
 | 产品版本 | v1.0 |
 
-## 发版记录
+## 基线记录
 
 | 基线 | 日期 | 说明 |
 |----------|------|------|

@@ -407,7 +407,7 @@ def stamp_lineage_cache(
 ) -> List[Path]:
     """立新基线时回写 `引入版本` / `退出版本`（值为两段 `vX.Y`）。
 
-    条目可写编码或 `(编码, 版本)`；冻结时用后者把工作期内的成员进出
+    条目可写编码或 `(编码, 版本)`；立后继时用后者把工作期内的成员进出
     归属到其实际所在的产品版本。`退出版本` 只写给当前已 `废弃` 的条目。
     """
     from collections import defaultdict
@@ -457,7 +457,7 @@ def prune_lineage_cache(
     keep_codes: Set[str],
     fields: Tuple[str, ...] = ("引入版本", "退出版本"),
 ) -> List[Path]:
-    """清除与最终冻结集合冲突的自动谱系缓存。
+    """清除与立后继时的最终成员集合冲突的自动谱系缓存。
 
     仅删除值等于 `version` 且编码不在 `keep_codes` 的字段；其他版本与其他
     元数据原样保留。

@@ -10,10 +10,10 @@ description: >
   增改功能、修缺陷、按需求实现代码，以及改动 ued/ 文档之前，MUST 先过「编码前设计 Gate」：
   需改设计则先文档后代码；禁止先写代码再补设计。
   亦用于项目接入：在根 AGENTS.md 写入或更新 design-doc 托管块。
-  亦用于创建、审查、更新设计文档与基线发版。
+  亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.39"
+  version: "10.40"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]

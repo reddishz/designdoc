@@ -11,7 +11,7 @@ DesignDoc 文档检查工具
 - 锁定矩阵：标题与引用处的一致性（`--refs CODE` 可反查某编码的全部出现位置）
 - 修订号递增时机（仅 `正式→草案` 解冻或 `废弃→草案` 复活时 +1）、修订号不得改小、变更记录倒序
 - 维护性变更：`变更记录` 中的 `N（维护）` 行（批次片段 / 类型 / 倒序 / 末尾 `；语义不变`）、与同号语义行的位置、文档修订号只与最新语义行比对
-- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对冻结前驱复算，首份恒空；`spec_version` 为创建时使用的规范版本（加引号，冻结后不改；不证明成员文档已迁移）
+- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`spec_version` 为创建时使用的规范版本（加引号，有后继后不改；不证明成员文档已迁移）
 - 规范版本（逐篇迁移记录）：README `规范版本目标` 与各文档 `规范版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
 - 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
@@ -22,7 +22,7 @@ DesignDoc 文档检查工具
 - 零章节编号引用门禁、文件名与结构合规
 - 定义块形态：禁粗体式定义位、锚点行齐备且与编码一致、属性行形态、属性名白名单
   （《属性行定义集（封闭）》，白名单外一律 ERROR）、前三部分连续
-- 属性行组段位：治理段（`细项状态` / `修订版本号` / `创建日期` / `最后修订日期`）齐备且居首、发版谱系段（有则）次之、追溯段居末
+- 属性行组段位：治理段（`细项状态` / `修订版本号` / `创建日期` / `最后修订日期`）齐备且居首、基线谱系段（有则）次之、追溯段居末
 - 修订号不变式：`初稿` → rev = 1、`草案` → rev ≥ 2、`最后修订日期` 不晚于本文档 `变更记录` 最新日期；细项 `草案` 而文档 `正式` 为门控违规
 - 正式文档含 TBD / 待定 等未决标记 → ERROR；正式 FR/NFR 缺 `验证方式` → WARNING；缺 `来源` → ERROR
 - 正式 FR/NFR 的 `来源` 只指向自身或下层 → 同缺 `来源`（ERROR）
@@ -1923,7 +1923,7 @@ class DesignDocChecker:
     # -------------------------------------------------------------- 检查规则
 
     def check_doc_meta(self) -> None:
-        """文件名、文档编码、文档 `状态`、修订号格式与发版谱系。"""
+        """文件名、文档编码、文档 `状态`、修订号格式与基线谱系。"""
         for doc in self.docs:
             name = Path(doc.path).name
             if re.search(r"[\u3400-\u9fff]", name):
@@ -2962,7 +2962,7 @@ class DesignDocChecker:
 
     def _check_baseline_spec_version(self, rel: str, data: Dict) -> None:
         """基线 `spec_version`：创建时使用的规范版本（追溯生成环境，不证明成员文档已迁移），
-        冻结后不改。存量缺失仅 INFO，不补写。"""
+        有后继后不改。存量缺失仅 INFO，不补写。"""
         sv = data.get("spec_version")
         if sv in (None, ""):
             self.add_issue("INFO", "产品基线缺规范版本",
@@ -3207,7 +3207,7 @@ class DesignDocChecker:
         note: str = "",
         force_version: str = "",
     ) -> Path:
-        # 先于任何写入校验：旧表头若被追加新行，会得到新旧混合的发版记录表。
+        # 先于任何写入校验：旧章节或旧表头若被追加新行，会得到新旧混合的基线记录。
         self._require_release_table_migrated(readme_path)
         if patch:
             return self._patch_one_scope(scope, cur_pv, readme_path, note=note)
@@ -3217,16 +3217,22 @@ class DesignDocChecker:
 
     @staticmethod
     def _require_release_table_migrated(readme: Path) -> None:
-        """发版记录表头 MUST 为 `| 基线 | 日期 | 说明 |`；否则拒绝写入（见 product-version.md · 存量迁移）。"""
+        """基线记录章节必须存在，且表头 MUST 为 `| 基线 | 日期 | 说明 |`；否则拒绝写入。"""
         text = readme.read_text(encoding="utf-8")
-        if "## 发版记录" not in text:
-            return
-        section = text.split("## 发版记录", 1)[1].split("\n## ", 1)[0]
+        if "## 发版记录" in text and "## 基线记录" not in text:
+            raise RuntimeError(
+                f"{readme}: 章节仍为 `## 发版记录`，须改为 `## 基线记录`；"
+                "请先按 product-version.md · 存量迁移 改章节名与表头，再执行 --bump-product")
+        if "## 基线记录" not in text:
+            raise RuntimeError(
+                f"{readme}: 缺少 `## 基线记录`，无法记入本次基线；"
+                "请先补上该章节与表头 `| 基线 | 日期 | 说明 |`，再执行 --bump-product")
+        section = text.split("## 基线记录", 1)[1].split("\n## ", 1)[0]
         header = next((ln.strip() for ln in section.splitlines()
                        if ln.strip().startswith("|")), "")
         if header and not re.match(r"^\|\s*基线\s*\|", header):
             raise RuntimeError(
-                f"{readme}: 发版记录表头为 `{header}`，不是 `| 基线 | 日期 | 说明 |`；"
+                f"{readme}: 基线记录表头为 `{header}`，不是 `| 基线 | 日期 | 说明 |`；"
                 "请先按 product-version.md · 存量迁移 迁移表头与历史行，再执行 --bump-product")
 
     def _patch_one_scope(
@@ -3337,12 +3343,12 @@ class DesignDocChecker:
             baseline_revision=initial_full(new_pv), prev_tip=prev_tip,
             extras=_baseline_extras(prev_data or {}),
         )
-        # 创建即盖章：本基线依据的规范版本，之后冻结不改
+        # 创建即盖章：本基线依据的规范版本，有后继后不改
         snap["spec_version"] = installed_spec_version()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(dump_baseline(snap), encoding="utf-8")
         self._notice_spec_lag(scoped or self.docs, readme_path)
-        # 谱系按成员归属回写：首份创建时不写，冻结时才按最终 `items` 归属首份
+        # 谱系按成员归属回写：首份创建时不写，立后继时才按最终 `items` 归属首份
         # 两段，并清掉开发期残留的同版本缓存；本次相对 prev 的 added/removed
         # 归属新两段。非首份基线的成员集合创建即固定，已在创建时盖章，不能按
         # 旧版本重复归属。
@@ -3394,21 +3400,21 @@ class DesignDocChecker:
         # 首列为本次写入后的基线（每次动作一行，版本号各不相同）；
         # 产品基线身份 vX.Y 已在文件名与 `产品版本` 字段中，不重复作为行键。
         row = f"| {tip} | {today} | {note}（`baselines/{rel}`） |"
-        if "## 发版记录" in text:
+        if "## 基线记录" in text:
             def _insert(m: re.Match) -> str:
                 return m.group(0) + row + "\n"
             text2, n = re.subn(
-                r"(## 发版记录\s*\n\s*\|[^\n]+\|\s*\n\|[-:| ]+\|\s*\n)",
+                r"(## 基线记录\s*\n\s*\|[^\n]+\|\s*\n\|[-:| ]+\|\s*\n)",
                 _insert,
                 text,
                 count=1,
             )
             if n:
                 text = text2
-            elif f"| {tip} |" not in text.split("## 发版记录", 1)[-1][:800]:
+            elif f"| {tip} |" not in text.split("## 基线记录", 1)[-1][:800]:
                 text = text.replace(
-                    "## 发版记录\n",
-                    "## 发版记录\n\n| 基线 | 日期 | 说明 |\n"
+                    "## 基线记录\n",
+                    "## 基线记录\n\n| 基线 | 日期 | 说明 |\n"
                     "|----------|------|------|\n" + row + "\n",
                     1,
                 )
@@ -3881,7 +3887,7 @@ class DesignDocChecker:
         return out
 
     def _check_attr_segments(self, doc: DocInfo, item: ItemInfo, idx: int) -> None:
-        """属性行组段位校验：治理段齐备且居首，发版谱系段有则紧随，追溯段居末。
+        """属性行组段位校验：治理段齐备且居首，基线谱系段有则紧随，追溯段居末。
 
         房规单点承载于 `references/coding-system.md` ·《细项定义块形态》与
         《追溯类属性行命名》；本方法只执行校验。废弃登记字段的值形态一并在此判，
@@ -3916,7 +3922,7 @@ class DesignDocChecker:
                 "ERROR", "属性名未在定义集内",
                 f"{doc.path}:{lineno} `{item.code}` 定义块的属性行 `{name}` 未在"
                 "《属性行定义集（封闭）》登记；该类型码允许的自有属性为 "
-                f"{hint}（固定属性为治理段 / 发版谱系段 / 废弃登记段 / 追溯段）。"
+                f"{hint}（固定属性为治理段 / 基线谱系段 / 废弃登记段 / 追溯段）。"
                 "未登记的语义 MUST 改写进正文段（属性行组后空一行，形态自由），"
                 "MUST NOT 自造属性名")
 
@@ -3994,10 +4000,10 @@ class DesignDocChecker:
                            f"{loc}: `退出版本` '{exitv[:24]}' 应为产品版本 v主.次（如 v1.2）")
         stamped = self._lineage_present(intro) or self._lineage_present(exitv)
         if status == "初稿" and stamped:
-            self.add_issue("WARNING", "初稿带发版谱系",
+            self.add_issue("WARNING", "初稿带基线谱系",
                            f"{loc}: `初稿` 从未进入产品基线，MUST NOT 写 `引入版本` / `退出版本`")
         if status == "废弃" and "初稿期作废" in (reason or "") and stamped:
-            self.add_issue("WARNING", "初稿期作废带发版谱系",
+            self.add_issue("WARNING", "初稿期作废带基线谱系",
                            f"{loc}: 初稿期作废从未进入产品基线，MUST NOT 写 `引入版本` / `退出版本`")
         if self._lineage_present(exitv) and status and status != "废弃":
             self.add_issue("WARNING", "退出版本须已废弃",
@@ -4008,7 +4014,7 @@ class DesignDocChecker:
 
     def _check_lineage_segment(self, doc: DocInfo, item: ItemInfo,
                                attrs: List[Tuple[str, str, int]]) -> None:
-        """发版谱系段：有则紧随治理段，序为 `引入版本` → `退出版本`。"""
+        """基线谱系段：有则紧随治理段，序为 `引入版本` → `退出版本`。"""
         names = [n for n, _v, _l in attrs]
         pos: Dict[str, int] = {}
         for i, n in enumerate(names):
@@ -4026,7 +4032,7 @@ class DesignDocChecker:
             misplaced = False
             for k, (i, n) in enumerate(hits):
                 if i != start + k:
-                    self.add_issue("ERROR", "发版谱系段位置错乱",
+                    self.add_issue("ERROR", "基线谱系段位置错乱",
                                    f"{doc.path}:{attrs[i][2]} `{item.code}`: `{n}` 排在第 "
                                    f"{i + 1} 行，MUST 紧随治理段（第 {start + 1} 行起）")
                     misplaced = True
@@ -4036,7 +4042,7 @@ class DesignDocChecker:
             for seg_name in LINEAGE_SEGMENT:
                 expect.extend([seg_name] * order.count(seg_name))
             if not misplaced and order != expect:
-                self.add_issue("ERROR", "发版谱系段顺序错乱",
+                self.add_issue("ERROR", "基线谱系段顺序错乱",
                                f"{doc.path}:{attrs[hits[0][0]][2]} `{item.code}`: 谱系段为 "
                                f"{' → '.join(order)}，MUST 为 {' → '.join(expect)}")
         self._check_lineage_values(loc, status, intro, exitv, reason)
@@ -5744,7 +5750,7 @@ def main() -> int:
     parser.add_argument("--segment", metavar="NAME",
                         help="配合 --instantiate：只输出指定段名的那一段")
     parser.add_argument("--bump-product", action="store_true",
-                        help="更新/新建产品基线：默认 MINOR 新建 vX.Y 并冻结当前文件；见 --patch/--major")
+                        help="更新/新建产品基线：默认 MINOR 新建 vX.Y，当前文件成为历史基线、只读；见 --patch/--major")
     parser.add_argument("--patch", action="store_true",
                         help="配合 --bump-product：PATCH 原地更新当前基线（tip Z+1）；仅首份基线可增删成员，其余仅 revision 同步")
     parser.add_argument("--minor", action="store_true",
@@ -5752,7 +5758,7 @@ def main() -> int:
     parser.add_argument("--major", action="store_true",
                         help="配合 --bump-product：升主版本（新建 v(X+1).0）")
     parser.add_argument("--note", default="",
-                        help="配合 --bump-product：发版/补丁说明（写入 patch_log）")
+                        help="配合 --bump-product：基线说明（写入 patch_log）")
     parser.add_argument("--force-version", default="",
                         help="配合 --bump-product：强制两段式产品版本号（如 v5.17；不可用于 --patch）")
     parser.add_argument("--host", action="append", choices=["cursor"], default=[],
