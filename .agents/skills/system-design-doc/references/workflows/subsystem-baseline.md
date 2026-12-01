@@ -46,7 +46,7 @@
 基线尚未进入任何系统发布组合时，依赖块可以原地调整（缺字段、`[]`、非空皆可），不必立新基线：
 
 1. 直接编辑当前 `baselines/vX.Y.yaml` 的 `depends_on` / `external_deps`；不改 `items`。
-2. `full_version` 不变，`patch_log` 不追加；只更新 `updated`。
+2. `baseline_revision` 不变，`patch_log` 不追加；只更新 `updated`。
 3. 目标必须 `正式` 且有对应基线文件（见[依赖字段写法](#依赖字段写法)）。
 4. 运行系统检查器。
 
@@ -80,7 +80,7 @@ external_deps:
 
 规则：
 
-- `product_version` 只写两段 `vX.Y`，不写 `full_version`。
+- `product_version` 只写两段 `vX.Y`，不写 `baseline_revision`。
 - 同一目标 / 同一外部名只能出现一次。
 - 不能自依赖。
 - 外部依赖名不能与已登记 `subsystem_key` 同名。

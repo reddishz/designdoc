@@ -63,7 +63,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from baseline_ops import (  # noqa: E402
-    FULL_VERSION_RE,
+    BASELINE_REVISION_RE,
     KNOWN_BASELINE_KEYS,
     VERSION_RE as BASELINE_VER_RE,
     bump_full_patch,
@@ -72,7 +72,7 @@ from baseline_ops import (  # noqa: E402
     require_titles,
     compute_delta,
     dump_baseline,
-    effective_full_version,
+    effective_baseline_revision,
     find_baseline_dir,
     initial_full,
     latest_baseline,
@@ -2005,7 +2005,7 @@ class DesignDocChecker:
         if not cv:
             self.add_issue("WARNING", "EVAL缺对照版本",
                            f"{doc.path}: 基线评估报告 MUST 有元信息 `对照版本`（`vX.Y` 或 tip `vX.Y.Z`）")
-        elif not (BASELINE_VER_RE.match(cv) or FULL_VERSION_RE.match(cv)):
+        elif not (BASELINE_VER_RE.match(cv) or BASELINE_REVISION_RE.match(cv)):
             self.add_issue("WARNING", "EVAL对照版本格式错误",
                            f"{doc.path}: `对照版本` '{cv[:24]}' 应为 v主.次 或 v主.次.补丁")
         ed = (doc.meta.get("评估日期") or "").strip()
@@ -3012,18 +3012,18 @@ class DesignDocChecker:
         if not VERSION_RE.match(pv):
             self.add_issue("ERROR", "产品基线版本格式错误",
                            f"{rel}: product_version '{pv}' 应为 v主.次")
-        fv = str(data.get("full_version") or "").strip()
+        fv = str(data.get("baseline_revision") or "").strip()
         if not fv:
-            self.add_issue("WARNING", "产品基线缺 full_version",
-                           f"{rel}: 缺 `full_version`；存量按 {initial_full(pv)} 理解，"
+            self.add_issue("WARNING", "产品基线缺 baseline_revision",
+                           f"{rel}: 缺 `baseline_revision`；存量按 {initial_full(pv)} 理解，"
                            "下次 PATCH/立新基线时补齐")
             fv = initial_full(pv)
-        elif not FULL_VERSION_RE.match(fv):
-            self.add_issue("ERROR", "产品基线 full_version 格式错误",
-                           f"{rel}: full_version '{fv}' 应为 v主.次.补丁")
+        elif not BASELINE_REVISION_RE.match(fv):
+            self.add_issue("ERROR", "产品基线 baseline_revision 格式错误",
+                           f"{rel}: baseline_revision '{fv}' 应为 v主.次.补丁")
         elif xy_of(fv) != pv:
-            self.add_issue("ERROR", "产品基线 full_version 前缀不一致",
-                           f"{rel}: full_version '{fv}' 前两段 MUST 等于 "
+            self.add_issue("ERROR", "产品基线 baseline_revision 前缀不一致",
+                           f"{rel}: baseline_revision '{fv}' 前两段 MUST 等于 "
                            f"product_version '{pv}'")
         if not data.get("created") and not data.get("date"):
             self.add_issue("WARNING", "产品基线缺 created",
@@ -3102,11 +3102,11 @@ class DesignDocChecker:
             expect_changed: List[str] = []
         else:
             prev_s = str(prev_ver).strip()
-            if VERSION_RE.match(prev_s) and not FULL_VERSION_RE.match(prev_s):
+            if VERSION_RE.match(prev_s) and not BASELINE_REVISION_RE.match(prev_s):
                 self.add_issue("WARNING", "产品基线 prev 非 tip",
                                f"{rel}: prev '{prev_s}' 建议改为前一基线 tip "
                                "（基线 v主.次.补丁）")
-            elif not FULL_VERSION_RE.match(prev_s) and not VERSION_RE.match(prev_s):
+            elif not BASELINE_REVISION_RE.match(prev_s) and not VERSION_RE.match(prev_s):
                 self.add_issue("ERROR", "产品基线 prev 格式错误",
                                f"{rel}: prev '{prev_s}' 应为基线 vX.Y.Z 或两段式 vX.Y")
                 return
@@ -3207,11 +3207,27 @@ class DesignDocChecker:
         note: str = "",
         force_version: str = "",
     ) -> Path:
+        # 先于任何写入校验：旧表头若被追加新行，会得到新旧混合的发版记录表。
+        self._require_release_table_migrated(readme_path)
         if patch:
             return self._patch_one_scope(scope, cur_pv, readme_path, note=note)
         return self._new_baseline_one_scope(
             scope, cur_pv, readme_path,
             major=major, note=note, force_version=force_version)
+
+    @staticmethod
+    def _require_release_table_migrated(readme: Path) -> None:
+        """发版记录表头 MUST 为 `| 基线 | 日期 | 说明 |`；否则拒绝写入（见 product-version.md · 存量迁移）。"""
+        text = readme.read_text(encoding="utf-8")
+        if "## 发版记录" not in text:
+            return
+        section = text.split("## 发版记录", 1)[1].split("\n## ", 1)[0]
+        header = next((ln.strip() for ln in section.splitlines()
+                       if ln.strip().startswith("|")), "")
+        if header and not re.match(r"^\|\s*基线\s*\|", header):
+            raise RuntimeError(
+                f"{readme}: 发版记录表头为 `{header}`，不是 `| 基线 | 日期 | 说明 |`；"
+                "请先按 product-version.md · 存量迁移 迁移表头与历史行，再执行 --bump-product")
 
     def _patch_one_scope(
         self,
@@ -3256,18 +3272,18 @@ class DesignDocChecker:
             if p2.is_file():
                 prev_data = load_baseline(p2)
 
-        new_full = bump_full_patch(effective_full_version(cur_data))
+        new_full = bump_full_patch(effective_baseline_revision(cur_data))
         log = list(cur_data.get("patch_log") or [])
         if not log and cur_data.get("note"):
             log.append({
-                "full_version": effective_full_version(cur_data),
+                "baseline_revision": effective_baseline_revision(cur_data),
                 "date": str(cur_data.get("updated") or cur_data.get("date") or ""),
                 "note": str(cur_data.get("note") or ""),
             })
         created = str(cur_data.get("created") or cur_data.get("date") or "")
         snap = build_snapshot(
             cur_pv, curr_items, prev_data=prev_data, note=note,
-            full_version=new_full, prev_tip=prev_tip if prev_data else None,
+            baseline_revision=new_full, prev_tip=prev_tip if prev_data else None,
             created=created, patch_log=log,
             extras=_baseline_extras(cur_data),
         )
@@ -3284,7 +3300,7 @@ class DesignDocChecker:
         out.write_text(dump_baseline(snap), encoding="utf-8")
         self._append_readme_release_row(
             readme_path, cur_pv, note or "基线 PATCH", out,
-            full_version=new_full, update_product_field=False)
+            baseline_revision=new_full, update_product_field=False)
         return out
 
     def _new_baseline_one_scope(
@@ -3315,10 +3331,10 @@ class DesignDocChecker:
         scoped = self._scoped_docs(scope)
         curr_items = collect_formal_items(scoped or self.docs)
         require_titles(curr_items)
-        prev_tip = effective_full_version(prev_data) if prev_data else None
+        prev_tip = effective_baseline_revision(prev_data) if prev_data else None
         snap = build_snapshot(
             new_pv, curr_items, prev_data=prev_data, note=note,
-            full_version=initial_full(new_pv), prev_tip=prev_tip,
+            baseline_revision=initial_full(new_pv), prev_tip=prev_tip,
             extras=_baseline_extras(prev_data or {}),
         )
         # 创建即盖章：本基线依据的规范版本，之后冻结不改
@@ -3352,7 +3368,7 @@ class DesignDocChecker:
         )
         self._append_readme_release_row(
             readme_path, new_pv, note or "升产品版本", out,
-            full_version=snap["full_version"], update_product_field=True)
+            baseline_revision=snap["baseline_revision"], update_product_field=True)
         return out
 
     def _append_readme_release_row(
@@ -3361,7 +3377,7 @@ class DesignDocChecker:
         product_ver: str,
         note: str,
         baseline_path: Path,
-        full_version: str = "",
+        baseline_revision: str = "",
         update_product_field: bool = True,
     ) -> None:
         from datetime import date as _date
@@ -3374,7 +3390,7 @@ class DesignDocChecker:
             )
         today = _date.today().isoformat()
         rel = baseline_path.name
-        tip = full_version or product_ver
+        tip = baseline_revision or product_ver
         # 首列为本次写入后的基线（每次动作一行，版本号各不相同）；
         # 产品基线身份 vX.Y 已在文件名与 `产品版本` 字段中，不重复作为行键。
         row = f"| {tip} | {today} | {note}（`baselines/{rel}`） |"
@@ -5684,7 +5700,7 @@ def _print_instantiated(tpl: str, segment: Optional[str]) -> int:
 
 
 def release_target_version(checker: "DesignDocChecker") -> str:
-    """基线前三段：当前基线 `full_version` 去掉前缀 `v`（只读）。
+    """基线前三段：当前基线 `baseline_revision` 去掉前缀 `v`（只读）。
 
     应用版本号 = 本值 + `.` + 应用修订号（第四段，由应用自定，本工具不读取）。
 
@@ -5701,9 +5717,9 @@ def release_target_version(checker: "DesignDocChecker") -> str:
     bpath = find_baseline_dir(scope) / f"{pv}.yaml"
     if not bpath.is_file():
         raise RuntimeError(f"缺少当前基线 baselines/{pv}.yaml，无法给出应用版本号")
-    fv = effective_full_version(load_baseline(bpath))
-    if not FULL_VERSION_RE.match(fv):
-        raise RuntimeError(f"{bpath.name} 的 full_version 不合法：{fv!r}")
+    fv = effective_baseline_revision(load_baseline(bpath))
+    if not BASELINE_REVISION_RE.match(fv):
+        raise RuntimeError(f"{bpath.name} 的 baseline_revision 不合法：{fv!r}")
     return fv[1:]
 
 
@@ -5743,7 +5759,7 @@ def main() -> int:
                         help="启用宿主适配检查（可重复）。默认不检查任何宿主专用文件；"
                              "cursor：检查 .cursor/rules/design-doc-bootstrap.mdc")
     parser.add_argument("--print-release-version", action="store_true",
-                        help="只读输出当前基线 full_version 去掉前缀 v（单行，即应用版本号前三段）。不读取应用代码")
+                        help="只读输出当前基线 baseline_revision 去掉前缀 v（单行，即应用版本号前三段）。不读取应用代码")
     parser.add_argument("--cross-scope-deps", action="store_true",
                         help="系统根只读跨作用域细项 `依赖` 检查（跨子系统成环与"
                              "目标状态）；须以 -p ued 在系统根运行，配合 system-design-doc 审查")
@@ -5785,7 +5801,7 @@ def main() -> int:
         for out in outs:
             print(f"✅ 已写入产品基线：{out}")
         if outs:
-            target = effective_full_version(load_baseline(outs[0]))
+            target = effective_baseline_revision(load_baseline(outs[0]))
             print(f"📌 定基线完成。基线现为 {target[1:]}。"
                   "应用版本号前三段应更新为该值，第四段（应用修订号）由应用自定；"
                   "本工具不读取、不写入应用代码。")

@@ -480,7 +480,7 @@ def run_baseline_bump_cases():
               [i["code"] for i in v10["items"]] == ["FR-901", "FR-902", "FR-904"])
         check("首份 PATCH 纳入不记增量",
               v10["added"] == [] and v10["removed"] == [] and v10["changed"] == [])
-        check("首份 PATCH 升 tip", v10["full_version"] == "v1.0.1")
+        check("首份 PATCH 升 tip", v10["baseline_revision"] == "v1.0.1")
         check("首份 PATCH 不回写谱系",
               "**引入版本**" not in b.read_text(encoding="utf-8"))
         check("PATCH 不改 README 两段号",
@@ -502,7 +502,7 @@ def run_baseline_bump_cases():
               == ["FR-901", "FR-902", "FR-903", "FR-904"])
         check("首份 PATCH 累计不记增量",
               v10["added"] == [] and v10["removed"] == [] and v10["changed"] == [])
-        check("首份 PATCH 再升 tip", v10["full_version"] == "v1.0.2")
+        check("首份 PATCH 再升 tip", v10["baseline_revision"] == "v1.0.2")
 
         c.write_text(c.read_text(encoding="utf-8").replace(
             "**细项状态**：正式", "**细项状态**：废弃"), encoding="utf-8")
@@ -512,7 +512,7 @@ def run_baseline_bump_cases():
               [i["code"] for i in v10["items"]] == ["FR-901", "FR-902", "FR-904"])
         check("首份 PATCH 退出不记增量",
               v10["added"] == [] and v10["removed"] == [] and v10["changed"] == [])
-        check("首份 PATCH 退出升 tip", v10["full_version"] == "v1.0.3")
+        check("首份 PATCH 退出升 tip", v10["baseline_revision"] == "v1.0.3")
         check("首份 PATCH 未写谱系",
               "**引入版本**" not in c.read_text(encoding="utf-8")
               and "**退出版本**" not in c.read_text(encoding="utf-8"))
@@ -525,7 +525,7 @@ def run_baseline_bump_cases():
               [i["code"] for i in v10["items"]] == ["FR-901", "FR-902"])
         check("首份 PATCH 再退出不记增量",
               v10["added"] == [] and v10["removed"] == [] and v10["changed"] == [])
-        check("首份 PATCH 再退出升 tip", v10["full_version"] == "v1.0.4")
+        check("首份 PATCH 再退出升 tip", v10["baseline_revision"] == "v1.0.4")
 
         d.write_text(d.read_text(encoding="utf-8").replace(
             "- **最后修订日期**：2026-01-15\n- **优先级**：P1",
@@ -581,7 +581,7 @@ def run_baseline_bump_cases():
               [i["code"] for i in v11["items"]] == ["FR-901", "FR-902"])
         check("非首份 PATCH revision 增量",
               v11["added"] == [] and v11["removed"] == [] and v11["changed"] == ["FR-902"])
-        check("非首份 PATCH 升 tip", v11["full_version"] == "v1.1.1")
+        check("非首份 PATCH 升 tip", v11["baseline_revision"] == "v1.1.1")
 
         a.write_text(a.read_text(encoding="utf-8").replace(
             "**细项状态**：正式", "**细项状态**：废弃"), encoding="utf-8")
@@ -630,11 +630,11 @@ def run_baseline_bump_cases():
         (root / "baselines").mkdir()
         (root / "baselines" / "v1.0.yaml").write_text(yaml.safe_dump({
             "product_version": "v1.0",
-            "full_version": "v1.0.0",
+            "baseline_revision": "v1.0.0",
             "created": "2026-01-15",
             "updated": "2026-01-15",
             "prev": None,
-            "patch_log": [{"full_version": "v1.0.0", "date": "2026-01-15",
+            "patch_log": [{"baseline_revision": "v1.0.0", "date": "2026-01-15",
                            "note": "首份"}],
             "added": ["FR-904"],
             "removed": [],
@@ -707,6 +707,21 @@ def run_baseline_bump_cases():
                       for i in checker.issues))
         check("README 缺 `## 应用修订号` 报 INFO",
               ("INFO", "缺应用修订号说明") in titles)
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "README.md").write_text(
+            readme_text.replace("| 基线 | 日期 | 说明 |", "| 产品版本 | 日期 | 说明 |"),
+            encoding="utf-8")
+        (root / "L2-901-bump.md").write_text(
+            doc_text("FR-901", 901, "甲", "正式"), encoding="utf-8")
+        refused = False
+        try:
+            bump(root, note="旧表头")
+        except RuntimeError as exc:
+            refused = "发版记录表头" in str(exc)
+        check("旧表头发版记录拒绝 --bump-product", refused)
+        check("旧表头拒绝时不写基线", not (root / "baselines").exists())
 
     if fails:
         print("FAIL 产品基线 PATCH/冻结用例未通过")
@@ -1922,7 +1937,7 @@ def run_spec_version_cases():
         bdir = root / "baselines"
         bdir.mkdir()
         base = """product_version: v1.0
-full_version: v1.0.0
+baseline_revision: v1.0.0
 created: 2026-01-15
 updated: 2026-01-15
 prev: null

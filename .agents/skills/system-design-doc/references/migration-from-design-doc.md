@@ -98,7 +98,7 @@ v1.x 的核心错位在于注册表强制 `角色文档` 列绑定各子系统 L
    - **MUST NOT** 保留固定 `shared/` 语义；可以继续用该目录名，但它只是普通目录。
 5. **顶层产品版本 / 基线**：若存在，迁入对应子系统或按成员归属拆分；根目录删除 `baselines/`。
 6. **建立系统架构文档**：创建 `ued/architecture/system-architecture.md`，补全系统定义、各子系统职责分配、系统交互、系统级约束与修订记录并定稿（`修订版本号 = 1`）。
-7. **依赖钉住**：在各子系统当前基线写入 `depends_on` / `external_deps`；目标版本按现有基线填写。这是冻结前接线：不改 `items`、不升 `full_version`、不记 `patch_log`，只刷 `updated`；**MUST** 在首个系统发布引用这些基线之前完成。
+7. **依赖钉住**：在各子系统当前基线写入 `depends_on` / `external_deps`；目标版本按现有基线填写。这是冻结前接线：不改 `items`、不升 `baseline_revision`、不记 `patch_log`，只刷 `updated`；**MUST** 在首个系统发布引用这些基线之前完成。
 8. **术语表**：保留 `ued/glossary.md`；删除子系统内的 `glossary.md`，把条目合并到全局表。检查 `定义位置` 是否仍指向正确文档编码。
 9. **系统发布**：为当前组合创建首个 `releases/sys-vX.Y.yaml`，填写 `architecture_rev: 1` 并钉住纳入的子系统与外部依赖。
 10. **校验**：

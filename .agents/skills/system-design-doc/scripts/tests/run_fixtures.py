@@ -287,11 +287,11 @@ def l2_doc(prefix: str, suffix: str = "示例") -> str:
 def baseline(pv: str, full: str, deps=None, exts=None) -> str:
     data = {
         "product_version": pv,
-        "full_version": full,
+        "baseline_revision": full,
         "created": "2026-01-01",
         "updated": "2026-01-01",
         "prev": None,
-        "patch_log": [{"full_version": full, "date": "2026-01-01", "note": "初建"}],
+        "patch_log": [{"baseline_revision": full, "date": "2026-01-01", "note": "初建"}],
         "added": [],
         "removed": [],
         "changed": [],
@@ -326,14 +326,14 @@ def valid_files(include_shared: bool = False) -> Dict[str, str]:
         "| oms | 订单履约 | 订单创建、状态流转与履约 | 不维护客户主数据 |",
     ]
     subs = [
-        {"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-        {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"},
+        {"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+        {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"},
     ]
     if include_shared:
         rows.append("| shared-lib | 公共库 | shared-lib/ | LIB | 正式 |")
         resp_rows.append("| shared-lib | 公共基础设施 | 提供统一时间与序列化库 | 不含业务逻辑 |")
         subs.append({"subsystem": "shared-lib", "product_version": "v1.0",
-                     "full_version": "v1.0.0"})
+                     "baseline_revision": "v1.0.0"})
     files = {
         "ued/README.md": readme(
             "\n".join(rows),
@@ -652,8 +652,8 @@ def main() -> int:
         ),
     )
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}],
         arch_rev=1,
     )
@@ -662,8 +662,8 @@ def main() -> int:
 
     # 发布引用初稿 rev 3 → ERROR
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}],
         arch_rev=3,
     )
@@ -673,8 +673,8 @@ def main() -> int:
     # 发布引用未来修订 rev 99 → ERROR
     files = valid_files()
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}],
         arch_rev=99,
     )
@@ -694,8 +694,8 @@ def main() -> int:
         ),
     )
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}],
         arch_rev=2,
     )
@@ -706,8 +706,8 @@ def main() -> int:
     # 历史发布缺 architecture_rev → WARNING（不阻断存量不可变清单）
     files = valid_files()
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}],
         include_arch_rev=False,
     )
@@ -740,15 +740,15 @@ def main() -> int:
 
     files = valid_files()
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}])
     c = case("release-closure", files)
     check("发布依赖未闭合报错", has(c, "发布依赖未闭合"))
 
     files = valid_files(include_shared=True)
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.0"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.0"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}])
     c = case("release-subset", files)
     check("发布可不覆盖全部正式子系统", no_errors(c))
@@ -779,8 +779,8 @@ def main() -> int:
 
     files = valid_files()
     files["ued/releases/sys-v1.0.yaml"] = release_text(
-        [{"subsystem": "crm", "product_version": "v1.0", "full_version": "v1.0.9"},
-         {"subsystem": "oms", "product_version": "v2.5", "full_version": "v2.5.0"}],
+        [{"subsystem": "crm", "product_version": "v1.0", "baseline_revision": "v1.0.9"},
+         {"subsystem": "oms", "product_version": "v2.5", "baseline_revision": "v2.5.0"}],
         [{"name": "identity-provider", "product_version": "v4.0"}])
     c = case("release-tip", files)
     check("发布 tip 不在 patch_log 报错", has(c, "发布项 tip 不在 patch_log"))

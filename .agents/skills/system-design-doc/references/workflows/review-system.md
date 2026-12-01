@@ -62,7 +62,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py -p ued --cross-scope-dep
 
 - [ ] 新发布清单已填写 `architecture_rev`，且对应修订号在 `system-architecture.md` 修订记录中真实存在、`版本类型 = 正式`，且不大于当前修订号。
 - [ ] 发布清单每项在发布时均为 `正式`，且不含 `初稿`；不要求覆盖全部正式成员。
-- [ ] `product_version` 与 `full_version` 一致，后者在 `patch_log` 中。
+- [ ] `product_version` 与 `baseline_revision` 一致，后者在 `patch_log` 中。
 - [ ] `depends_on` 目标在清单中且版本一致。
 - [ ] 清单内子系统的 `external_deps` 全覆盖且无冲突。
 - [ ] 文件名、`release` 字段、README 发布索引一致；历史发布清单未被修改。

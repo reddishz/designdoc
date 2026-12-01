@@ -8,7 +8,7 @@
 
 ---
 
-> 产品基线：`baselines/vX.Y.yaml`（两段式文件；tip 为文件内 `full_version`=`vX.Y.Z`）。规则见 [product-version.md](../../references/product-version.md)。`--bump-product --patch|--minor|--major`；PATCH 同步 revision（首份基线另可增删成员），MINOR/MAJOR 立新基线并冻结旧文件。
+> 产品基线：`baselines/vX.Y.yaml`（两段式文件；tip 为文件内 `baseline_revision`=`vX.Y.Z`）。规则见 [product-version.md](../../references/product-version.md)。`--bump-product --patch|--minor|--major`；PATCH 同步 revision（首份基线另可增删成员），MINOR/MAJOR 立新基线并冻结旧文件。
 
 <!-- TEMPLATE:BEGIN 模板 A：作用域 README（单系统 ued/README.md 或 ued/{subsystem}/README.md） -->
 # {project_name} 设计文档索引

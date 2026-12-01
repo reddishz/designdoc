@@ -14,7 +14,7 @@
 
 - 系统版本号 `sys-vX.Y`；
 - 本次组合依据的系统架构修订号 `architecture_rev`（必须是 `system-architecture.md` 修订记录中已存在的 `正式` 修订）；
-- 参与子系统清单（键 + 当前 `vX.Y` + `full_version`）；
+- 参与子系统清单（键 + 当前 `vX.Y` + `baseline_revision`）；
 - 外部依赖清单与版本；
 - 本轮是否有 MAJOR 接口变更、是否所有消费者已适配；
 - 与上一系统版本的差异摘要。
@@ -50,10 +50,10 @@ AI **MUST NOT** 自行创建或修改系统发布。
    subsystems:
      - subsystem: crm
        product_version: v3.1
-       full_version: v3.1.2
+       baseline_revision: v3.1.2
      - subsystem: oms
        product_version: v2.5
-       full_version: v2.5.4
+       baseline_revision: v2.5.4
    external_deps:
      - name: identity-provider
        product_version: v4.0
@@ -79,8 +79,8 @@ AI **MUST NOT** 自行创建或修改系统发布。
 - 不包含 `初稿` 子系统（`废弃` 也不进入新发布）；
 - 含 `废弃` 成员的清单只告警而非报错：历史清单允许保留，新发布 **MUST** 移除；
 - **不要求覆盖全部 `正式` 成员**：未纳入者只是不在本次组合内；
-- 每项 `product_version` 两段，`full_version` 三段且前两段一致；
-- 每个 `full_version` 出现在对应基线 `patch_log` 中；
+- 每项 `product_version` 两段，`baseline_revision` 三段且前两段一致；
+- 每个 `baseline_revision` 出现在对应基线 `patch_log` 中；
 - `depends_on` 的目标也在清单中，版本完全一致；
 - 覆盖清单内每个子系统的 `external_deps`，同名同版本；
 - 外部依赖无版本冲突；

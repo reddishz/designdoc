@@ -17,8 +17,8 @@ except ImportError:  # pragma: no cover
 
 # 两段式：文件名 / README / product_version
 VERSION_RE = re.compile(r"^v\d+\.\d+$")
-# 基线 tip（vX.Y.Z）：full_version / prev
-FULL_VERSION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+# 基线 tip（vX.Y.Z）：baseline_revision / prev
+BASELINE_REVISION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 HEADING_TITLE = re.compile(
     r"^\s{0,3}#{1,6}\s+"
     r"(?:[A-Z][A-Z0-9]{1,4}-)?[A-Z]{1,5}[0-9]?-\d{2,4}\s*[:：]\s*(.+?)\s*$"
@@ -33,7 +33,7 @@ _LINEAGE_AFTER = ("最后修订日期", "创建日期", "修订版本号", "细�
 # 本模块自有的顶层字段；其余顶层字段（如系统级扩展 depends_on /
 # external_deps）不属于 design-doc，升版时必须原样保留。
 KNOWN_BASELINE_KEYS = {
-    "product_version", "full_version", "created", "updated", "date",
+    "product_version", "baseline_revision", "created", "updated", "date",
     "prev", "spec_version", "patch_log", "note", "added", "removed", "changed",
     "items",
 }
@@ -51,7 +51,7 @@ def version_key(ver: str) -> Tuple[int, int]:
 def xy_of(ver: str) -> str:
     """`v5.26.2` / `v5.26` → `v5.26`；无法识别则空串。"""
     ver = (ver or "").strip()
-    m = FULL_VERSION_RE.match(ver)
+    m = BASELINE_REVISION_RE.match(ver)
     if m:
         return f"v{m.group(1)}.{m.group(2)}"
     if VERSION_RE.match(ver):
@@ -59,8 +59,8 @@ def xy_of(ver: str) -> str:
     return ""
 
 
-def full_version_key(ver: str) -> Tuple[int, int, int]:
-    m = FULL_VERSION_RE.match((ver or "").strip())
+def baseline_revision_key(ver: str) -> Tuple[int, int, int]:
+    m = BASELINE_REVISION_RE.match((ver or "").strip())
     if not m:
         return (-1, -1, -1)
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
@@ -72,7 +72,7 @@ def initial_full(xy: str) -> str:
 
 
 def bump_full_patch(full: str) -> str:
-    m = FULL_VERSION_RE.match((full or "").strip())
+    m = BASELINE_REVISION_RE.match((full or "").strip())
     if not m:
         return initial_full(full)
     return f"v{m.group(1)}.{m.group(2)}.{int(m.group(3)) + 1}"
@@ -87,10 +87,10 @@ def next_version(ver: str, major: bool = False) -> str:
     return f"v{a}.{b + 1}"
 
 
-def effective_full_version(data: Dict[str, Any]) -> str:
+def effective_baseline_revision(data: Dict[str, Any]) -> str:
     """读取 tip；存量缺字段时回落为 `{product_version}.0`。"""
-    fv = str(data.get("full_version") or "").strip()
-    if FULL_VERSION_RE.match(fv):
+    fv = str(data.get("baseline_revision") or "").strip()
+    if BASELINE_REVISION_RE.match(fv):
         return fv
     pv = str(data.get("product_version") or "").strip()
     return initial_full(pv) if VERSION_RE.match(pv) else ""
@@ -111,8 +111,8 @@ def dump_baseline(data: Dict[str, Any]) -> str:
         raise RuntimeError("需要 PyYAML 以读写 baselines/*.yaml")
     lines: List[str] = []
     lines.append(f"product_version: {data['product_version']}")
-    fv = data.get("full_version") or initial_full(data["product_version"])
-    lines.append(f"full_version: {fv}")
+    fv = data.get("baseline_revision") or initial_full(data["product_version"])
+    lines.append(f"baseline_revision: {fv}")
     created = data.get("created") or data.get("date") or date.today().isoformat()
     updated = data.get("updated") or created
     lines.append(f"created: {created}")
@@ -128,12 +128,12 @@ def dump_baseline(data: Dict[str, Any]) -> str:
         lines.append(f'spec_version: "{spec}"')
     log = data.get("patch_log")
     if log is None and data.get("note"):
-        log = [{"full_version": fv, "date": updated,
+        log = [{"baseline_revision": fv, "date": updated,
                 "note": str(data.get("note") or "")}]
     if log:
         lines.append("patch_log:")
         for entry in log:
-            lines.append(f"  - full_version: {entry.get('full_version')}")
+            lines.append(f"  - baseline_revision: {entry.get('baseline_revision')}")
             lines.append(f"    date: {entry.get('date')}")
             note = str(entry.get("note") or "").replace('"', '\\"')
             lines.append(f'    note: "{note}"')
@@ -286,7 +286,7 @@ def build_snapshot(
     prev_data: Optional[Dict[str, Any]] = None,
     note: str = "",
     when: Optional[str] = None,
-    full_version: str = "",
+    baseline_revision: str = "",
     prev_tip: Any = None,
     created: str = "",
     patch_log: Optional[List[Dict[str, str]]] = None,
@@ -301,16 +301,16 @@ def build_snapshot(
     else:
         tip_prev = prev_tip
         if tip_prev is None:
-            tip_prev = effective_full_version(prev_data)
+            tip_prev = effective_baseline_revision(prev_data)
     today = when or date.today().isoformat()
-    fv = full_version or initial_full(product_version)
+    fv = baseline_revision or initial_full(product_version)
     created_s = created or today
     log = list(patch_log or [])
-    if not any(str(e.get("full_version")) == fv for e in log):
-        log.append({"full_version": fv, "date": today, "note": note or ""})
+    if not any(str(e.get("baseline_revision")) == fv for e in log):
+        log.append({"baseline_revision": fv, "date": today, "note": note or ""})
     return {
         "product_version": product_version,
-        "full_version": fv,
+        "baseline_revision": fv,
         "created": created_s,
         "updated": today,
         "prev": tip_prev,

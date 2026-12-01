@@ -11,10 +11,10 @@ note: "首个产品集发布"
 subsystems:
   - subsystem: crm
     product_version: v3.1
-    full_version: v3.1.0
+    baseline_revision: v3.1.0
   - subsystem: oms
     product_version: v2.5
-    full_version: v2.5.0
+    baseline_revision: v2.5.0
 
 external_deps:
   - name: identity-provider

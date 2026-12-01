@@ -17,7 +17,7 @@
 #### 定稿提示（状态即基线）
 - [ ] 遇到未冻结对象时提示是否定稿，并含「不得作为实现依据」（见 [implement-from-design.md](workflows/implement-from-design.md)）；AI 不自行升格
 - [ ] **编码准入**：本轮 Gate 记录含准入检查，代码编辑前各项通过；B / C 的执行顺序为定稿、基线动作、代码，基线动作未核对前无代码编辑（见 [编码准入门禁](workflows/before-code-change.md#编码准入门禁mandatory)）
-- [ ] B / C 闭环按序完成：解冻确认未被当作定稿确认；定稿与基线动作（PATCH / MINOR，或「无需」及依据）同次确认、未拆开；代码在基线动作之后；收尾对照表含「应用版本号」行，代码中的实际值与基线值已比对一致（见 [lifecycle.md](workflows/lifecycle.md)）
+- [ ] B / C 闭环按序完成：解冻确认未被当作定稿确认；定稿与基线动作（PATCH / MINOR，或「无需」及依据）同次确认、未拆开；代码在基线动作之后（见 [lifecycle.md](workflows/lifecycle.md)）
 - [ ] 放弃 / 改标题 / 删除通道按 [object-model.md · 锁定矩阵](object-model.md#锁定矩阵mandatory)；改标题前 `--refs`；不改含义的命名维护走 [维护性变更](status-definitions.md#维护性变更第三维度mandatory)
 - [ ] **层级门控**与依据方向：解冻自顶向下、定稿与整份废止自底向上；见 [status-definitions.md · 层级门控](status-definitions.md#层级门控文档状态--细项状态mandatory) / [doc-deprecation.md · 整份废弃的前置](doc-deprecation.md#整份废弃的前置mandatory)
 - [ ] **本文引用 / 须人审**：解冻确认看「谁依赖我」；细项定稿审出边（含同文档）；文档定稿对齐钉住表。须人审项 **MUST** 列出并等人确认，不得默默升钉（见 [coding-system.md · 本文引用](coding-system.md#本文引用跨文档钉住mandatory) / [须人审](coding-system.md#须人审不能靠号)）
@@ -29,7 +29,7 @@
 - [ ] 修订号字段检查：**L0-L6 / ADR / EVAL / REF 均 MUST 有 `修订版本号`**（正整数，新建为 `1`）；**MUST NOT** 再写元信息 `版本 | vX.Y`（`vX.Y` 留给 README `产品版本`，见 [product-version.md](product-version.md)）
 - [ ] **修订号递增时机**：仅在对象 `正式→草案` 解冻或 `废弃→草案` 受控复活时 `+1`；新建 `1` + `初稿`、初稿期、定稿、作废均不变号；文档与细项 `修订版本号` **均不得改小**（判定表见 [status-definitions.md · 变更流程与版本号](status-definitions.md#变更流程与版本号统一mandatory)）
 - [ ] **流转伴随字段不被单独改动**：文档 / 细项 `修订版本号`、文档与细项 `创建日期`、细项 `最后修订日期` 由状态转换写入（创建时取初值；号与最后修订日期此后只在 `正式→草案` 解冻或 `废弃→草案` 复活写），**MUST NOT** 作为独立修改请求单独调整；细项号与 `最后修订日期` **MUST** 成对；同轮文档开锁只 `+1` 一次（见 [status-definitions.md · 流转伴随字段](status-definitions.md#流转伴随字段只随指定转换写入)）
-- [ ] **产品版本 / 产品基线**：README `产品版本` 为两段 `vX.Y`；`baselines/{产品版本}.yaml` 有 `full_version`（基线 `vX.Y.Z`）与 `patch_log`；历史文件只读。首份基线可用 PATCH 增删成员（只改 `items`，`added`/`removed`/`changed` 恒空）；其他基线仅可 PATCH 同步 revision，成员进出须立新基线。实现门禁：编码在当前 `items` 且 revision 已对齐
+- [ ] **产品版本 / 产品基线**：README `产品版本` 为两段 `vX.Y`；`baselines/{产品版本}.yaml` 有 `baseline_revision`（基线 `vX.Y.Z`）与 `patch_log`；历史文件只读。首份基线可用 PATCH 增删成员（只改 `items`，`added`/`removed`/`changed` 恒空）；其他基线仅可 PATCH 同步 revision，成员进出须立新基线。实现门禁：编码在当前 `items` 且 revision 已对齐
 - [ ] **规范版本**：文档封面 `规范版本` 为裸数字且不高于已装规范；作用域 README `规范版本目标` 与已装一致，否则待迁移文档须已列入清单；文档 `规范版本` 只在该篇迁移或核对无需改动后更新（不随规范批量改、不递增修订号）。基线 `spec_version` 加引号、创建后不改（见 [spec-upgrade.md](spec-upgrade.md)）
 - [ ] 状态字段检查：`状态` / `细项状态` 为必备字段；缺失时按 `变更记录` 判定（有定稿条目 → `草案`；从未定稿 → `初稿`；无法判定 → `草案`）并纳入定稿确认，不作为阻断性错误
 - [ ] 作者或录入人字段非空

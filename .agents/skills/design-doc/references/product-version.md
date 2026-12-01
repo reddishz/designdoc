@@ -1,6 +1,6 @@
-# 产品版本与产品基线
+# 产品基线
 
-产品版本是**产品级**发版标签，与设计对象的[修订版本号](status-definitions.md#变更流程与版本号统一mandatory)正交。产品基线是某一**两段式**产品版本（`vX.Y`）下可实现细项的快照文件。
+**产品基线**是某一两段身份 `vX.Y` 下可实现细项的快照文件（`baselines/vX.Y.yaml`），与设计对象的[修订版本号](status-definitions.md#变更流程与版本号统一mandatory)正交。README 的 `产品版本` 字段只是沿用的字段名，表示当前产品基线的身份 `vX.Y`，**不是**应用对外版本，也不是发版标签。
 
 **渊源（裁剪，非符合性目标）**：配置基线与「基线 + 已批准变更」区分参考 ISO 10007。本 skill **不以**该标准的符合性为交付目标。版本号规则以本文为准，**不**套用其他版本规范的字面定义。
 
@@ -13,11 +13,11 @@
 | 用途 | 形态 | 例子 |
 |------|------|------|
 | README `产品版本`、基线**文件名**、`product_version` 字段（产品基线身份） | 两段 `vX.Y` | `v5.26`、`baselines/v5.26.yaml` |
-| 当前 tip、`full_version`、`prev`、EVAL 精确对照（基线） | 三段 `vX.Y.Z` | `v5.26.2`、`prev: v5.25.3` |
+| 当前 tip、`baseline_revision`、`prev`、EVAL 精确对照（基线） | 三段 `vX.Y.Z` | `v5.26.2`、`prev: v5.25.3` |
 | 应用版本号前三段（见[应用版本号](#应用版本号四段规定式)） | `X.Y.Z`（基线去掉 `v`） | `5.26.2` |
 | 应用版本号（完整四段） | `X.Y.Z.D`，第四段由应用定义 | `5.26.2.20261201093000` |
 
-**MUST NOT** 按 `vX.Y.Z` 再建基线文件（禁止一 patch 一文件）。`full_version` 的前两段 **MUST** 与本文件 `product_version` 一致。
+**MUST NOT** 按 `vX.Y.Z` 再建基线文件（禁止一 patch 一文件）。`baseline_revision` 的前两段 **MUST** 与本文件 `product_version` 一致。
 
 ## 产品版本（记录型）
 
@@ -70,7 +70,7 @@
 - **首份之后**，成员集合在创建时固定；成员进出 **MUST** 立新基线。当前基线仍可用 PATCH 同步 revision、纠错。
 - **历史基线**是已冻结快照：一旦存在更新的 `vX.Y` 后继，该文件 **MUST NOT** 再修改。
 - **冻结只发生在立新基线时**（MINOR/MAJOR）；PATCH 不是冻结，也不形成新的历史边界。
-- **PATCH 不保留历史内容**：`items` 原地覆盖，旧 tip 的成员与 revision 不单独保存；`full_version` 是当前工作 tip，不是不可变快照标识。需要可复现的对照时，使用已冻结的 `vX.Y` 基线。
+- **PATCH 不保留历史内容**：`items` 原地覆盖，旧 tip 的成员与 revision 不单独保存；`baseline_revision` 是当前工作 tip，不是不可变快照标识。需要可复现的对照时，使用已冻结的 `vX.Y` 基线。
 - 例：`v1.0.0` → PATCH `v1.0.1`（+FR-002）→ PATCH `v1.0.2`（−FLW-001）→ MINOR `v1.1.0`（冻结；`v1.0.yaml` 自此只读；此后成员变化须立 `v1.2`）。
 
 ### 首份基线的开发期例外
@@ -96,16 +96,16 @@ ued/baselines/                 # 单系统；多子系统结构为 ued/{subsyste
 
 ```yaml
 product_version: v5.26          # 与文件名一致；两段式
-full_version: v5.26.2           # 本文件当前基线（tip）
+baseline_revision: v5.26.2           # 本文件当前基线（tip）
 created: 2026-10-13             # 本 vX.Y 文件首次建立；此后不变
 updated: 2026-10-13             # 最近一次写入（含 PATCH）
 prev: v5.25.3                   # 新建本文件时前一基线 tip；PATCH 不改；首版 null
 spec_version: "10.10"           # 创建基线时使用的规范版本（加引号）；仅追溯生成环境，不代表成员文档均已迁移；冻结后不改
 patch_log:
-  - full_version: v5.26.0
+  - baseline_revision: v5.26.0
     date: 2026-10-13
     note: "立新基线说明"
-  - full_version: v5.26.2
+  - baseline_revision: v5.26.2
     date: 2026-10-13
     note: "纠错说明"
 added:   [CODE, ...]            # 相对 prev 冻结基线的成员差异；首份恒空
@@ -128,7 +128,7 @@ items:
 
 | 块 | 规则 |
 |----|------|
-| `full_version` | MUST；前两段 = `product_version`；新建为 `vX.Y.0`；PATCH 时 Z+1；是当前工作 tip，不是不可变快照标识 |
+| `baseline_revision` | MUST；前两段 = `product_version`；新建为 `vX.Y.0`；PATCH 时 Z+1；是当前工作 tip，不是不可变快照标识 |
 | `created` / `updated` | MUST；新建时相同；PATCH 只改 `updated` |
 | `prev` | 首版 `null`；否则 MUST 为完整基线 `vX.Y.Z`，且 `baselines/{其两段}.yaml` 存在；**MUST NOT** 按 patch 建文件名 |
 | `spec_version` | MUST（新建时由检查器 / `--bump-product` 盖章）；取值为创建基线时使用的设计文档规范版本，仅用于追溯基线生成环境，**不代表**成员文档均已完成该版本迁移（迁移进度见各文档 `规范版本`）；**MUST** 加引号（未加引号的 `10.10` 会被 YAML 解析为 `10.1`）；创建后 PATCH 与立新基线均 **MUST NOT** 改写旧文件的值。存量缺失仅 INFO，按[规范版本记录](spec-upgrade.md)处理：历史基线保留原状，**MUST NOT** 补写，更不得为凑齐而改写成当前版本 |
@@ -137,15 +137,15 @@ items:
 | `items` | 首份基线的 PATCH 可增删成员（只改 `items`，不写增量字段）；其他基线创建后成员不变；按 `code` 字典序 |
 | `depends_on` / `external_deps` | 可选扩展块；仅多子系统结构由 system-design-doc 写入。本技能升版 **MUST** 原样保留，**MUST NOT** 删除或改写；PATCH **MUST NOT** 触碰依赖块。写入时机与冻结后变更规则见 [system-design-doc · 依赖字段的写入时机](../../system-design-doc/references/version-alignment.md#依赖字段的写入时机) |
 
-存量缺 `full_version` 时检查器 WARNING，并按 `vX.Y.0` 理解；`prev` 若仍为两段 `vX.Y`，按该文件解析，WARNING 建议改为当时 tip。
+存量缺 `baseline_revision` 时检查器 WARNING，并按 `vX.Y.0` 理解；`prev` 若仍为两段 `vX.Y`，按该文件解析，WARNING 建议改为当时 tip。
 
 ### 三种动作
 
 | 动作 | 何时 | 文件 | 版本号 |
 |------|------|------|--------|
-| **PATCH** | 首份基线：revision 同步、成员增删、澄清纠错（成员增删只改 `items`，增量字段恒空）；其他基线：仅 revision 同步与澄清纠错；均不冻结基线 | **更新当前** `vX.Y.yaml` | `full_version` 的 Z+1；README 两段号不变 |
-| **MINOR** | 首份之后成员集合需变化（**MUST**）；或需要冻结独立参考点（对外发版、里程碑、评估基线等） | **新建** `vX.(Y+1).yaml`；旧文件冻结 | README→新两段；`full_version`=`vX.(Y+1).0`；`prev`=旧 tip |
-| **MAJOR** | 见[询问规则](#何时询问) | **新建** `v(X+1).0.yaml` | README→`v(X+1).0`；`full_version`=`v(X+1).0.0` |
+| **PATCH** | 首份基线：revision 同步、成员增删、澄清纠错（成员增删只改 `items`，增量字段恒空）；其他基线：仅 revision 同步与澄清纠错；均不冻结基线 | **更新当前** `vX.Y.yaml` | `baseline_revision` 的 Z+1；README 两段号不变 |
+| **MINOR** | 首份之后成员集合需变化（**MUST**）；或需要冻结独立参考点（对外发版、里程碑、评估基线等） | **新建** `vX.(Y+1).yaml`；旧文件冻结 | README→新两段；`baseline_revision`=`vX.(Y+1).0`；`prev`=旧 tip |
+| **MAJOR** | 见[询问规则](#何时询问) | **新建** `v(X+1).0.yaml` | README→`v(X+1).0`；`baseline_revision`=`v(X+1).0.0` |
 
 首份基线可以反复增删成员；首份之后，成员变化 **MUST** 立新基线；非成员变化的冻结（如对外发版）也走 MINOR/MAJOR。
 
@@ -166,8 +166,8 @@ items:
 
 定稿与提交提示阶段（Checkpoint 5）只要用户未选「暂不提交」，**MUST** 呈现[漂移](#相对当前基线的漂移)短表。然后：
 
-1. **询问首份基线（MUST，尚无 `baselines/v*.yaml`）**：默认建议沿用 README 当前 `vX.Y` 生成文件（`full_version`=`vX.Y.0`），**MUST NOT** 因尚无文件就默认劝升次版本。
-2. **首份基线有漂移 → 建议 PATCH（MUST 问）**：默认把首份工作集更新到最新正式集（revision 同步、成员增删；`full_version` Z+1），不改 README 两段号。PATCH 是同步动作，不是成员变更审批；成员增删只改 `items`，不写 `added`/`removed`。用户否决 → 不改基线，变动仍不可实现。
+1. **询问首份基线（MUST，尚无 `baselines/v*.yaml`）**：默认建议沿用 README 当前 `vX.Y` 生成文件（`baseline_revision`=`vX.Y.0`），**MUST NOT** 因尚无文件就默认劝升次版本。
+2. **首份基线有漂移 → 建议 PATCH（MUST 问）**：默认把首份工作集更新到最新正式集（revision 同步、成员增删；`baseline_revision` Z+1），不改 README 两段号。PATCH 是同步动作，不是成员变更审批；成员增删只改 `items`，不写 `added`/`removed`。用户否决 → 不改基线，变动仍不可实现。
 3. **非首份基线的漂移**：
    - 仅 revision 落后 → 建议 PATCH（MUST 问）。
    - 有未入基线或已退出成员集 → **MUST** 建议 MINOR 立新基线（成员集合不能原地改）；用户否决 → 新编码不可实现、退出仍未反映。
@@ -186,14 +186,14 @@ items:
 1. 打开当前 `baselines/{README 产品版本}.yaml`。
 2. 判首份：`prev` 为空即首份。首份允许成员增删；非首份若扫描出相对当前 `items` 的成员进出，**MUST** 停下改走 MINOR/MAJOR。
 3. 增量字段：首份基线无前驱，`added` / `removed` / `changed` **MUST** 均为空；其他基线按相对 `prev` 冻结基线重算（累计值，不是相对上一次 PATCH）。
-4. `full_version` Z+1；刷 `updated`；追加 `patch_log`；重写 `items` 与增量三块。
+4. `baseline_revision` Z+1；刷 `updated`；追加 `patch_log`；重写 `items` 与增量三块。
 5. **MUST NOT** 改 README `产品版本`；发版记录 **MUST** 追加一行（首列为本次基线）。
 6. **MUST NOT** 改谱系缓存：PATCH 只同步 revision；首份的成员在其首次冻结时按冻结 `items` 回写，其他基线的成员变化在立新基线时按 `added` / `removed` 回写。
 
 **MINOR / MAJOR（立新基线）**
 
 1. 定号：MINOR `vX.(Y+1)`，MAJOR `v(X+1).0`；首份 MAY 沿用当前两段号。
-2. 新建 `baselines/{新 vX.Y}.yaml`（已存在则停下）；`full_version`=`{新}.0`；`prev`=当前文件 tip；`created`=`updated`=当天。当前文件自此成为历史基线，**MUST NOT** 再改。
+2. 新建 `baselines/{新 vX.Y}.yaml`（已存在则停下）；`baseline_revision`=`{新}.0`；`prev`=当前文件 tip；`created`=`updated`=当天。当前文件自此成为历史基线，**MUST NOT** 再改。
 3. 回写谱系：冻结首份时，其 `items` 中的成员归属**首份两段**（开发期增删不另记）；本次相对 prev 的 `added` / `removed` 归属**新两段**；`退出版本` 只写给当前已 `废弃` 的条目。
 4. 更新 README `产品版本` 与发版记录。**MUST NOT** 写 git / svn / 构建号 / 包路径。
 
@@ -203,23 +203,21 @@ items:
 
 ### 应用版本号（四段，规定式）
 
-应用对外展示的版本号为四段 `A.B.C.D`。**结构由本规范规定**；前三段与第四段的归属、含义与变更触发如下：
+应用版本号为四段 `A.B.C.D`。**结构由本规范规定**；各段的归属与含义如下：
 
 | 段 | 含义 | 谁定义 | 何时变化 |
 |----|------|--------|----------|
-| `A.B.C` | 基线（`full_version` 去掉前缀 `v`） | 设计文档（本技能）：由产品基线决定 | 只随基线动作：PATCH 动 `C`；MINOR 动 `B` 且 `C` 归零；MAJOR 动 `A` 且 `B`、`C` 归零 |
-| `D` | 应用修订号 | 应用：本规范只规定它位于第四段，**不规定**取值、生成方式、单调性或重置规则 | 由应用自行决定（如每次构建或发布） |
+| `A.B.C` | 基线（当前基线 `baseline_revision` 去掉前缀 `v`） | 设计文档（本技能）：由产品基线决定 | 只随基线动作：PATCH 动 `C`；MINOR 动 `B` 且 `C` 归零；MAJOR 动 `A` 且 `B`、`C` 归零 |
+| `D` | 应用修订号 | 应用：本规范只规定它位于第四段，**不规定**取值、生成方式、单调性或重置规则 | 由应用自行决定 |
 
 示例：基线 `v5.26.2`，应用版本号 `5.26.2.20261201093000`（第四段为应用生成的格式化时间戳）。
 
-- **锁定**：前三段只由基线确定，只在基线动作时改变。代码中 **MUST NOT** 另立前三段；两次基线之间的代码改动 **MUST NOT** 改动前三段。
-- **第四段（应用定义）**：设计文档 **MUST NOT** 追踪或解释第四段的值。**建议**默认采用格式化时间戳（如 `YYYYMMDDHHMMSS`），应用 MAY 随时改为其他生成格式，只要第四段仍位于末尾并以 `.` 与前三段连接。
-- **提示**：`--bump-product` 完成后 **MUST** 打印前三段，并提示：应用版本号前三段应更新为该值（第四段由应用自定）。`check_docs.py -p <作用域> --print-release-version` 可随时只读取出前三段（单行）。
-- **落实**：基线动作之后的代码步骤中，执行者 **MUST** 把代码里的前三段改为该值；第四段按应用自身规则生成。应用没有对外版本号的，在收尾回复中写明一句「无对外版本号」。
-- **对齐确认**：[实现收尾对照表](workflows/implement-from-design.md)固定含一行「应用版本号」。执行者 **MUST** 取代码中实际的前三段与基线值比对后再填写；前三段不一致时不得报告完成。第四段只记录实际值，不与基线比对。
-- **应用设计的方案层（SHOULD）**：应用有对外版本号时，应用设计 **SHOULD** 在方案层把四段结构具体设计出来并约束到代码，例如：载体（文件、字段、读取路径）、单一来源（不得多处手写）、由谁在何时写入与读取，以及第四段的生成规则。等式「前三段 = 基线去掉 `v`」是规则，记为 `RUL`，`验证方式` 指向 TC；载体、第四段生成规则等外部给定或已选定的做法，按其性质记为 `CON` / `DEC`。「基线动作之后才改代码」是流程，由本固定指导与 [lifecycle.md](workflows/lifecycle.md) 保证，**不必**写进应用设计的约束。
+- **锁定**：前三段只由基线确定，只在基线动作时改变。应用设计中引用前三段时 **MUST** 以基线为准，**MUST NOT** 另立一套前三段。
+- **第四段（应用定义，推荐默认）**：设计文档 **MUST NOT** 追踪或解释第四段的值。**推荐**默认采用格式化时间戳（如 `YYYYMMDDHHMMSS`）；应用 MAY 改为其他格式，只要第四段仍位于末尾并以 `.` 与前三段连接。
+- **提示**：`--bump-product` 完成后 **MUST** 打印前三段。`check_docs.py -p <作用域> --print-release-version` 可随时只读取出前三段（单行）。
+- **应用设计的方案层（SHOULD）**：应用设计可把四段的载体（文件、字段、读取路径）、单一来源（不得多处手写）与第四段的生成规则具体设计出来；等式「前三段 = 基线去掉 `v`」记为 `RUL`，`验证方式` 指向 TC；载体、生成规则等外部给定或已选定的做法，按其性质记为 `CON` / `DEC`。
 - **README 固定说明**：作用域 README 宜含 `## 应用修订号` 固定说明（模板见 [readme-template.md](../assets/templates/readme-template.md)），只声明四段结构与第四段归属，**不**记录第四段取值；缺少时检查器 INFO，不阻断。
-- **边界**：设计文档可以、也应当设计到版本号的结构与读取并约束代码，但 **MUST NOT** 写代码、脚本或构建命令，**MUST NOT** 登记构建号或包路径。本技能只给出前三段并要求落实与对齐；`check_docs.py` 不读取、不写入应用代码。
+- **边界**：设计文档**不规定**应用何时构建、发布或如何展示版本号，**MUST NOT** 写代码、脚本或构建命令，**MUST NOT** 登记构建号或包路径。`check_docs.py` 不读取、不写入应用代码。
 
 ## 基线谱系缓存
 
@@ -235,8 +233,8 @@ items:
 ## 存量迁移
 
 1. 补 README `产品版本`（若缺）。
-2. 首份或存量文件补 `full_version`（缺则视为 `vX.Y.0`）、`created`/`updated`、`patch_log`；`prev` 两段式可逐步改为基线。
-3. 存量发版记录表的首列若仍为产品基线身份 `vX.Y`（旧口径，同一基线多行重复），手工改列名为 `基线` 并把各行首列改为当时的基线；历史行可按 `patch_log` 对照，不删行。
+2. 首份或存量文件补 `baseline_revision`（缺则视为 `vX.Y.0`）、`created`/`updated`、`patch_log`；`prev` 两段式可逐步改为基线。
+3. 存量发版记录表表头若仍为 `产品版本`（旧口径，首列为产品基线身份 `vX.Y`），**MUST** 先手工改表头为 `| 基线 | 日期 | 说明 |`，并把各行首列改为当时的基线；历史行可按 `patch_log` 对照，不删行。检查器在表头未迁移时拒绝 `--bump-product`。
 4. 首份基线若带非空 `added` / `removed` / `changed`（旧口径把开发期成员记入增量），置空；`items` 不变。
 5. **MUST NOT** 把历史 `vX.Y.yaml` 拆成多个 `vX.Y.Z.yaml`。
 6. 当前基线 `items` 含 `PLN` 的，在下一次基线动作中移出（首份可 PATCH，非首份须立新基线）。已有后继的历史基线不改。`PLN` 上已写下的 `引入版本` 不强制删除。

@@ -59,7 +59,7 @@ def installed_spec_version() -> str:
         return ""
     m = SPEC_VERSION_META.search(text)
     return m.group(1) if m else ""
-FULL_VERSION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+BASELINE_REVISION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 PREFIX_RE = re.compile(r"^[A-Z][A-Z0-9]{1,4}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -305,7 +305,7 @@ def load_yaml(path: Path) -> Dict:
 
 def xy_of(version: str) -> str:
     version = (version or "").strip()
-    m = FULL_VERSION_RE.match(version)
+    m = BASELINE_REVISION_RE.match(version)
     if m:
         return f"v{m.group(1)}.{m.group(2)}"
     if VERSION_RE.match(version):
@@ -1429,7 +1429,7 @@ class SystemChecker:
                 continue
             key = norm(str(item.get("subsystem") or ""))
             pv = norm(str(item.get("product_version") or ""))
-            fv = norm(str(item.get("full_version") or ""))
+            fv = norm(str(item.get("baseline_revision") or ""))
             if not key:
                 self.add("ERROR", "发布项缺 subsystem", f"{loc}: [{i}]")
                 continue
@@ -1452,8 +1452,8 @@ class SystemChecker:
                          f"{loc}: `{key}` 的 `{pv}` MUST 为 v主.次")
                 continue
             pins[key] = pv
-            if not FULL_VERSION_RE.match(fv) or xy_of(fv) != pv:
-                self.add("ERROR", "发布项 full_version 非法",
+            if not BASELINE_REVISION_RE.match(fv) or xy_of(fv) != pv:
+                self.add("ERROR", "发布项 baseline_revision 非法",
                          f"{loc}: `{key}` 的 `{fv}` 须为 {pv}.Z")
             base = self.ued_path / sub.directory.strip("/") / "baselines" / f"{pv}.yaml"
             if not base.is_file():
@@ -1468,7 +1468,7 @@ class SystemChecker:
             self.baselines[(key, pv)] = bdata
             log = bdata.get("patch_log") or []
             if not isinstance(log, list) or not any(
-                    norm(str(e.get("full_version") or "")) == fv
+                    norm(str(e.get("baseline_revision") or "")) == fv
                     for e in log if isinstance(e, dict)):
                 self.add("ERROR", "发布项 tip 不在 patch_log",
                          f"{loc}: `{key}` 的 `{fv}` 未出现在 "

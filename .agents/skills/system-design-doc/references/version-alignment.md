@@ -4,7 +4,7 @@
 
 子系统独立发版，但对外接口是成对演进的。系统必须能回答：**A 的 `v3.1` 与 D 的 `v2.5` 是同一批验证过的组合**。只在 README 写「大概兼容」不够；每个子系统基线必须把依赖写成精确版本，系统发布再把整组版本锁死。
 
-产品版本是两段式 `vX.Y`（见 design-doc `product-version.md`）；`full_version` 的 `Z` 是同一 `vX.Y` 下的工作 tip，不是依赖钉住单位。
+产品版本是两段式 `vX.Y`（见 design-doc `product-version.md`）；`baseline_revision` 的 `Z` 是同一 `vX.Y` 下的工作 tip，不是依赖钉住单位。
 
 ## 子系统基线扩展字段
 
@@ -12,7 +12,7 @@
 
 ```yaml
 product_version: v3.1
-full_version: v3.1.2
+baseline_revision: v3.1.2
 # ... design-doc 既有字段 ...
 depends_on:
   - subsystem: oms
@@ -64,13 +64,13 @@ items:
 | 时机 | 定义 | 动作 |
 |------|------|------|
 | **创建** | 新建基线时写入 `depends_on` / `external_deps`；无依赖写 `[]` | 创建动作的一部分 |
-| **冻结前修正** | 基线尚未进入任何系统发布组合；依赖块缺字段、`[]` 或非空均可调整 | 原地修正：不改 `items`、不升 `full_version`、不记 `patch_log`，只刷 `updated` |
+| **冻结前修正** | 基线尚未进入任何系统发布组合；依赖块缺字段、`[]` 或非空均可调整 | 原地修正：不改 `items`、不升 `baseline_revision`、不记 `patch_log`，只刷 `updated` |
 | **冻结后变更** | 基线已被某个 `releases/sys-*.yaml` 列入 | **MUST** 立新基线（MINOR/MAJOR），并发新系统版本 |
 | **PATCH** | revision 同步、澄清纠错 | 可；**MUST NOT** 触碰依赖块 |
 
 - **`[]` 是声明，不是空缺**：无依赖时写 `[]`，缺字段只是尚未补完。缺字段、`[]`、非空都允许冻结前修正，理由是基线未冻结，而不是字段为空。
 - **冻结判定**：发布清单直接列出该基线即冻结。闭合规则（§依赖规则 2/3）要求清单内子系统的传递依赖也在同一清单，因此间接被依赖的基线同样会被列入，不会漏判，无需另建检查。
-- **冻结前修正不是 PATCH**：它不升 tip、不写 `patch_log`。未冻结时没有已发布的消费者钉住该基线，`full_version` 本就是可覆盖的工作 tip；修正只刷 `updated`，不把接线记账成发布事件。
+- **冻结前修正不是 PATCH**：它不升 tip、不写 `patch_log`。未冻结时没有已发布的消费者钉住该基线，`baseline_revision` 本就是可覆盖的工作 tip；修正只刷 `updated`，不把接线记账成发布事件。
 - **冻结后**基线文件整体只读（见 design-doc `product-version.md`），依赖调整只能发生在新基线的创建动作中。
 
 ## 系统发布钉住
@@ -85,10 +85,10 @@ note: "首个产品集发布"
 subsystems:
   - subsystem: crm
     product_version: v3.1
-    full_version: v3.1.2
+    baseline_revision: v3.1.2
   - subsystem: oms
     product_version: v2.5
-    full_version: v2.5.4
+    baseline_revision: v2.5.4
 external_deps:
   - name: identity-provider
     product_version: v4.0
@@ -99,7 +99,7 @@ external_deps:
 - 新发布 **MUST** 填写 `architecture_rev`，指向 `ued/architecture/system-architecture.md` 修订记录中真实存在的 `正式` 修订号（存量历史发布缺失仅报 WARNING，不回改历史清单）。
 - 每个子系统至多一次；不包含 `初稿`；发布时纳入项须为 `正式`（历史清单中事后 `废弃` 的项保留）。
 - **不要求覆盖全部 `正式` 子系统**：未纳入者只是不在本次组合内，其自身状态、基线与后续发布不受影响。
-- 每项钉住 `product_version` 与 `full_version`；后者 **MUST** 出现在该基线 `patch_log` 中。
+- 每项钉住 `product_version` 与 `baseline_revision`；后者 **MUST** 出现在该基线 `patch_log` 中。
 - `depends_on` 的目标必须在本清单中，且版本一致。
 - 清单内每个子系统的 `external_deps` 必须在清单 `external_deps` 中有同名同版本项。
 - 外部依赖版本冲突（两个子系统要求同一名字的不同 `vX.Y`）→ ERROR；必须先调整子系统基线，不能由发布清单强行二选一。
@@ -109,7 +109,7 @@ external_deps:
 
 | 变更 | 版本位 | 消费者动作 |
 |------|--------|------------|
-| 修缺陷、文档澄清、不改变公开接口语义 | PATCH（`full_version` Z） | 无需改钉住，可在下次 PATCH 同步 |
+| 修缺陷、文档澄清、不改变公开接口语义 | PATCH（`baseline_revision` Z） | 无需改钉住，可在下次 PATCH 同步 |
 | 向后兼容的新增（可选字段、新操作、新事件） | MINOR | 可保持旧钉住；采用新 MINOR 需验证并立新基线更新钉住 |
 | 删除 / 重命名 / 类型或语义变更 / 新增必填 | MAJOR | **MUST** 协调所有消费者，更新各自基线与系统发布 |
 
