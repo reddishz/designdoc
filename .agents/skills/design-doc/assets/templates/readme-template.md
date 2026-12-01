@@ -34,7 +34,7 @@
 
 ## 应用修订号
 
-应用版本号为四段 `A.B.C.D`。前三段取当前产品基线去掉前缀 `v`（见上表最新一行）。第四段由本应用生成，默认是 `YYYYMMDDHHMMSS`。
+应用版本号为四段 `A.B.C.D`。前三段取 `baselines/` 中当前产品基线的 `baseline_revision`，去掉前缀 `v`。第四段由本应用生成，默认是 `YYYYMMDDHHMMSS`。
 
 ## 术语表（可选）
 

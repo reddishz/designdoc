@@ -214,7 +214,7 @@ items:
 - **第四段（应用定义，推荐默认）**：设计文档 **MUST NOT** 追踪或解释第四段的值。**推荐**默认采用格式化时间戳（如 `YYYYMMDDHHMMSS`）；应用 MAY 改为其他格式，只要第四段仍位于末尾并以 `.` 与前三段连接。
 - **提示**：`--bump-product` 完成后 **MUST** 打印前三段。`check_docs.py -p <作用域> --print-release-version` 可随时只读取出前三段（单行）。
 - **应用设计的方案层（SHOULD）**：应用设计可把四段的载体（文件、字段、读取路径）、单一来源（不得多处手写）与第四段的生成规则具体设计出来；等式「前三段 = 基线去掉 `v`」记为 `RUL`，`验证方式` 指向 TC；载体、生成规则等外部给定或已选定的做法，按其性质记为 `CON` / `DEC`。
-- **README 固定说明**：作用域 README 的 `## 应用修订号` 用本产品自己的话说出规则：前三段取当前产品基线去掉 `v`，第四段由本应用生成、默认 `YYYYMMDDHHMMSS`（模板见 [readme-template.md](../assets/templates/readme-template.md)）。应用改了第四段的生成方式，就改这一段。**不**记录第四段的当次取值。缺少该章节时检查器 INFO，不阻断。
+- **README 固定说明**：作用域 README 的 `## 应用修订号` 用本产品自己的话说出规则：前三段取 `baselines/` 中当前产品基线的 `baseline_revision` 去掉 `v`，第四段由本应用生成、默认 `YYYYMMDDHHMMSS`（模板见 [readme-template.md](../assets/templates/readme-template.md)）。**MUST NOT** 写成「见上表」这类位置式引用，README 同样受[章节编号引用](coding-system.md)检查。应用改了第四段的生成方式，就改这一段。**不**记录第四段的当次取值。缺少该章节时检查器 INFO，不阻断。
 - **边界**：设计文档**不规定**应用何时构建、发布或如何展示版本号，**MUST NOT** 写代码、脚本或构建命令，**MUST NOT** 登记构建号或包路径。`check_docs.py` 不读取、不写入应用代码。
 
 ## 基线谱系缓存
