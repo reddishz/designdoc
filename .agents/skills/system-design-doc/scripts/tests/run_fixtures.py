@@ -79,7 +79,7 @@ def readme(rows: str, release_rows: str = "", extra_meta: str = "",
            spec_target: Optional[str] = None) -> str:
     # None = 默认写已装版本；"" = 不写该行（用于缺失用例）
     spec_row = ("" if spec_target == "" else
-                f"| 规范版本目标 | {spec_target or installed_spec_version()} |\n")
+                f"| system-design-doc版本目标 | {spec_target or installed_spec_version()} |\n")
     structure_block = (
         "## 当前结构\n\n本仓库为系统 + 子系统结构；系统级与子系统级职责分离。\n\n"
         if structure else ""
@@ -157,7 +157,7 @@ def system_arch(
 | 状态 | {status} |
 | 修订版本号 | {rev} |
 | 最后更新 | 2026-01-01 |
-| 规范版本 | {installed_spec_version()} |
+| system-design-doc版本 | {installed_spec_version()} |
 
 ## 系统定义
 
@@ -201,7 +201,7 @@ def sys_adr_doc(
 | 状态 | {status} |
 | 修订版本号 | {rev} |
 | 最后更新 | 2026-01-01 |
-| 规范版本 | {installed_spec_version()} |
+| system-design-doc版本 | {installed_spec_version()} |
 | 影响范围 | {impact} |
 | 替代方案 | {replacement} |
 
@@ -399,7 +399,7 @@ def case(name: str, files: Dict[str, str]) -> SystemChecker:
 
 
 def main() -> int:
-    print("system-design-doc v2.2 fixtures")
+    print(f"system-design-doc v{installed_spec_version() or '?'} fixtures")
 
     # ---- 基础结构与注册表 ----
     c = case("valid", valid_files())
@@ -947,19 +947,19 @@ def main() -> int:
     c = case("prefixed-design-doc-names", files)
     check("带前缀设计文档名识别", not has(c, "子系统无设计文档"))
 
-    # ---- 规范版本目标（系统根 README） ----
+    # ---- system-design-doc版本目标（系统根 README） ----
     inst = installed_spec_version()
-    check("已装规范版本可读", bool(inst))
+    check("已装system-design-doc版本可读", bool(inst))
     c = case("spec-target-ok", {"ued/README.md": readme("\n".join([
         "| crm | 客户关系 | crm/ | CRM | 正式 |",
         "| oms | 订单中心 | oms/ | OMS | 正式 |",
     ]), "| sys-v1.0 | 2026-01-02 | 首个产品集发布 | [清单](releases/sys-v1.0.yaml) |")})
-    check("规范版本目标与已装一致不告警",
-          not any("规范版本目标" in i.title for i in c.issues))
+    check("system-design-doc版本目标与已装一致不告警",
+          not any("system-design-doc版本目标" in i.title for i in c.issues))
     for label, target, want in (
-            ("缺规范版本目标", "", "系统 README 缺规范版本目标"),
-            ("规范版本目标格式错误", "two", "系统 README 规范版本目标格式错误"),
-            ("规范版本目标与已装不一致", "1.0", "系统 README 规范版本目标与已装不一致")):
+            ("缺system-design-doc版本目标", "", "系统 README 缺system-design-doc版本目标"),
+            ("system-design-doc版本目标格式错误", "two", "系统 README system-design-doc版本目标格式错误"),
+            ("system-design-doc版本目标与已装不一致", "1.0", "系统 README system-design-doc版本目标与已装不一致")):
         rows = "\n".join([
             "| crm | 客户关系 | crm/ | CRM | 正式 |",
             "| oms | 订单中心 | oms/ | OMS | 正式 |",
@@ -969,63 +969,88 @@ def main() -> int:
         c = case("spec-target-" + label, {"ued/README.md": text})
         check(f"{label}告警", any(i.title == want and i.level == "WARNING" for i in c.issues))
 
-    # ---- 系统架构 / SYS-ADR 逐篇规范版本 ----
+    # ---- 系统架构 / SYS-ADR 逐篇system-design-doc版本 ----
     ARCH = "ued/architecture/system-architecture.md"
     ADR = "ued/architecture/SYS-ADR-001-split-crm-oms.md"
-    row = f"| 规范版本 | {inst} |\n"
+    row = f"| system-design-doc版本 | {inst} |\n"
 
     def titles(c, level=None):
         return {i.title for i in c.issues if level is None or i.level == level}
 
     files = valid_files()
-    check("夹具含逐篇规范版本行", row in files[ARCH] and row in files[ADR])
+    check("夹具含逐篇system-design-doc版本行", row in files[ARCH] and row in files[ADR])
     c = case("arch-spec-ok", files)
-    check("系统文档规范版本对齐无相关问题",
-          not any("系统文档" in t and "规范版本" in t for t in titles(c)))
+    check("系统文档system-design-doc版本对齐无相关问题",
+          not any("系统文档" in t and "system-design-doc版本" in t for t in titles(c)))
 
     for label, doc in (("系统架构", ARCH), ("SYS-ADR", ADR)):
         files = valid_files()
         files[doc] = files[doc].replace(row, "")
         c = case(f"{label}-spec-missing", files)
-        check(f"{label}缺规范版本告警", "系统文档缺规范版本" in titles(c, "WARNING"))
-        check(f"{label}缺规范版本仅一条且指向该文档",
-              sum(1 for i in c.issues if i.title == "系统文档缺规范版本") == 1)
+        check(f"{label}缺system-design-doc版本告警", "系统文档缺system-design-doc版本" in titles(c, "WARNING"))
+        check(f"{label}缺system-design-doc版本仅一条且指向该文档",
+              sum(1 for i in c.issues if i.title == "系统文档缺system-design-doc版本") == 1)
 
         files = valid_files()
-        files[doc] = files[doc].replace(row, "| 规范版本 | 99.0 |\n")
+        files[doc] = files[doc].replace(row, "| system-design-doc版本 | 99.0 |\n")
         c = case(f"{label}-spec-ahead", files)
-        check(f"{label}规范版本超前报错", "系统文档规范版本超前" in titles(c, "ERROR"))
+        check(f"{label}system-design-doc版本超前报错", "系统文档system-design-doc版本超前" in titles(c, "ERROR"))
 
         files = valid_files()
-        files[doc] = files[doc].replace(row, "| 规范版本 | two |\n")
+        files[doc] = files[doc].replace(row, "| system-design-doc版本 | two |\n")
         c = case(f"{label}-spec-badfmt", files)
-        check(f"{label}规范版本格式错误告警", "系统文档规范版本格式错误" in titles(c, "WARNING"))
+        check(f"{label}system-design-doc版本格式错误告警", "系统文档system-design-doc版本格式错误" in titles(c, "WARNING"))
 
         files = valid_files()
-        files[doc] = files[doc].replace(row, "| 规范版本 | 1.0 |\n")
+        files[doc] = files[doc].replace(row, "| system-design-doc版本 | 1.0 |\n")
         c = case(f"{label}-spec-lag", files)
         check(f"{label}低于根目标列为待迁移", "系统文档待迁移规范" in titles(c, "WARNING"))
 
     # 10.x 式数值比较：2.10 高于 2.9，不得按字符串比较
     files = valid_files()
-    files[ARCH] = files[ARCH].replace(row, "| 规范版本 | 1.10 |\n")
+    files[ARCH] = files[ARCH].replace(row, "| system-design-doc版本 | 1.10 |\n")
     files["ued/README.md"] = files["ued/README.md"].replace(
-        f"| 规范版本目标 | {inst} |", "| 规范版本目标 | 1.9 |")
+        f"| system-design-doc版本目标 | {inst} |", "| system-design-doc版本目标 | 1.9 |")
     c = case("arch-spec-numeric", files)
     check("数值比较：1.10 不低于目标 1.9", "系统文档待迁移规范" not in titles(c))
 
     # 根 README 缺目标时不判待迁移（只有缺目标告警）
     files = valid_files()
-    files[ARCH] = files[ARCH].replace(row, "| 规范版本 | 1.0 |\n")
-    files["ued/README.md"] = files["ued/README.md"].replace(f"| 规范版本目标 | {inst} |\n", "")
+    files[ARCH] = files[ARCH].replace(row, "| system-design-doc版本 | 1.0 |\n")
+    files["ued/README.md"] = files["ued/README.md"].replace(f"| system-design-doc版本目标 | {inst} |\n", "")
     c = case("arch-spec-no-target", files)
     check("根目标缺失时不判待迁移",
-          "系统文档待迁移规范" not in titles(c) and "系统 README 缺规范版本目标" in titles(c))
+          "系统文档待迁移规范" not in titles(c) and "系统 README 缺system-design-doc版本目标" in titles(c))
 
-    # 发布清单与注册表不逐篇记录：release yaml 无 规范版本 也不得报
+    # 发布清单与注册表不逐篇记录：release yaml 无 system-design-doc版本 也不得报
     c = case("release-no-spec", valid_files())
-    check("发布清单无规范版本不告警",
-          not any("发布" in t and "规范版本" in t for t in titles(c)))
+    check("发布清单无system-design-doc版本不告警",
+          not any("发布" in t and "system-design-doc版本" in t for t in titles(c)))
+
+    # 2.4：旧字段名 → ERROR，且不重复催补「缺」
+    files = valid_files()
+    files["ued/README.md"] = files["ued/README.md"].replace(
+        "system-design-doc版本目标", "规范版本目标")
+    files[ARCH] = files[ARCH].replace("system-design-doc版本", "规范版本")
+    files[ADR] = files[ADR].replace("system-design-doc版本", "规范版本")
+    c = case("spec-legacy-names", files)
+    legacy = [i for i in c.issues if i.title == "字段名待迁移" and i.level == "ERROR"]
+    check("旧字段名 ERROR 至少 3 条（README+架构+ADR）", len(legacy) >= 3)
+    check("旧字段名指向 README",
+          any("README.md" in i.detail for i in legacy))
+    check("旧字段名指向系统架构",
+          any("system-architecture.md" in i.detail for i in legacy))
+    check("旧字段名时不催补缺目标",
+          "系统 README 缺system-design-doc版本目标" not in titles(c))
+    check("旧字段名时不催补缺文档版本",
+          "系统文档缺system-design-doc版本" not in titles(c))
+    files = valid_files()
+    files[ARCH] = files[ARCH].replace(
+        "system-design-doc版本", "system-system-design-doc版本")
+    c = case("spec-double-prefix", files)
+    check("双前缀报字段名待迁移",
+          any(i.title == "字段名待迁移" and "system-architecture.md" in i.detail
+              for i in c.issues))
 
     print(f"\n{PASS} passed, {FAIL} failed")
     return 1 if FAIL else 0

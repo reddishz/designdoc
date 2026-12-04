@@ -67,8 +67,8 @@ NOISE = {
     "缺少变更记录", "缺少细项编码清单", "缺少必需章节", "引用悬空",
     "细项未登记入清单", "编码序列存在缺口", "细项待定稿", "文档待定稿",
     "草案待定稿",
-    # 夹具不随规范升级补 `规范版本`；该项的正反例由 run_spec_version_cases 专测
-    "文档缺规范版本",
+    # 夹具不随规范升级补 `design-doc版本`；该项的正反例由 run_spec_version_cases 专测
+    "文档缺design-doc版本",
     # 夹具目录没有项目根 AGENTS.md / 常驻规则；该项的正反例由 run_agents_block_cases 专测
     "项目缺 AGENTS.md",
     "缺 design-doc 常驻规则",
@@ -710,6 +710,8 @@ def run_baseline_bump_cases():
                       for i in checker.issues))
         check("README 缺 `## 应用修订号` 报 INFO",
               ("INFO", "缺应用修订号说明") in titles)
+        check("README 缺页脚报 INFO",
+              ("INFO", "缺 design-doc 页脚") in titles)
 
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -1796,28 +1798,29 @@ def run_version_flow_cases():
 
 
 def run_spec_version_cases():
-    """规范版本（逐篇迁移记录）：README `规范版本目标` 与文档 `规范版本` 的判定；
-    基线 `spec_version` 创建即盖章、PATCH 保留、未加引号按浮点报错。只断言规范版本相关问题名。"""
+    """design-doc版本（逐篇迁移记录）：README `design-doc版本目标` 与文档 `design-doc版本` 的判定；
+    基线 `design_doc_version` 创建即盖章、PATCH 保留、未加引号按浮点报错。只断言design-doc版本相关问题名。"""
     import tempfile
     import yaml
 
     check_docs = _load_checker()
     installed = check_docs.installed_spec_version()
     if not installed:
-        print("FAIL 无法读取已装规范版本（SKILL.md metadata.version）")
+        print("FAIL 无法读取已装 design-doc 版本（SKILL.md metadata.version）")
         return 1
     spec_titles = {
-        "缺规范版本目标", "规范版本目标格式错误", "规范版本目标与已装规范不一致",
-        "文档缺规范版本", "规范版本格式错误", "文档规范版本超前", "文档待迁移规范",
-        "产品基线缺规范版本", "产品基线规范版本格式错误", "产品基线规范版本超前",
+        "缺design-doc版本目标", "design-doc版本目标格式错误", "design-doc版本目标与已装规范不一致",
+        "文档缺design-doc版本", "design-doc版本格式错误", "文档design-doc版本超前", "文档待迁移规范",
+        "产品基线缺design-doc版本", "产品基线design-doc版本格式错误", "产品基线design-doc版本超前",
+        "字段名待迁移", "基线字段名待迁移", "缺 design-doc 页脚",
     }
-    readme_tpl = """# 规范版本测试
+    readme_tpl = """# design-doc版本测试
 
 ## 项目元信息
 
 | 字段 | 值 |
 |------|----|
-| project_name | 规范版本测试 |
+| project_name | design-doc版本测试 |
 | project_code | SPEC |
 | 产品版本 | v1.0 |
 {target_row}
@@ -1854,7 +1857,7 @@ def run_spec_version_cases():
 """
 
     def sv(v):
-        return f"| 规范版本 | {v} |\n"
+        return f"| design-doc版本 | {v} |\n"
 
     def run(root):
         checker = check_docs.DesignDocChecker(str(root))
@@ -1875,20 +1878,20 @@ def run_spec_version_cases():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(readme_tpl.replace(
-            "{target_row}", f"| 规范版本目标 | {installed} |\n"), encoding="utf-8")
+            "{target_row}", f"| design-doc版本目标 | {installed} |\n"), encoding="utf-8")
         (root / "L2-901-spec.md").write_text(doc_text(901, sv(installed)), encoding="utf-8")
         (root / "L2-902-spec.md").write_text(doc_text(902, ""), encoding="utf-8")
         (root / "L2-903-spec.md").write_text(doc_text(903, sv("9.0")), encoding="utf-8")
         (root / "L2-904-spec.md").write_text(doc_text(904, sv("99.0")), encoding="utf-8")
         (root / "L2-905-spec.md").write_text(doc_text(905, sv("10.x")), encoding="utf-8")
         got = run(root)
-        expect("文档缺规范版本仅 902", got.get("文档缺规范版本", set()), {"L2-902-spec.md"})
+        expect("文档缺design-doc版本仅 902", got.get("文档缺design-doc版本", set()), {"L2-902-spec.md"})
         expect("文档待迁移仅 903", got.get("文档待迁移规范", set()), {"L2-903-spec.md"})
-        expect("文档超前仅 904", got.get("文档规范版本超前", set()), {"L2-904-spec.md"})
-        expect("格式错误仅 905", got.get("规范版本格式错误", set()), {"L2-905-spec.md"})
-        expect("目标与已装一致", got.get("规范版本目标与已装规范不一致", set()), set())
-        expect("目标已声明", got.get("缺规范版本目标", set()), set())
-        expect("901 无任何规范版本问题",
+        expect("文档超前仅 904", got.get("文档design-doc版本超前", set()), {"L2-904-spec.md"})
+        expect("格式错误仅 905", got.get("design-doc版本格式错误", set()), {"L2-905-spec.md"})
+        expect("目标与已装一致", got.get("design-doc版本目标与已装规范不一致", set()), set())
+        expect("目标已声明", got.get("缺design-doc版本目标", set()), set())
+        expect("901 无任何design-doc版本问题",
                {k for k, v in got.items() if "L2-901-spec.md" in v}, set())
 
         # 归档文档（deprecated/）不参与迁移统计：无字段、落后、超前均不报
@@ -1902,24 +1905,24 @@ def run_spec_version_cases():
 
         # README 目标缺失 → 缺目标；目标不等于已装 → 不一致；待迁移判定随之跳过
         (root / "README.md").write_text(readme_tpl.replace(
-            "{target_row}", "| 规范版本目标 | 9.0 |\n"), encoding="utf-8")
+            "{target_row}", "| design-doc版本目标 | 9.0 |\n"), encoding="utf-8")
         got = run(root)
         expect("目标 9.0 与已装不一致",
-               got.get("规范版本目标与已装规范不一致", set()), {"README.md"})
+               got.get("design-doc版本目标与已装规范不一致", set()), {"README.md"})
         expect("目标 9.0 时 903 不再判待迁移（9.0 不低于 9.0）",
                got.get("文档待迁移规范", set()), set())
 
         (root / "README.md").write_text(readme_tpl.replace("{target_row}", ""),
                                         encoding="utf-8")
         got = run(root)
-        expect("缺目标", got.get("缺规范版本目标", set()), {"README.md"})
+        expect("缺目标", got.get("缺design-doc版本目标", set()), {"README.md"})
         expect("缺目标时不判待迁移", got.get("文档待迁移规范", set()), set())
 
     # 基线：创建即盖章（加引号）、PATCH 保留、未加引号报错、超前报错
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(readme_tpl.replace(
-            "{target_row}", f"| 规范版本目标 | {installed} |\n"), encoding="utf-8")
+            "{target_row}", f"| design-doc版本目标 | {installed} |\n"), encoding="utf-8")
         (root / "L2-901-spec.md").write_text(doc_text(901, sv(installed)), encoding="utf-8")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -1928,25 +1931,25 @@ def run_spec_version_cases():
                [] if "尚未完成规范迁移" not in out.getvalue() else ["多余提示"], [])
         bpath = root / "baselines" / "v1.0.yaml"
         text = bpath.read_text(encoding="utf-8")
-        expect("新基线盖章", [] if f'spec_version: "{installed}"' in text else ["缺"], [])
+        expect("新基线盖章", [] if f'design_doc_version: "{installed}"' in text else ["缺"], [])
         data = yaml.safe_load(text)
-        expect("盖章值为字符串", [] if data.get("spec_version") == installed else ["错"], [])
+        expect("盖章值为字符串", [] if data.get("design_doc_version") == installed else ["错"], [])
 
         with contextlib.redirect_stdout(io.StringIO()):
             check_docs.DesignDocChecker(str(root)).bump_product_version(
                 patch=True, note="纠错")
         data = yaml.safe_load(bpath.read_text(encoding="utf-8"))
-        expect("PATCH 保留 spec_version",
-               [] if data.get("spec_version") == installed else ["丢失"], [])
+        expect("PATCH 保留 design_doc_version",
+               [] if data.get("design_doc_version") == installed else ["丢失"], [])
         got = run(root)
-        expect("合规基线无规范版本问题",
+        expect("合规基线无design-doc版本问题",
                {k for k in got if k.startswith("产品基线")}, set())
 
     # 立新基线不被迁移进度阻塞：有文档落后时只提示数量，基线照常创建并盖章
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(readme_tpl.replace(
-            "{target_row}", f"| 规范版本目标 | {installed} |\n"), encoding="utf-8")
+            "{target_row}", f"| design-doc版本目标 | {installed} |\n"), encoding="utf-8")
         (root / "L2-901-spec.md").write_text(doc_text(901, sv(installed)), encoding="utf-8")
         (root / "L2-902-spec.md").write_text(doc_text(902, sv("9.0")), encoding="utf-8")
         (root / "L2-903-spec.md").write_text(doc_text(903, ""), encoding="utf-8")
@@ -1960,13 +1963,13 @@ def run_spec_version_cases():
         bfile = root / "baselines" / "v1.0.yaml"
         expect("落后文档不阻止建基线并仍盖章",
                [] if bfile.is_file()
-               and yaml.safe_load(bfile.read_text(encoding="utf-8")).get("spec_version") == installed
+               and yaml.safe_load(bfile.read_text(encoding="utf-8")).get("design_doc_version") == installed
                else ["被阻止或未盖章"], [])
 
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / "README.md").write_text(readme_tpl.replace(
-            "{target_row}", f"| 规范版本目标 | {installed} |\n"), encoding="utf-8")
+            "{target_row}", f"| design-doc版本目标 | {installed} |\n"), encoding="utf-8")
         bdir = root / "baselines"
         bdir.mkdir()
         base = """product_version: v1.0
@@ -1981,27 +1984,27 @@ changed: []
 {sv}
 items: []
 """
-        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", "spec_version: 10.10"),
+        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", "design_doc_version: 10.10"),
                                         encoding="utf-8")
         got = run(root)
-        expect("未加引号报格式错误", got.get("产品基线规范版本格式错误", set()),
+        expect("未加引号报格式错误", got.get("产品基线design-doc版本格式错误", set()),
                {"v1.0.yaml"})
-        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", 'spec_version: "99.0"'),
+        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", 'design_doc_version: "99.0"'),
                                         encoding="utf-8")
         got = run(root)
-        expect("基线超前报错", got.get("产品基线规范版本超前", set()), {"v1.0.yaml"})
+        expect("基线超前报错", got.get("产品基线design-doc版本超前", set()), {"v1.0.yaml"})
         (bdir / "v1.0.yaml").write_text(base.replace("{sv}", ""), encoding="utf-8")
         got = run(root)
-        expect("存量缺失仅提示", got.get("产品基线缺规范版本", set()), {"v1.0.yaml"})
+        expect("存量缺失仅提示", got.get("产品基线缺design-doc版本", set()), {"v1.0.yaml"})
         chk = check_docs.DesignDocChecker(str(root))
         with contextlib.redirect_stdout(io.StringIO()):
-            miss = [i for i in chk.run_checks() if i["title"] == "产品基线缺规范版本"]
+            miss = [i for i in chk.run_checks() if i["title"] == "产品基线缺design-doc版本"]
         expect("存量缺失为 INFO 且声明不补写",
                [] if miss and all(i["level"] == "INFO" and "不补写" in i["description"]
                                   and "能确定时" not in i["description"] for i in miss)
                else ["不符"], [])
-        # 未加引号的历史 spec_version：PATCH 须拒绝，不得静默改写为 10.1
-        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", "spec_version: 10.10"),
+        # 未加引号的历史 design_doc_version：PATCH 须拒绝，不得静默改写为 10.1
+        (bdir / "v1.0.yaml").write_text(base.replace("{sv}", "design_doc_version: 10.10"),
                                         encoding="utf-8")
         refused = False
         try:
@@ -2010,7 +2013,79 @@ items: []
                     patch=True, note="纠错")
         except RuntimeError:
             refused = True
-        expect("未加引号 spec_version 的基线拒绝 PATCH", [] if refused else ["未拒绝"], [])
+        expect("未加引号 design_doc_version 的基线拒绝 PATCH", [] if refused else ["未拒绝"], [])
+
+        # 10.46：旧键 spec_version → ERROR，并拒绝 PATCH
+        (bdir / "v1.0.yaml").write_text(
+            base.replace("{sv}", 'spec_version: "10.10"'), encoding="utf-8")
+        got = run(root)
+        expect("旧键 spec_version 报基线字段名待迁移",
+               got.get("基线字段名待迁移", set()), {"v1.0.yaml"})
+        expect("旧键时不再报缺design-doc版本",
+               got.get("产品基线缺design-doc版本", set()), set())
+        refused_legacy = False
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                check_docs.DesignDocChecker(str(root)).bump_product_version(
+                    patch=True, note="纠错")
+        except RuntimeError as exc:
+            refused_legacy = "spec_version" in str(exc)
+        expect("含旧键 spec_version 的基线拒绝 PATCH",
+               [] if refused_legacy else ["未拒绝"], [])
+
+    # 10.46：旧字段名与缺页脚
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        legacy_readme = readme_tpl.replace(
+            "{target_row}", "| 规范版本目标 | 10.45 |\n")
+        (root / "README.md").write_text(legacy_readme, encoding="utf-8")
+        (root / "L2-901-spec.md").write_text(
+            doc_text(901, "| 规范版本 | 10.45 |\n"), encoding="utf-8")
+        got = run(root)
+        expect("README 旧字段名报错", got.get("字段名待迁移", set()),
+               {"README.md", "L2-901-spec.md"})
+        expect("旧字段名时不催补缺目标", got.get("缺design-doc版本目标", set()), set())
+        expect("旧字段名时不催补缺文档版本", got.get("文档缺design-doc版本", set()), set())
+        chk = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = chk.run_checks()
+        foot = [i for i in issues if i["title"] == "缺 design-doc 页脚"]
+        expect("缺页脚 INFO",
+               [] if foot and all(i["level"] == "INFO" for i in foot) else ["不符"], [])
+        # 正文中部偶有仓库链接 + <sub> 不算页脚
+        (root / "README.md").write_text(
+            readme_tpl.replace(
+                "{target_row}", f"| design-doc版本目标 | {installed} |\n")
+            + "\n见 <a href=\"https://github.com/reddishz/designdoc\">repo</a> "
+            + "与 <sub>note</sub>，但无正式页脚。\n",
+            encoding="utf-8")
+        (root / "L2-901-spec.md").write_text(doc_text(901, sv(installed)), encoding="utf-8")
+        chk = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = chk.run_checks()
+        expect("中部链接不算页脚仍 INFO",
+               [] if any(i["title"] == "缺 design-doc 页脚" for i in issues)
+               else ["漏报"], [])
+        (root / "README.md").write_text(
+            readme_tpl.replace(
+                "{target_row}", f"| design-doc版本目标 | {installed} |\n")
+            + "\n---\n\n"
+            + '<sub>按 <a href="https://github.com/reddishz/designdoc">design-doc</a> '
+            + "规范维护 · 版本见「design-doc版本目标」</sub>\n",
+            encoding="utf-8")
+        chk = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = chk.run_checks()
+        expect("有页脚则无缺页脚 INFO",
+               [] if not any(i["title"] == "缺 design-doc 页脚" for i in issues)
+               else ["仍报"], [])
+        # 双前缀 / 错技能字段
+        (root / "L2-901-spec.md").write_text(
+            doc_text(901, "| system-system-design-doc版本 | 10.46 |\n"),
+            encoding="utf-8")
+        got = run(root)
+        expect("双前缀报字段名待迁移",
+               [] if "L2-901-spec.md" in got.get("字段名待迁移", set()) else ["漏报"], [])
 
     # 维护类型枚举含「规范迁移」；未知类型仍不得通过
     ok_seg = check_docs.parse_maintenance_segments(
@@ -2022,9 +2097,9 @@ items: []
 
     print("\n".join(f"  FAIL {n}：期望 {w}，实际 {g}" for n, g, w in fails))
     if fails:
-        print("FAIL 规范版本用例未通过")
+        print("FAIL design-doc版本用例未通过")
         return 1
-    print("规范版本（逐篇迁移记录）用例通过")
+    print("design-doc版本（逐篇迁移记录）用例通过")
     return 0
 
 

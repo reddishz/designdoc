@@ -35,10 +35,10 @@ ued/
 | 状态 | 正式 |
 | 修订版本号 | 1 |
 | 最后更新 | 2026-11-24 |
-| 规范版本 | 2.2 |
+| system-design-doc版本 | 2.4 |
 ```
 
-`规范版本` 记录本篇已迁移或核对到的 system-design-doc 规范版本（裸数字，与 `SKILL.md` 的 `metadata.version` 同形），规则见 [spec-upgrade.md](spec-upgrade.md)。它是迁移元信息：只改它不递增 `修订版本号`、不追加修订记录、不影响 `architecture_rev`。
+`system-design-doc版本` 记录本篇已迁移或核对到的 system-design-doc 版本（裸数字，与 `SKILL.md` 的 `metadata.version` 同形），规则见 [spec-upgrade.md](spec-upgrade.md)。它是迁移元信息：只改它不递增 `修订版本号`、不追加修订记录、不影响 `architecture_rev`。
 
 `状态` 沿用四态语义，不另造新状态枚举：
 
@@ -144,7 +144,7 @@ ued/
 `SYS-ADR` 借用 ADR 形式记录跨子系统决策，**不进入**任何子系统的 ADR 计数器或全局编码索引：
 
 - 文件路径：`ued/architecture/SYS-ADR-{序号}-{slug}.md`（例如 `SYS-ADR-001-separate-risk-and-execution.md`），文档元信息中的 `文档编码` **MUST** 与文件名序号一致（如 `SYS-ADR-001`）。
-- 元信息字段：`文档编码`、`状态`（四态：`初稿` / `正式` / `草案` / `废弃`）、`修订版本号`（正整数）、`最后更新`、`规范版本`（见 [spec-upgrade.md](spec-upgrade.md)）、`影响范围`（填受影响的 `subsystem_key` 列表，不得只写中文简称）。
+- 元信息字段：`文档编码`、`状态`（四态：`初稿` / `正式` / `草案` / `废弃`）、`修订版本号`（正整数）、`最后更新`、`system-design-doc版本`（见 [spec-upgrade.md](spec-upgrade.md)）、`影响范围`（填受影响的 `subsystem_key` 列表，不得只写中文简称）。
 - 正文最小结构：背景与问题、决策内容、考虑过的备选方案、决策理由、影响范围与落地要求、关联 `SYS-CON` 与子系统文档、变更记录。
 - 生命周期：已被新决策替代的 `SYS-ADR` **MUST NOT** 删除，状态改为 `废弃` 并在元信息或正文注明替代决策（如 `替代方案：SYS-ADR-004`）。
 

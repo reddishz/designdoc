@@ -11,8 +11,8 @@ DesignDoc 文档检查工具
 - 锁定矩阵：标题与引用处的一致性（`--refs CODE` 可反查某编码的全部出现位置）
 - 修订号递增时机（仅 `正式→草案` 解冻或 `废弃→草案` 复活时 +1）、修订号不得改小、变更记录倒序
 - 维护性变更：`变更记录` 中的 `N（维护）` 行（批次片段 / 类型 / 倒序 / 末尾 `；语义不变`）、与同号语义行的位置、文档修订号只与最新语义行比对
-- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`spec_version` 为创建时使用的规范版本（加引号，有后继后不改；不证明成员文档已迁移）
-- 规范版本（逐篇迁移记录）：README `规范版本目标` 与各文档 `规范版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
+- 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`design_doc_version` 为创建时使用的 design-doc 版本（加引号，有后继后不改；不证明成员文档已迁移）
+- design-doc版本（逐篇迁移记录）：README `design-doc版本目标` 与各文档 `design-doc版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
 - 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
 - REF 时效字段齐备性与复查周期（超期提示复核）
@@ -329,13 +329,13 @@ FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 FENCE_CLOSE = re.compile(r"^\s*(`{3,}|~{3,})\s*$")
 SEP_CELL = re.compile(r"^:?-{2,}:?$")
 VERSION_RE = re.compile(r"^v\d+\.\d+$")
-# 规范版本（逐篇迁移记录）：与 SKILL.md `metadata.version` 同形，裸数字不带 v
+# design-doc版本（逐篇迁移记录）：与 SKILL.md `metadata.version` 同形，裸数字不带 v
 SPEC_VERSION_RE = re.compile(r"^\d+\.\d+$")
 SPEC_VERSION_META = re.compile(r'^\s+version:\s*"?(\d+\.\d+)"?\s*$', re.M)
 
 
 def installed_spec_version() -> str:
-    """已装 design-doc 规范版本：取 SKILL.md `metadata.version`；读不到返回空串。"""
+    """已装 design-doc 版本：取 SKILL.md `metadata.version`；读不到返回空串。"""
     try:
         text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     except OSError:
@@ -352,7 +352,7 @@ def spec_version_key(ver: str) -> Tuple[int, ...]:
 
 
 # 项目根 AGENTS.md 的 design-doc 托管块：`<!-- design-doc:begin block=N -->` … `<!-- design-doc:end -->`。
-# 块修订号 N 只在块正文变化时递增，与规范版本无关；块源在 assets/snippets/agents-block.md。
+# 块修订号 N 只在块正文变化时递增，与design-doc版本无关；块源在 assets/snippets/agents-block.md。
 AGENTS_BEGIN_RE = re.compile(r"^[ \t]*<!--\s*design-doc:begin\b([^>]*?)-->[ \t]*$", re.M)
 AGENTS_END_RE = re.compile(r"^[ \t]*<!--\s*design-doc:end\s*-->[ \t]*$", re.M)
 AGENTS_BLOCK_ATTR = re.compile(r"\bblock=(\d+)\s*$")
@@ -2667,6 +2667,29 @@ class DesignDocChecker:
                 self.add_issue("INFO", "缺应用修订号说明",
                                f"{doc.path}: 作用域 README 宜含 `## 应用修订号` 固定说明"
                                "（应用版本号第四段由应用定义；见 product-version.md）")
+            if not self._has_design_doc_footer(doc.content or ""):
+                self.add_issue(
+                    "INFO", "缺 design-doc 页脚",
+                    f"{doc.path}: 作用域 README 正文末宜有低调页脚"
+                    "（`---` + `<sub>按 <a href=\"https://github.com/reddishz/designdoc\">"
+                    "design-doc</a> 规范维护 · 版本见「design-doc版本目标」</sub>`；"
+                    "见 assets/templates/readme-template.md）")
+
+    @staticmethod
+    def _has_design_doc_footer(body: str) -> bool:
+        """正文末是否有模板页脚：尾部 `---` + 含仓库链接与「版本见「design-doc版本目标」」的 `<sub>`。"""
+        lines = [ln.rstrip() for ln in (body or "").splitlines()]
+        while lines and not lines[-1].strip():
+            lines.pop()
+        if not lines:
+            return False
+        tail = "\n".join(lines[-8:])
+        return (
+            "github.com/reddishz/designdoc" in tail
+            and "<sub>" in tail
+            and "版本见「design-doc版本目标」" in tail
+            and any(ln.strip() == "---" for ln in lines[-8:])
+        )
 
     @staticmethod
     def _spec_tracked(doc: "DocInfo") -> bool:
@@ -2675,13 +2698,13 @@ class DesignDocChecker:
                     or not doc.status_category)
 
     def _spec_lagging_docs(self, docs: Iterable["DocInfo"], target: str) -> List[str]:
-        """`规范版本` 缺失或低于 target 的文档路径（供立新基线时提示，不阻断）。"""
+        """`design-doc版本` 缺失或低于 target 的文档路径（供立新基线时提示，不阻断）。"""
         want = spec_version_key(target)
         lag: List[str] = []
         for doc in docs:
             if not self._spec_tracked(doc):
                 continue
-            have = spec_version_key((doc.meta.get("规范版本") or "").strip())
+            have = spec_version_key((doc.meta.get("design-doc版本") or "").strip())
             if not have or have < want:
                 lag.append(doc.path)
         return lag
@@ -2689,8 +2712,8 @@ class DesignDocChecker:
     def _notice_spec_lag(self, docs: Iterable["DocInfo"], readme_path: Path) -> None:
         """立新基线时：有文档尚未完成规范迁移则提示，不阻止建基线。
 
-        `spec_version` 只记录创建时所用规范版本，不证明成员文档均已迁移；迁移进度
-        由各文档 `规范版本` 与 README `规范版本目标` 表达（见 references/spec-upgrade.md）。
+        `design_doc_version` 只记录创建时所用 design-doc 版本，不证明成员文档均已迁移；迁移进度
+        由各文档 `design-doc版本` 与 README `design-doc版本目标` 表达（见 references/spec-upgrade.md）。
         """
         installed = installed_spec_version()
         if not installed:
@@ -2699,14 +2722,14 @@ class DesignDocChecker:
         rdoc = next((d for d in self.docs
                      if Path(d.path).resolve() == Path(readme_path).resolve()), None)
         if rdoc is not None:
-            raw = (rdoc.meta.get("规范版本目标") or "").strip()
+            raw = (rdoc.meta.get("design-doc版本目标") or "").strip()
             if SPEC_VERSION_RE.match(raw):
                 target = raw
         lag = self._spec_lagging_docs(docs, target)
         if lag:
             print(f"INFO: 当前作用域有 {len(lag)} 篇文档尚未完成规范迁移"
-                  f"（`规范版本` 缺失或低于 {target}）。本次基线仍可正常创建；"
-                  "`spec_version` 仅记录创建时使用的规范版本。")
+                  f"（`design-doc版本` 缺失或低于 {target}）。本次基线仍可正常创建；"
+                  "`design_doc_version` 仅记录创建时使用的 design-doc 版本。")
 
     def _agents_md_candidates(self) -> List[Path]:
         """项目根 AGENTS.md 的候选目录：按位置推定的项目根，加仓库根（含 `.git` / `.svn`
@@ -2851,13 +2874,48 @@ class DesignDocChecker:
                            f"{rule}: {problem}；按 references/project-agents-guide.md 重写")
 
     def check_spec_versions(self) -> None:
-        """规范版本（逐篇迁移记录）：作用域 README `规范版本目标` 与各文档 `规范版本`。
+        """design-doc 版本（逐篇迁移记录）：作用域 README `design-doc版本目标` 与各文档 `design-doc版本`。
 
-        规则本体见 references/spec-upgrade.md。文档 `规范版本` 只在该篇完成迁移（或
+        规则本体见 references/spec-upgrade.md。文档 `design-doc版本` 只在该篇完成迁移（或
         核对确认无需迁移）后由作者更新，检查器据此列出待迁移清单，不以版本号大小
         机械判定某篇是否需要改动。README 未声明目标或未装规范不可读时跳过待迁移判定。
+        旧字段名 `规范版本目标` / `规范版本` → ERROR（只认新名）。
         """
         installed = installed_spec_version()
+        legacy_target_paths: Set[str] = set()
+        legacy_doc_paths: Set[str] = set()
+        for doc in self.docs:
+            if doc.archived:
+                continue
+            if "规范版本目标" in doc.meta:
+                legacy_target_paths.add(doc.path)
+                self.add_issue(
+                    "ERROR", "字段名待迁移",
+                    f"{doc.path}: 元信息仍用 `规范版本目标`，须改为 `design-doc版本目标` "
+                    "（见 references/spec-upgrade.md · 10.46；改字段名，勿另起一行）")
+            if "system-design-doc版本目标" in doc.meta:
+                self.add_issue(
+                    "ERROR", "字段名待迁移",
+                    f"{doc.path}: 作用域 README 误用 `system-design-doc版本目标`；"
+                    "本层须为 `design-doc版本目标`（勿对含 `design-doc版本` 子串做全局替换）")
+            if self._spec_tracked(doc) and "规范版本" in doc.meta:
+                legacy_doc_paths.add(doc.path)
+                self.add_issue(
+                    "ERROR", "字段名待迁移",
+                    f"{doc.path}: 元信息仍用 `规范版本`，须改为 `design-doc版本` "
+                    "（见 references/spec-upgrade.md · 10.46；改字段名，勿另起一行）")
+            if self._spec_tracked(doc) and "system-design-doc版本" in doc.meta:
+                self.add_issue(
+                    "ERROR", "字段名待迁移",
+                    f"{doc.path}: 误用 `system-design-doc版本`；本作用域须为 `design-doc版本` "
+                    "（禁止 `design-doc版本`→`system-design-doc版本` 全局替换，会变成 "
+                    "system-system-…）")
+            if self._spec_tracked(doc) and any(
+                    k.startswith("system-system-design-doc") for k in doc.meta):
+                self.add_issue(
+                    "ERROR", "字段名待迁移",
+                    f"{doc.path}: 元信息出现 `system-system-design-doc…` 双前缀，"
+                    "改回 `design-doc版本`（见 references/spec-upgrade.md · 10.46）")
         if not installed:
             return
         target = ""
@@ -2870,43 +2928,47 @@ class DesignDocChecker:
                     or doc.meta.get("project_code")
                     or doc.meta.get("产品版本")):
                 continue
-            raw = (doc.meta.get("规范版本目标") or "").strip()
+            raw = (doc.meta.get("design-doc版本目标") or "").strip()
             if not raw:
-                self.add_issue("WARNING", "缺规范版本目标",
-                               f"{doc.path}: 作用域 README 项目元信息缺 `规范版本目标`；"
-                               f"填当前已装规范版本 {installed}（升级规范后人工确认再改）")
+                if doc.path in legacy_target_paths:
+                    continue  # 已报字段名待迁移，勿再催补新行
+                self.add_issue("WARNING", "缺design-doc版本目标",
+                               f"{doc.path}: 作用域 README 项目元信息缺 `design-doc版本目标`；"
+                               f"填当前已装 design-doc 版本 {installed}（升级规范后人工确认再改）")
             elif not SPEC_VERSION_RE.match(raw):
-                self.add_issue("WARNING", "规范版本目标格式错误",
-                               f"{doc.path}: `规范版本目标` '{raw}' 应为主.次（如 {installed}）")
+                self.add_issue("WARNING", "design-doc版本目标格式错误",
+                               f"{doc.path}: `design-doc版本目标` '{raw}' 应为主.次（如 {installed}）")
             else:
                 target = raw
                 if raw != installed:
-                    self.add_issue("WARNING", "规范版本目标与已装规范不一致",
-                                   f"{doc.path}: `规范版本目标` 为 {raw}，已装规范为 "
+                    self.add_issue("WARNING", "design-doc版本目标与已装规范不一致",
+                                   f"{doc.path}: `design-doc版本目标` 为 {raw}，已装规范为 "
                                    f"{installed}；升级后确认影响表并更新目标，或恢复对应技能包")
 
         for doc in self.docs:
-            # 归档文档是历史记录：保留原规范版本，不参与迁移进度
+            # 归档文档是历史记录：保留原design-doc版本，不参与迁移进度
             if not self._spec_tracked(doc):
                 continue
-            sv = (doc.meta.get("规范版本") or "").strip()
+            sv = (doc.meta.get("design-doc版本") or "").strip()
             if not sv:
-                self.add_issue("WARNING", "文档缺规范版本",
-                               f"{doc.path}: 元信息缺 `规范版本`；填本篇已对齐的规范版本"
+                if doc.path in legacy_doc_paths:
+                    continue  # 已报字段名待迁移，勿再催补新行
+                self.add_issue("WARNING", "文档缺design-doc版本",
+                               f"{doc.path}: 元信息缺 `design-doc版本`；填本篇已对齐的 design-doc 版本"
                                f"（当前已装 {installed}），迁移或核对后更新，不随规范升级批量改")
                 continue
             key = spec_version_key(sv)
             if not key:
-                self.add_issue("WARNING", "规范版本格式错误",
-                               f"{doc.path}: `规范版本` '{sv}' 应为主.次（如 {installed}）")
+                self.add_issue("WARNING", "design-doc版本格式错误",
+                               f"{doc.path}: `design-doc版本` '{sv}' 应为主.次（如 {installed}）")
                 continue
             if spec_version_key(installed) < key:
-                self.add_issue("ERROR", "文档规范版本超前",
-                               f"{doc.path}: `规范版本` {sv} 高于已装规范 {installed}；"
+                self.add_issue("ERROR", "文档design-doc版本超前",
+                               f"{doc.path}: `design-doc版本` {sv} 高于已装规范 {installed}；"
                                "技能回退或版本不一致，MUST 恢复对应版本的技能包后再校验")
             elif target and key < spec_version_key(target):
                 self.add_issue("WARNING", "文档待迁移规范",
-                               f"{doc.path}: `规范版本` {sv} 低于作用域目标 {target}；"
+                               f"{doc.path}: `design-doc版本` {sv} 低于作用域目标 {target}；"
                                "按 references/spec-upgrade.md 判定性质：格式 / 补记按「规范迁移」"
                                "维护批次处理；改变设计语义的转实质变更；核对无需改动的仅更新"
                                "本字段（不递增修订号）")
@@ -2977,23 +3039,30 @@ class DesignDocChecker:
                     bpath, formal, formal_status, formal_type, live_check=True)
 
     def _check_baseline_spec_version(self, rel: str, data: Dict) -> None:
-        """基线 `spec_version`：创建时使用的规范版本（追溯生成环境，不证明成员文档已迁移），
-        有后继后不改。存量缺失仅 INFO，不补写。"""
-        sv = data.get("spec_version")
+        """基线 `design_doc_version`：创建时使用的 design-doc 版本（追溯生成环境，不证明成员文档已迁移），
+        有后继后不改。存量缺失仅 INFO，不补写。旧键 `spec_version` → ERROR。"""
+        if "spec_version" in data:
+            self.add_issue(
+                "ERROR", "基线字段名待迁移",
+                f"{rel}: 仍含旧键 `spec_version`，须改为 `design_doc_version` "
+                "（值与引号保留；见 references/spec-upgrade.md · 10.46）")
+        sv = data.get("design_doc_version")
         if sv in (None, ""):
-            self.add_issue("INFO", "产品基线缺规范版本",
-                           f"{rel}: 历史基线缺少创建时的规范版本，无法追溯；保留原状，不补写"
+            if "spec_version" in data:
+                return  # 已报改键名；值仍在旧键上，勿再报「缺」
+            self.add_issue("INFO", "产品基线缺design-doc版本",
+                           f"{rel}: 历史基线缺少创建时的 design-doc 版本，无法追溯；保留原状，不补写"
                            "（存量基线按 `不处理存量` 处理，见 references/spec-upgrade.md）")
             return
         if not isinstance(sv, str) or not SPEC_VERSION_RE.match(sv):
-            self.add_issue("WARNING", "产品基线规范版本格式错误",
-                           f"{rel}: `spec_version` {sv!r} 应为加引号的主.次（如 \"10.10\"；"
+            self.add_issue("WARNING", "产品基线design-doc版本格式错误",
+                           f"{rel}: `design_doc_version` {sv!r} 应为加引号的主.次（如 \"10.10\"；"
                            "未加引号会被 YAML 解析为浮点）")
             return
         installed = installed_spec_version()
         if installed and spec_version_key(sv) > spec_version_key(installed):
-            self.add_issue("ERROR", "产品基线规范版本超前",
-                           f"{rel}: `spec_version` {sv} 高于已装规范 {installed}；"
+            self.add_issue("ERROR", "产品基线design-doc版本超前",
+                           f"{rel}: `design_doc_version` {sv} 高于已装规范 {installed}；"
                            "技能回退或版本不一致，MUST 恢复对应版本的技能包后再校验")
 
     def _validate_baseline_file(
@@ -3270,6 +3339,10 @@ class DesignDocChecker:
                 f"{out.name} 已有后继 {latest.name}，历史基线只读；"
                 "请先把 README `产品版本` 对齐到后继")
         cur_data = load_baseline(out)
+        if "spec_version" in cur_data:
+            raise RuntimeError(
+                f"{out.name} 仍含旧键 `spec_version`，须先改为 `design_doc_version` "
+                "再 PATCH（见 references/spec-upgrade.md · 10.46）")
         scoped = self._scoped_docs(scope)
         curr_items = collect_formal_items(scoped or self.docs)
         require_titles(curr_items)
@@ -3310,16 +3383,16 @@ class DesignDocChecker:
             created=created, patch_log=log,
             extras=_baseline_extras(cur_data),
         )
-        # PATCH 不改 prev；spec_version 是创建时盖章，PATCH 原样保留（存量缺失不补）
+        # PATCH 不改 prev；design_doc_version 是创建时盖章，PATCH 原样保留（存量缺失不补）
         snap["prev"] = cur_data.get("prev")
-        legacy_sv = cur_data.get("spec_version")
+        legacy_sv = cur_data.get("design_doc_version")
         if legacy_sv not in (None, ""):
             if not isinstance(legacy_sv, str):
                 # 未加引号时 YAML 已把 10.10 解析为 10.1，原样写回会静默改写历史记录
                 raise RuntimeError(
-                    f"{out.name} 的 spec_version 未加引号（解析为 {legacy_sv!r}）；"
+                    f"{out.name} 的 design_doc_version 未加引号（解析为 {legacy_sv!r}）；"
                     "请先手工改为加引号的字符串再 PATCH")
-            snap["spec_version"] = legacy_sv
+            snap["design_doc_version"] = legacy_sv
         out.write_text(dump_baseline(snap), encoding="utf-8")
         self._append_readme_release_row(
             readme_path, cur_pv, note or "基线 PATCH", out,
@@ -3360,8 +3433,8 @@ class DesignDocChecker:
             baseline_revision=initial_full(new_pv), prev_tip=prev_tip,
             extras=_baseline_extras(prev_data or {}),
         )
-        # 创建即盖章：本基线依据的规范版本，有后继后不改
-        snap["spec_version"] = installed_spec_version()
+        # 创建即盖章：本基线依据的 design-doc 版本，有后继后不改
+        snap["design_doc_version"] = installed_spec_version()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(dump_baseline(snap), encoding="utf-8")
         self._notice_spec_lag(scoped or self.docs, readme_path)

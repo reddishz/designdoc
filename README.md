@@ -3,8 +3,8 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.45-blue.svg)](./.agents/skills/design-doc/SKILL.md)
-[![Skill](https://img.shields.io/badge/system--design--doc-v2.3-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.46-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
@@ -44,6 +44,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.46 | 版本字段改名（`design-doc版本目标` / `design-doc版本` / `design_doc_version`）；作用域 README 末低调 design-doc 页脚；配套 system-design-doc v2.4（`system-design-doc版本*`） |
 | v10.45 | 澄清逆向盘点按设计内容、阶段 B 增「纯实现细节」桶；EVAL 允许首份基线前评价候选设计 |
 | v10.44 | 新增成熟系统逆向接入两阶段流程（含 Gate C 衔接、盘点完整与分桶人审）；作用域 README 可选 `文档语言`（缺省中文） |
 | v10.43 | 新增载体细项 `TABLE` / `GRAPH`（L3–L5，共用现有治理）；细项定义块不可嵌套（检查器 ERROR）；升码门禁见 type-profiles |
@@ -78,7 +79,7 @@
 | v10.14 | 托管块精简为 6 条约束（`block=4`），步骤细则交给 Skill 与 workflow；检查器限制规则条数（上限 7） |
 | v10.13 | 编码前设计 Gate 新增 M（维护性变更）判定，Gate 记录早于任何编辑，B/C/D 本回合结束等待确认；托管块 `block=3`；宿主适配与宿主无关，Cursor 规则检查改为 `--host cursor` 按需启用；多个带托管块的 AGENTS.md 报告 |
 | v10.12 | 新增编码前设计 Gate（动手前输出 Gate 记录，四种判定，改 `ued/` 同样适用）、实现中范围漂移即停与完成后逐条对照；项目接入：根 `AGENTS.md` 托管块（检查块号与正文）、项目级 always-apply 常驻规则、旧式章节迁移；检查器无 `ued/` 时仍检查接入项；术语口径表，「落码」统一为「分配编码」 |
-| v10.11 | 新增规范版本记录：文档封面 `规范版本` 逐篇记录已对齐的规范，作用域 README `规范版本目标` 声明升级要求，基线 `spec_version` 盖章创建时规范；升级影响表见 `references/spec-upgrade.md` |
+| v10.11 | 新增design-doc版本记录：文档封面 `design-doc版本` 逐篇记录已对齐的规范，作用域 README `design-doc版本目标` 声明升级要求，基线 `design_doc_version` 盖章创建时规范；升级影响表见 `references/spec-upgrade.md` |
 | v10.0 | 移除内置多应用模式：`design-doc` 只管单一作用域，多子系统拆到独立 skill `system-design-doc`（注册表、依赖钉住、系统发布）；共享库按普通子系统登记，不再固定 `shared/` |
 | v9.0 | 把变更分为维护性与实质性：不改含义的整理记 `N（维护）`，不动状态、修订号与基线；首份基线在开发期可原地增删成员 |
 | v8.0 | 全局术语表 `ued/glossary.md` 与文档术语块，一个术语只有一个权威定义 |
@@ -187,7 +188,7 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [状态定义](./.agents/skills/design-doc/references/status-definitions.md)
 - [术语与概念](./.agents/skills/design-doc/references/glossary-conventions.md)
 - [产品版本与基线](./.agents/skills/design-doc/references/product-version.md)
-- [规范版本与逐篇迁移](./.agents/skills/design-doc/references/spec-upgrade.md)
+- [design-doc版本与逐篇迁移](./.agents/skills/design-doc/references/spec-upgrade.md)
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)
 

@@ -130,8 +130,8 @@ external_deps:
 - design-doc 的 PATCH / MINOR / MAJOR 工具 **MUST** 原样保留未知顶层字段；本技能的检查器读取并校验它们。
 - 系统发布清单**不是** design-doc 基线，不参与 `--bump-product`。
 
-## 规范版本目标（系统根 README）
+## system-design-doc版本目标（系统根 README）
 
-系统根 `ued/README.md` 的项目元信息含 `规范版本目标`，声明本系统层要对齐到的 system-design-doc 规范版本。迁移进度由 `system-architecture.md` 与各 `SYS-ADR` 封面的逐篇 `规范版本` 记录；`architecture_rev` 只追溯架构**内容**修订，纯格式迁移不会改变它，**不能**代替逐篇记录。发布清单与子系统注册表不逐篇记录。
+系统根 `ued/README.md` 的项目元信息含 `system-design-doc版本目标`，声明本系统层要对齐到的 system-design-doc 版本。迁移进度由 `system-architecture.md` 与各 `SYS-ADR` 封面的逐篇 `system-design-doc版本` 记录；`architecture_rev` 只追溯架构**内容**修订，纯格式迁移不会改变它，**不能**代替逐篇记录。发布清单与子系统注册表不逐篇记录。
 
-完整规则、迁移性质判定与升级影响表见 [spec-upgrade.md](spec-upgrade.md)。子系统内部文档的规范版本由 design-doc 管理，见 [design-doc · spec-upgrade](../../design-doc/references/spec-upgrade.md)。
+完整规则、迁移性质判定与升级影响表见 [spec-upgrade.md](spec-upgrade.md)。子系统内部文档的 design-doc 版本由 design-doc 管理，见 [design-doc · spec-upgrade](../../design-doc/references/spec-upgrade.md)。

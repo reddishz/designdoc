@@ -3,7 +3,7 @@
 
 只检查系统级架构权威与编排，不检查子系统文档内部规则：
 
-- 系统根 README：5 列子系统注册表、当前结构、架构入口、发布索引、`规范版本目标`（与已装规范比对）；系统架构与 SYS-ADR 的逐篇 `规范版本`（缺失 / 超前 / 待迁移）；
+- 系统根 README：5 列子系统注册表、当前结构、架构入口、发布索引、`system-design-doc版本目标`（与已装规范比对）；系统架构与 SYS-ADR 的逐篇 `system-design-doc版本`（缺失 / 超前 / 待迁移）；
   根上不得有产品版本 / 基线 / L0–L6 / 全局设计索引
 - 系统架构（ued/architecture/）：独立扫描通道，与子系统文档完全隔离；
   校验 system-architecture.md 元信息、必选章节、职责分配覆盖、系统交互契约、
@@ -38,7 +38,7 @@ except ImportError:  # pragma: no cover
     yaml = None  # type: ignore
 
 VERSION_RE = re.compile(r"^v(\d+)\.(\d+)$")
-# 规范版本目标（系统根 README）：与 SKILL.md `metadata.version` 同形，裸数字
+# system-design-doc版本目标（系统根 README）：与 SKILL.md `metadata.version` 同形，裸数字
 SPEC_VERSION_RE = re.compile(r"^\d+\.\d+$")
 SPEC_VERSION_META = re.compile(r'^\s+version:\s*"?(\d+\.\d+)"?\s*$', re.M)
 SKILL_ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +52,7 @@ def spec_version_key(ver: str) -> Tuple[int, ...]:
 
 
 def installed_spec_version() -> str:
-    """已装 system-design-doc 规范版本：取 SKILL.md `metadata.version`；读不到返回空串。"""
+    """已装 system-design-doc 版本：取 SKILL.md `metadata.version`；读不到返回空串。"""
     try:
         text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
     except OSError:
@@ -1892,34 +1892,51 @@ class SystemChecker:
         self._check_spec_target()
 
     def _check_spec_target(self) -> None:
-        """系统层规范版本：根 README `规范版本目标` + 系统架构 / SYS-ADR 封面 `规范版本`。
+        """系统层system-design-doc版本：根 README `system-design-doc版本目标` + 系统架构 / SYS-ADR 封面 `system-design-doc版本`。
 
-        `规范版本目标` 声明要对齐到哪一版；各文档 `规范版本` 记录该篇实际完成迁移或
+        `system-design-doc版本目标` 声明要对齐到哪一版；各文档 `system-design-doc版本` 记录该篇实际完成迁移或
         核对的版本。`architecture_rev` 追溯的是架构**内容**修订，纯格式迁移不会改变它，
         因此不能代替逐篇记录。发布清单与注册表不逐篇记录。规则见
         references/spec-upgrade.md。
         """
         installed = installed_spec_version()
-        raw = norm(self.meta.get("规范版本目标") or "")
+        legacy_target = "规范版本目标" in self.meta
+        if legacy_target:
+            self.add("ERROR", "字段名待迁移",
+                     f"{self.rel(self.readme)}: 元信息仍用 `规范版本目标`，须改为 "
+                     "`system-design-doc版本目标`（见 references/spec-upgrade.md · 2.4；"
+                     "改字段名，勿另起一行）")
+        if "design-doc版本目标" in self.meta and not self.meta.get(
+                "system-design-doc版本目标"):
+            self.add("ERROR", "字段名待迁移",
+                     f"{self.rel(self.readme)}: 系统根 README 误用 `design-doc版本目标`；"
+                     "须为 `system-design-doc版本目标`（勿把子系统字段名套到系统根）")
+        if any(k.startswith("system-system-design-doc") for k in self.meta):
+            self.add("ERROR", "字段名待迁移",
+                     f"{self.rel(self.readme)}: 出现 `system-system-design-doc…` 双前缀；"
+                     "改回 `system-design-doc版本目标`（禁止对已正确字段再做 "
+                     "`design-doc版本`→`system-design-doc版本` 全局替换）")
+        raw = norm(self.meta.get("system-design-doc版本目标") or "")
         target = ""
         if not raw:
-            self.add("WARNING", "系统 README 缺规范版本目标",
-                     f"{self.rel(self.readme)}: 缺 `规范版本目标`；填当前已装 "
-                     f"system-design-doc 版本 {installed or '（不可读）'}")
+            if not legacy_target:
+                self.add("WARNING", "系统 README 缺system-design-doc版本目标",
+                         f"{self.rel(self.readme)}: 缺 `system-design-doc版本目标`；填当前已装 "
+                         f"system-design-doc 版本 {installed or '（不可读）'}")
         elif not SPEC_VERSION_RE.match(raw):
-            self.add("WARNING", "系统 README 规范版本目标格式错误",
-                     f"{self.rel(self.readme)}: `规范版本目标` '{raw}' 应为主.次")
+            self.add("WARNING", "系统 README system-design-doc版本目标格式错误",
+                     f"{self.rel(self.readme)}: `system-design-doc版本目标` '{raw}' 应为主.次")
         else:
             target = raw
             if installed and raw != installed:
-                self.add("WARNING", "系统 README 规范版本目标与已装不一致",
-                         f"{self.rel(self.readme)}: `规范版本目标` 为 {raw}，已装为 "
+                self.add("WARNING", "系统 README system-design-doc版本目标与已装不一致",
+                         f"{self.rel(self.readme)}: `system-design-doc版本目标` 为 {raw}，已装为 "
                          f"{installed}；升级后确认影响表并更新目标，或恢复对应技能包")
         if installed:
-            self._check_arch_spec_versions(installed, target)
+            self._check_arch_design_doc_versions(installed, target)
 
-    def _check_arch_spec_versions(self, installed: str, target: str) -> None:
-        """系统架构与 SYS-ADR 的逐篇 `规范版本`：缺失 / 格式 / 超前 / 待迁移。"""
+    def _check_arch_design_doc_versions(self, installed: str, target: str) -> None:
+        """系统架构与 SYS-ADR 的逐篇 `system-design-doc版本`：缺失 / 格式 / 超前 / 待迁移。"""
         docs: List[Tuple[Path, Dict[str, str]]] = []
         if self.arch.exists:
             docs.append((self.arch.path, self.arch.meta))
@@ -1930,23 +1947,38 @@ class SystemChecker:
         target_key = spec_version_key(target)
         for path, meta in docs:
             loc = self.rel(path)
-            sv = norm(meta.get("规范版本") or "")
+            legacy_doc = "规范版本" in meta
+            if legacy_doc:
+                self.add("ERROR", "字段名待迁移",
+                         f"{loc}: 元信息仍用 `规范版本`，须改为 `system-design-doc版本` "
+                         "（见 references/spec-upgrade.md · 2.4；改字段名，勿另起一行）")
+            if "design-doc版本" in meta and "system-design-doc版本" not in meta:
+                self.add("ERROR", "字段名待迁移",
+                         f"{loc}: 系统层文档误用 `design-doc版本`；须为 "
+                         "`system-design-doc版本`")
+            if any(k.startswith("system-system-design-doc") for k in meta):
+                self.add("ERROR", "字段名待迁移",
+                         f"{loc}: 出现 `system-system-design-doc…` 双前缀；"
+                         "改回 `system-design-doc版本`")
+            sv = norm(meta.get("system-design-doc版本") or "")
             if not sv:
-                self.add("WARNING", "系统文档缺规范版本",
-                         f"{loc}: 元信息缺 `规范版本`；填本篇已对齐的规范版本"
+                if legacy_doc:
+                    continue  # 已报改字段名，勿再催补新行
+                self.add("WARNING", "系统文档缺system-design-doc版本",
+                         f"{loc}: 元信息缺 `system-design-doc版本`；填本篇已对齐的system-design-doc版本"
                          f"（当前已装 {installed}），迁移或核对后更新，不随规范升级批量改")
                 continue
             key = spec_version_key(sv)
             if not key:
-                self.add("WARNING", "系统文档规范版本格式错误",
-                         f"{loc}: `规范版本` '{sv}' 应为主.次（如 {installed}）")
+                self.add("WARNING", "系统文档system-design-doc版本格式错误",
+                         f"{loc}: `system-design-doc版本` '{sv}' 应为主.次（如 {installed}）")
             elif key > inst_key:
-                self.add("ERROR", "系统文档规范版本超前",
-                         f"{loc}: `规范版本` {sv} 高于已装规范 {installed}；"
+                self.add("ERROR", "系统文档system-design-doc版本超前",
+                         f"{loc}: `system-design-doc版本` {sv} 高于已装规范 {installed}；"
                          "技能回退或版本不一致，MUST 恢复对应版本的技能包后再校验")
             elif target_key and key < target_key:
                 self.add("WARNING", "系统文档待迁移规范",
-                         f"{loc}: `规范版本` {sv} 低于根 README 目标 {target}；"
+                         f"{loc}: `system-design-doc版本` {sv} 低于根 README 目标 {target}；"
                          "按 references/spec-upgrade.md 判定性质：格式 / 补记不递增修订号、"
                          "不改 architecture_rev；改变系统定义的转实质变更；核对无需改动的"
                          "仅更新本字段")
