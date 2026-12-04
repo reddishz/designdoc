@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.44"
+  version: "10.45"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]

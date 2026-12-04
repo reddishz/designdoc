@@ -6,6 +6,8 @@
 
 与 ADR / REF / TC / MET 的分界、元信息字段见 [type-profiles.md · EVAL](type-profiles.md#eval-与-adr--ref--tc--met)。
 
+**首份基线前**：允许评价候选设计；`对照版本` 与写法见 type-profiles 同节「首份产品基线之前」。EVAL 仍不是任意研究归档槽。
+
 ---
 
 ## 评价过程（本技能口径）
