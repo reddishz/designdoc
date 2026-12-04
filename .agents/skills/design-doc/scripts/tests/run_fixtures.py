@@ -2103,6 +2103,114 @@ items: []
     return 0
 
 
+def run_design_assets_scan_cases():
+    """`{scope}/assets/` 下全部 .md 不作为设计文档扫描；区外文档与基线仍正常。"""
+    import tempfile
+
+    check_docs = _load_checker()
+    installed = check_docs.installed_spec_version() or "10.48"
+    fails = []
+
+    def expect(name, ok):
+        if not ok:
+            fails.append(name)
+
+    readme = f"""# 资产扫描测试
+
+## 项目元信息
+
+| 字段 | 值 |
+|------|----|
+| project_name | 资产扫描测试 |
+| project_code | AST |
+| 产品版本 | v1.0 |
+| design-doc版本目标 | {installed} |
+
+## 产品基线
+
+| 产品基线 | 日期 | 说明 |
+|----------|------|------|
+"""
+    doc = f"""# L2-001-assets-scan
+
+| 属性 | 值 |
+| ---- | -- |
+| 文档编码 | L2-001 |
+| 层级 | L2 - 系统需求 |
+| 修订版本号 | 1 |
+| 状态 | 初稿 |
+| 作者 | 测试 |
+| 创建日期 | 2026-01-15 |
+| 最后更新 | 2026-01-15 |
+| design-doc版本 | {installed} |
+
+## 需求定义
+
+<a id="fr-001"></a>
+### FR-001：甲
+
+- **细项状态**：初稿
+- **修订版本号**：1
+- **创建日期**：2026-01-15
+- **最后修订日期**：2026-01-15
+- **优先级**：P1
+- **验证方式**：单元测试
+"""
+    # 误放入 assets/ 的「正式设计文档」与无编码过程材料：若跳过失败会进入 docs / 出问题
+    decoy = """# 误放的设计文档
+
+| 属性 | 值 |
+| ---- | -- |
+| 文档编码 | L5-999 |
+| 层级 | L5 - 详细设计 |
+| 状态 | 正式 |
+
+## 设计目标
+
+不应被扫描。
+"""
+    prompt_md = "# 生图提示\n\n过程材料，无文档编码。\n"
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        (root / "L2-001-assets-scan.md").write_text(doc, encoding="utf-8")
+        brand = root / "assets" / "brand"
+        sources = brand / "_sources"
+        sources.mkdir(parents=True)
+        (brand / "logo.svg").write_text("<svg/>", encoding="utf-8")
+        (sources / "prompt.md").write_text(prompt_md, encoding="utf-8")
+        (root / "assets" / "L5-visual-design.md").write_text(decoy, encoding="utf-8")
+
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = checker.run_checks()
+        scanned_paths = [Path(d.path) for d in checker.docs]
+        scanned_names = {p.name for p in scanned_paths}
+        expect("assets 内 Markdown 不进入 docs",
+               not any("assets" in p.parts for p in scanned_paths))
+        expect("区外设计文档仍扫描", "L2-001-assets-scan.md" in scanned_names)
+        expect("作用域 README 仍扫描",
+               any(p.name == "README.md" and "assets" not in p.parts
+                   for p in scanned_paths))
+        # 跳过失败时至少会有描述路径含 assets/ 的问题（无编码 / 元信息等）
+        assets_issues = [i for i in issues
+                         if "/assets/" in i.get("description", "").replace("\\", "/")
+                         or i.get("description", "").startswith("assets/")]
+        expect("无指向 assets/ 路径的检查问题", not assets_issues)
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_docs.DesignDocChecker(str(root)).bump_product_version(note="首份")
+        expect("有 assets 时仍可立基线",
+               (root / "baselines" / "v1.0.yaml").is_file())
+
+    print("\n".join(f"  FAIL {n}" for n in fails))
+    if fails:
+        print("FAIL 设计资产扫描排除用例未通过")
+        return 1
+    print("设计资产扫描排除用例通过")
+    return 0
+
+
 def run_check_templates_smoke():
     """本包 `--check-templates` 必须通过（哨兵 + 技能包内部锚点）。"""
     proc = subprocess.run(
@@ -2991,6 +3099,7 @@ def main():
     rc |= run_dec_layer_cases()
     rc |= run_trace_coverage_cases()
     rc |= run_l5_ddu_and_ref_cases()
+    rc |= run_design_assets_scan_cases()
     rc |= run_check_templates_smoke()
     return 1 if rc else 0
 

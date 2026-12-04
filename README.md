@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.46-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.48-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -11,7 +11,7 @@
 
 ## 实际案例
 
-[iSouQuote](https://isou.net/) 用 design-doc 维护整套设计文档：项目规划、成本测算与报价。索引、产品基线与编码一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
+[iSouQuote](https://isou.net/) 用 design-doc 维护整套设计文档：项目规划、成本测算与报价。设计文档见 [isou.net/design](https://isou.net/design)；索引、产品基线与编码一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
 
 ## 为什么使用 design-doc？
 
@@ -44,6 +44,8 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.48 | 收口《产品设计资产》：划清与验证证据/插图边界；组织单元与根文件并存；路径示例与 `assets/` 跳过扫描回归 |
+| v10.47 | 新增《产品设计资产》：非文档型交付物的定义/纳入/组织/引用/维护；检查器跳过作用域 `assets/` 下 `.md` |
 | v10.46 | 版本字段改名（`design-doc版本目标` / `design-doc版本` / `design_doc_version`）；作用域 README 末低调 design-doc 页脚；配套 system-design-doc v2.4（`system-design-doc版本*`） |
 | v10.45 | 澄清逆向盘点按设计内容、阶段 B 增「纯实现细节」桶；EVAL 允许首份基线前评价候选设计 |
 | v10.44 | 新增成熟系统逆向接入两阶段流程（含 Gate C 衔接、盘点完整与分桶人审）；作用域 README 可选 `文档语言`（缺省中文） |
@@ -192,7 +194,7 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)
 
-Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法见 [srs.pub](https://srs.pub/)；一份按本规范维护的完整索引见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
+Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法见 [srs.pub](https://srs.pub/)；完整在线设计文档见 [iSouQuote · design](https://isou.net/design)，索引一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
 
 ## 许可证
 

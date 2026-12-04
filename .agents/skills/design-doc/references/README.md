@@ -33,7 +33,7 @@
 | [item-deprecation.md](item-deprecation.md) | 细项废弃 |
 | [doc-deprecation.md](doc-deprecation.md) | 整份文档废弃与归档 |
 | [glossary-conventions.md](glossary-conventions.md) | 术语定义、全局术语表与 `所用术语` |
-| [design-assets.md](design-assets.md) | 产品设计资产：定义、纳入、组织（资产单元）、引用与维护 |
+| [design-assets.md](design-assets.md) | 产品设计资产：定义、纳入、组织（组织单元 / 根文件）、引用与维护 |
 | [review-guidelines.md](review-guidelines.md) | 审核检查项 |
 
 ## 操作与辅助

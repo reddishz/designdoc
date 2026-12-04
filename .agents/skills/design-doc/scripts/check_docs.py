@@ -1024,7 +1024,8 @@ class DesignDocChecker:
             return
 
         for md_file in sorted(self.ued_path.rglob("*.md")):
-            # 设计资产目录内的 .md（如生图提示）不是设计文档，见 design-assets.md
+            # `{scope}/assets/` 是资产区，不是设计文档区：其下全部 .md 跳过扫描
+            # （含生图提示、误放入的正式文档）。见 design-assets.md。
             try:
                 rel_parts = md_file.resolve().relative_to(self.ued_path.resolve()).parts
             except ValueError:

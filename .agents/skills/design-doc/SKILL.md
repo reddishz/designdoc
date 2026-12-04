@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.47"
+  version: "10.48"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -135,7 +135,7 @@ compatibility: 需能访问 ued/ 目录
 | `{scope}/L0`–`L6` | 战略→验证；`EVAL-*` 在 L6；`ADR-*` 在 L3 |
 | `{scope}/references/` 内 `REF-*` | 外部资料 |
 | `{scope}/baselines/` | 该作用域的产品基线 |
-| `{scope}/assets/` | 可选；产品设计资产（登记单元为第一层子目录，见 [design-assets.md](references/design-assets.md)） |
+| `{scope}/assets/` | 可选；产品设计资产（组织单元为第一层子目录，根下文件亦可；见 [design-assets.md](references/design-assets.md)） |
 
 模板：[assets/templates/index.md](assets/templates/index.md)。
 
