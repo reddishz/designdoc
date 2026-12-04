@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.42-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.43-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.3-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -44,6 +44,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.43 | 新增载体细项 `TABLE` / `GRAPH`（L3–L5，共用现有治理）；细项定义块不可嵌套（检查器 ERROR）；升码门禁见 type-profiles |
 | v10.42 | 修正 v10.41 模板：`## 应用修订号` 改为按 `baseline_revision` 指代前三段，去掉「见上表」。该句会进入项目 README，位置式引用在 README 上同样是 ERROR，不为 README 开豁免 |
 | v10.41 | 生成的 README 用产品自己的说法：记录表为 `## 产品基线`，列名 `产品基线`；`## 应用修订号` 写成前三段取当前产品基线、第四段由本应用生成（默认 `YYYYMMDDHHMMSS`），不再转述规范 |
 | v10.40 | 收口基线范围：基线是人审之后的设计标准；成员未变化时只在人审后再立一份基线。去掉对外发版、里程碑、评估基线与为发行而冻结，历史基线改为有后继后只读。README 章节改为 `## 基线记录`，缺少或仍叫发版记录时 `--bump-product` 拒绝执行 |

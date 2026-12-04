@@ -22,7 +22,7 @@
 |------|------|
 | [object-model.md](object-model.md) | 对象与字段写入者、信息项角色、锁定矩阵、动作 |
 | [coding-system.md](coding-system.md) | 编码形态、类型码、定义块、引用、本文引用与分配 |
-| [type-profiles.md](type-profiles.md) | IF/ACT/PLN、UC/FR/FLW、ADR/DEC、EVAL、CMP/DDU 及 L5 分工 |
+| [type-profiles.md](type-profiles.md) | IF/ACT/PLN、UC/FR/FLW、ADR/DEC、EVAL、CMP/DDU、TABLE/GRAPH 及 L5 分工 |
 | [eval-report-profile.md](eval-report-profile.md) | EVAL 正文自包含口径 |
 | [layer-system.md](layer-system.md) | L0–L6、按需启用、目录命名 |
 | [status-definitions.md](status-definitions.md) | 四态、门控、修订号、维护性变更与实质变更、存量迁移 |

@@ -93,8 +93,8 @@ def _baseline_extras(data: Dict) -> Dict:
 # 缺省快照：与 references/coding-system.md 的类型码表保持一致
 FALLBACK_TYPE_CODES = {
     "GOL", "STK", "SCN", "FR", "NFR", "UC", "PRN", "DEC", "CMP", "IF", "FLW",
-    "ALG", "DDU", "DOM", "ASM", "RSK", "MET", "TC", "AC", "CON", "RUL", "ACT",
-    "PLN", "REF",
+    "ALG", "DDU", "TABLE", "GRAPH", "DOM", "ASM", "RSK", "MET", "TC", "AC",
+    "CON", "RUL", "ACT", "PLN", "REF",
 }
 DOC_CODE_PREFIXES = {"L0", "L1", "L2", "L3", "L4", "L5", "L6", "ADR", "EVAL", "REF"}
 LEGACY_TYPE_CODES = {"API", "FLD", "DICT", "README", "CHANGELOG"}
@@ -111,7 +111,8 @@ FALLBACK_TYPE_ATTRS: Dict[str, Tuple[str, ...]] = {
     "NFR": ("类别", "优先级", "度量标准", "验证方式"),
     "UC": ("参与者",), "PRN": (), "DEC": (), "CMP": ("满足需求",),
     "IF": ("类型", "所属组件"), "FLW": (), "ALG": ("复杂度",),
-    "DDU": (), "DOM": ("所属组件",), "ACT": (), "ASM": (), "RSK": ("概率",),
+    "DDU": (), "TABLE": (), "GRAPH": (), "DOM": ("所属组件",), "ACT": (),
+    "ASM": (), "RSK": ("概率",),
     "MET": (), "TC": ("测试类型", "测试优先级", "验收标准"),
     "AC": ("验证方式",), "CON": ("取值范围",), "RUL": ("验证方式",),
     "PLN": ("优先级", "预期落点", "落实情况", "登记日期", "建议复审日期",
@@ -937,6 +938,7 @@ class ItemInfo:
     item_status: str = ""
     raw_status: str = ""          # 清单/索引行状态单元格原文，供旧值按所属文档重判
     def_status: str = ""          # 定义块内粗体属性行 `**细项状态**：X` 的值
+    heading_level: int = 0        # 定义位标题 # 个数；嵌套机检用
     defined: bool = False
     listed: bool = False
 
@@ -1229,6 +1231,9 @@ class DesignDocChecker:
                 continue
             item = touch(code, t, num, i + 1)
             item.defined = True
+            hm = HEADING_LINE.match(line)
+            if hm:
+                item.heading_level = len(hm.group(1))
             if not item.def_status:
                 item.def_status = self._block_status_attr(doc, i)
 
@@ -4507,20 +4512,66 @@ class DesignDocChecker:
                         "也无同名标题 slug）；细项锚点 MUST 由定义块的锚点行提供")
 
     def check_dec_layer(self) -> None:
-        """`DEC` 定义层级：允许 L3 / L4 / L5，不允许在 L2 定义（产品承诺用 FR / NFR）。
+        """`DEC` / `TABLE` / `GRAPH` 定义层级：允许 L3 / L4 / L5，不允许在其他层定义。
 
-        与所在文件是否为 ADR 无关，ADR 文件内的 DEC 同等对待，不做特例。
+        与所在文件是否为 ADR 无关；`DEC` 在 L2 时提示改用 FR / NFR。
         """
+        allowed = {"L3", "L4", "L5"}
+        carrier = {"DEC", "TABLE", "GRAPH"}
         for doc in self.docs:
-            if doc.archived or doc.layer != "L2":
+            if doc.archived or doc.layer not in LAYER_ORDER:
+                continue
+            if doc.layer in allowed:
                 continue
             for item in self._doc_items(doc):
-                if item.type_code != "DEC" or not item.defined or item.path != doc.path:
+                if (item.type_code not in carrier or not item.defined
+                        or item.path != doc.path or item.item_status == "废弃"):
                     continue
-                self.add_issue(
-                    "WARNING", "DEC 定义层级不允许",
-                    f"{doc.path}:{item.line} `{item.code}`: `DEC` 不在 L2 定义（允许 L3 / L4 / L5）；"
-                    "产品承诺请改用 `FR` / `NFR`，选型类决策可移至 L3（ADR 或概念架构）或 L4/L5")
+                if item.type_code == "DEC" and doc.layer == "L2":
+                    self.add_issue(
+                        "WARNING", "DEC 定义层级不允许",
+                        f"{doc.path}:{item.line} `{item.code}`: `DEC` 不在 L2 定义（允许 L3 / L4 / L5）；"
+                        "产品承诺请改用 `FR` / `NFR`，选型类决策可移至 L3（ADR 或概念架构）或 L4/L5")
+                else:
+                    self.add_issue(
+                        "WARNING", f"{item.type_code} 定义层级不允许",
+                        f"{doc.path}:{item.line} `{item.code}`: `{item.type_code}` 只在 L3 / L4 / L5 "
+                        f"定义，本文档属 {doc.layer}；说明性表/图默认留在所属细项正文，"
+                        "满足升码门禁再独立编码")
+
+    def check_item_nesting(self) -> None:
+        """细项定义块不可嵌套：更深标题下的定义块落在上一细项正文区间内 → ERROR。
+
+        房规：coding-system.md ·《细项定义块形态》·「细项不可嵌套」。
+        """
+        for doc in self.docs:
+            if doc.archived:
+                continue
+            defined = [it for it in self._doc_items(doc)
+                       if it.defined and it.path == doc.path and it.heading_level > 0]
+            if len(defined) < 2:
+                continue
+            defined.sort(key=lambda it: it.line)
+            lines = doc.lines
+            for i, outer in enumerate(defined):
+                body_end = len(lines) + 1
+                for j in range(outer.line, len(lines)):
+                    hm = HEADING_LINE.match(lines[j])
+                    if not hm:
+                        continue
+                    if len(hm.group(1)) <= outer.heading_level and (j + 1) != outer.line:
+                        body_end = j + 1
+                        break
+                for inner in defined[i + 1:]:
+                    if inner.line >= body_end:
+                        break
+                    if inner.heading_level > outer.heading_level:
+                        self.add_issue(
+                            "ERROR", "细项定义块嵌套",
+                            f"{doc.path}:{inner.line} `{inner.code}`: 定义块位于 "
+                            f"`{outer.code}`（L{outer.line}）正文段内；细项 MUST 扁平并列于"
+                            "文档章节下，MUST NOT 嵌套。关系用 `来源` / `依赖` 表达；"
+                            "表/图载体用 `TABLE` / `GRAPH` 并列编码")
 
     def check_type_layer(self) -> None:
         """锁定类型只能在其所回答的那一层定义（越层 → WARNING）。
@@ -5441,6 +5492,7 @@ class DesignDocChecker:
         self.check_chapter_references()
         self.check_structure()
         self.check_def_blocks()
+        self.check_item_nesting()
         self.check_anchor_reachability()
         self.check_dec_layer()
         self.check_type_layer()

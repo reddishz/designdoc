@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.42"
+  version: "10.43"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -106,6 +106,7 @@ compatibility: 需能访问 ued/ 目录
 7. 模板即复制源；哨兵外说明 **MUST NOT** 写入实例（[模板边界](assets/templates/index.md#模板边界哨兵)）。
 8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。
 9. 本技能只处理**单一作用域**（`ued/` 或 `ued/{subsystem}/`）；系统根的子系统注册表、跨子系统依赖钉住与系统发布 **MUST** 交给 [system-design-doc](../system-design-doc/SKILL.md)，**MUST NOT** 在作用域 README 里另建注册表或系统级版本。
+10. **细项扁平、不可嵌套**：文档包含细项；细项定义块 **MUST NOT** 嵌套在另一细项正文内；载体表/图用 `TABLE` / `GRAPH`，不另建领域类型码或第二套编码。
 
 细则单点（按需打开，勿在任务开始时整包预读）：
 
