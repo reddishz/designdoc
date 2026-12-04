@@ -8,6 +8,7 @@
 |------|----------|
 | [workflows/change-feature.md](workflows/change-feature.md) | 增量加功能/需求 |
 | [workflows/create-document.md](workflows/create-document.md) | 创建新设计文档 |
+| [workflows/reverse-from-existing.md](workflows/reverse-from-existing.md) | 成熟系统逆向接入：先已有设计，后从实现补全（须人审） |
 | [workflows/allocate-and-lock.md](workflows/allocate-and-lock.md) | 分配编码；含义/锁定变更 |
 | [workflows/maintenance-change.md](workflows/maintenance-change.md) | 非语义维护（用语、措辞、名称、引用、结构） |
 | [workflows/lifecycle.md](workflows/lifecycle.md) | 废弃；定稿与 Checkpoint 5 |

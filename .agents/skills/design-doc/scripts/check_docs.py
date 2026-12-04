@@ -2633,8 +2633,13 @@ class DesignDocChecker:
                 return True
         return False
 
+    DOC_LANG_VALUES = ("中文", "English")
+
     def check_readme_product_version(self) -> None:
-        """作用域根 README 应有 `产品版本`（`vX.Y`）；缺字段 WARNING 不阻断。"""
+        """作用域根 README 应有 `产品版本`（`vX.Y`）；缺字段 WARNING 不阻断。
+
+        可选 `文档语言`：缺省中文；有值则须为封闭取值（见 runtime-config.md）。
+        """
         for doc in self.docs:
             if not doc.is_index:
                 continue
@@ -2652,6 +2657,12 @@ class DesignDocChecker:
             elif not VERSION_RE.match(pv):
                 self.add_issue("WARNING", "产品版本格式错误",
                                f"{doc.path}: `产品版本` '{pv}' 应为 v主.次（如 v1.0）")
+            lang = (doc.meta.get("文档语言") or "").strip()
+            if lang and lang not in self.DOC_LANG_VALUES:
+                self.add_issue(
+                    "WARNING", "文档语言取值非法",
+                    f"{doc.path}: `文档语言` '{lang}' 须为 "
+                    f"{' / '.join(self.DOC_LANG_VALUES)}；缺省或留空视为中文")
             if "## 应用修订号" not in (doc.content or ""):
                 self.add_issue("INFO", "缺应用修订号说明",
                                f"{doc.path}: 作用域 README 宜含 `## 应用修订号` 固定说明"

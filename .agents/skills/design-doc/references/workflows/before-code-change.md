@@ -3,7 +3,7 @@
 > 项目**声明采用 design-doc**（根 `AGENTS.md` 含托管块，见 [project-agents-guide.md](../project-agents-guide.md)）或已有 `ued/`，且用户意图是增加功能、改功能、修缺陷/bug、改产品可观察行为、按需求实现某能力，**或改动 `ued/` 内任何文档**时，**MUST** 先过本 Gate。  
 > **本 Gate 早于第一次编辑**：Gate 记录是本轮第一个输出，**MUST** 写在任何编辑工具调用、任何修改文件的终端命令之前。**MUST NOT** 先改代码或文档、再补写 Gate 记录。
 
-**MUST 另读**（按判定）：维护性变更 → [maintenance-change.md](maintenance-change.md)；改/补设计 → [change-feature.md](change-feature.md) / [allocate-and-lock.md](allocate-and-lock.md) / [lifecycle.md](lifecycle.md)；可实现 → [implement-from-design.md](implement-from-design.md)。术语口径见 [status-definitions.md · 实现依据口径](../status-definitions.md#实现依据口径术语对照)。
+**MUST 另读**（按判定）：维护性变更 → [maintenance-change.md](maintenance-change.md)；改/补设计 → [change-feature.md](change-feature.md) / [allocate-and-lock.md](allocate-and-lock.md) / [lifecycle.md](lifecycle.md)；成熟系统补齐设计 → [reverse-from-existing.md](reverse-from-existing.md)；可实现 → [implement-from-design.md](implement-from-design.md)。术语口径见 [status-definitions.md · 实现依据口径](../status-definitions.md#实现依据口径术语对照)。
 
 ## 步骤
 
@@ -16,12 +16,18 @@
    | **M 维护性变更** | 仅限 `ued/` 文档。通过[语义不变判据](../status-definitions.md#语义不变判据mandatory)全部项：错别字、措辞、链接与路径、非语义结构调整、非语义命名 | 按 [maintenance-change.md](maintenance-change.md) 执行；不解冻、不改修订号、不改基线；冻结对象写维护行 | 否 |
    | **A 允许实现** | 设计正确，代码偏离；细项 `正式`、在当前基线 `items` 中、revision 对齐 | 进入 [implement-from-design.md](implement-from-design.md) | 否 |
    | **B 先改设计** | 设计与预期不符或已过时；或语义不变判据任一项变化；或拿不准 | **先**请求解冻确认（`正式` 须 `正式→草案`，修订号在解冻那一刻 +1），确认后才改文档；增量走 [change-feature.md](change-feature.md)；改完定稿并同步基线，**然后**才改代码 | **是** |
-   | **C 先补设计** | 无对应细项 | **先**分配编码并起草设计，经定稿、入基线，**然后**才依据该设计实施代码；向已 `正式` 的文档新增细项须先解冻该文档 | **是** |
+   | **C 先补设计** | 无对应细项 | **先**分配编码并起草设计，经定稿、入基线，**然后**才依据该设计实施代码；向已 `正式` 的文档新增细项须先解冻该文档。**成熟系统纯回填**见下文[逆向回填](#逆向回填成熟系统补齐设计) | **是** |
    | **D 暂停待人审** | 设计无需改但缺人决策：细项 `草案` / `初稿` 想豁免、正式细项未入基线或 revision 落后需 PATCH / MINOR、范围不清、判定不了 | 说明缺口与选项，等用户确认；**MUST NOT** 自行定稿、豁免或 `--bump-product` | **是** |
 
    - 「设计未入基线」不是独立判定：它是 A 的前置不满足，按 D 处理。
    - M 只适用于 `ued/` 文档。代码的纯笔误不走 M，见下文「免审声明」。
    - M 的判据是**语义是否改变**，不是改动大小。把「应当」改成「可以」、改数值、增删限定条件、改术语定义、改标题所指对象，都不是 M。
+
+### 逆向回填（成熟系统补齐设计）
+
+意图是为已有产品建立或补齐 `ued/`、本轮**不据此改代码**时：Gate 判定取 **C**，后续按 [reverse-from-existing.md](reverse-from-existing.md) 执行。该流程的 **Checkpoint A / B 替代** 上表 C 的 HP1 / HP2，且**不进入实现**（无「定稿 → 基线 → 代码」链）。回填期间文档保持 `初稿`；首份基线与定稿另走 [lifecycle.md](lifecycle.md)。
+
+若取证结论要改动既有 `正式` 语义：改判 **B**，按解冻通道处理，**MUST NOT** 借逆向流程绕过。仅当回填结论明确要求改代码时，另按 A / B 与[编码准入门禁](#编码准入门禁mandatory)执行。
 
 4. **输出 Gate 记录（MUST，本轮第一个输出）**：
 

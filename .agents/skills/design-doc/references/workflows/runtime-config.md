@@ -28,8 +28,10 @@
 
 **项目编码**：作用域 `project_code` →（系统内）注册表 `编码前缀` 交叉校验 → 默认无（简洁编码）。**MUST NOT** 启用前缀，除非已配置且请求方确认。
 
+**文档语言**：作用域 README 元信息表可选字段 `文档语言`。缺省或留空 → `中文`。封闭取值：`中文` / `English`。有值则按该语言撰写与评审设计文档；无值按中文。同一设计对象不得因语言出现两份互相独立的权威；不建双语平行细项体系。
+
 **术语表**：项目术语表固定在系统根 `ued/glossary.md`；子系统校验时用 `--glossary` 指向它，**MUST NOT** 在各子系统内另建术语表。
 
 **提示（MANDATORY）**：出现多子系统迹象 → 提示按子系统登记并迁入子目录；未配置 `project_code` 不得擅自加前缀。缺 README 字段时用解析链末位默认值继续，并 SHOULD 提醒补元信息。
 
-项目编码形态与消歧见 [coding-system.md · 项目编码规则](../coding-system.md#项目编码规则)。README 最小字段（RECOMMENDED）：`project_name`、`project_code`、`scope`、`author`、`last_updated`、`产品版本`（仅作用域 README）。**MUST NOT** 写 `doc_mode`。
+项目编码形态与消歧见 [coding-system.md · 项目编码规则](../coding-system.md#项目编码规则)。README 最小字段（RECOMMENDED）：`project_name`、`project_code`、`scope`、`author`、`last_updated`、`产品版本`（仅作用域 README）。可选：`文档语言`。**MUST NOT** 写 `doc_mode`。

@@ -13,7 +13,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.43"
+  version: "10.44"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -79,6 +79,7 @@ compatibility: 需能访问 ued/ 目录
 | 首次接入 / 不确定先读哪页 | [decision-card.md](references/decision-card.md) |
 | 增量加功能 / 加需求 | [change-feature.md](references/workflows/change-feature.md) |
 | 创建新设计文档 | [create-document.md](references/workflows/create-document.md) |
+| 成熟系统 / 已有文档或代码后落设计（逆向接入） | [reverse-from-existing.md](references/workflows/reverse-from-existing.md) |
 | 分配编码；改 ID/类型码/正式标题或含义 | [allocate-and-lock.md](references/workflows/allocate-and-lock.md) |
 | 统一用语 / 修正措辞或路径 / 名称与标题非语义调整，语义不变 | [maintenance-change.md](references/workflows/maintenance-change.md) |
 | 废弃细项/文档 | [lifecycle.md](references/workflows/lifecycle.md)（作废段） |

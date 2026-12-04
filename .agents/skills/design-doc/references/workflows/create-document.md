@@ -1,6 +1,6 @@
 # 创建新文档
 
-> 新建 `ued/` 下整篇文档时加载。
+> 新建 `ued/` 下整篇文档时加载。成熟系统从已有文档/代码纳入设计时，先走 [reverse-from-existing.md](reverse-from-existing.md)，再按需用本流程落单篇。
 
 **MUST 另读**：[`assets/templates/index.md`](../../assets/templates/index.md)、[`layer-system.md`](../layer-system.md)。增量能力先完成 [change-feature.md](change-feature.md)。
 

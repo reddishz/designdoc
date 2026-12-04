@@ -24,6 +24,7 @@
 | last_updated | {YYYY-MM-DD} |
 | 产品版本 | v1.0 |
 | 规范版本目标 | {当前已装规范版本，取 SKILL.md metadata.version} |
+| 文档语言 | {中文 或 English；可省略，省略则中文} |
 
 ## 产品基线
 
