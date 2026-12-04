@@ -1024,6 +1024,13 @@ class DesignDocChecker:
             return
 
         for md_file in sorted(self.ued_path.rglob("*.md")):
+            # 设计资产目录内的 .md（如生图提示）不是设计文档，见 design-assets.md
+            try:
+                rel_parts = md_file.resolve().relative_to(self.ued_path.resolve()).parts
+            except ValueError:
+                rel_parts = ()
+            if rel_parts and rel_parts[0] == "assets":
+                continue
             try:
                 content = md_file.read_text(encoding="utf-8")
             except Exception as exc:  # noqa: BLE001

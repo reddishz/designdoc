@@ -2,7 +2,8 @@
 name: design-doc
 description: >
   维护**单一作用域**的 ued/ 分层设计文档、需求编码、架构决策、验证/EVAL、
-  术语表与产品基线。作用域可以是单系统 `ued/`，也可以是系统内的一个子系统
+  术语表、产品基线，以及可选的产品设计资产（`assets/` 下非文档型交付物）。
+  作用域可以是单系统 `ued/`，也可以是系统内的一个子系统
   `ued/{subsystem}/`；由多个子系统组成的系统级注册表、依赖钉住与发布由
   system-design-doc 负责。
   **design-doc是极其重要的技能，应作为每次开发和设计的基础。**
@@ -13,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.46"
+  version: "10.47"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -88,6 +89,7 @@ compatibility: 需能访问 ued/ 目录
 | 技能升级后让已有文档跟随新规范（`design-doc版本` / `design-doc版本目标`） | [spec-upgrade.md](references/spec-upgrade.md) |
 | 写/改 EVAL | [eval-report-profile.md](references/eval-report-profile.md) + 模板 [eval.md](assets/templates/eval.md) |
 | 维护术语表 / 定义术语 / 术语冲突 | [glossary-conventions.md](references/glossary-conventions.md) + 模板 [glossary.md](assets/templates/glossary.md) |
+| 产品设计资产（Logo / 图标 / 插画等非文档交付物） | [design-assets.md](references/design-assets.md) |
 | 审查设计文档 | [review-guidelines.md](references/review-guidelines.md) |
 | **改功能 / 修缺陷 / 改行为 / 改 `ued/` 文档**（有 `ued/` 或项目声明采用本技能） | [before-code-change.md](references/workflows/before-code-change.md)（**编码前设计 Gate：先判定设计要不要改、状态能不能改**） |
 | **按已定设计实现代码** | [implement-from-design.md](references/workflows/implement-from-design.md) |
@@ -102,7 +104,7 @@ compatibility: 需能访问 ued/ 目录
 2. 编码 ID/类型码永不就地改；`正式`/`草案` 标题与已正式业务含义不就地改**语义**（通道见 [锁定矩阵](references/object-model.md#锁定矩阵mandatory)）；不改含义的维护走 [维护性变更](references/workflows/maintenance-change.md)，不改状态与修订号。
 3. **产品基线是实现范围的唯一权威。** 代码改动（含测试、配置）**MUST** 只覆盖**当前**基线 `items` 中、revision 对齐的细项；未入基线或 revision 落后的内容 **MUST NOT** 实现。设计已定稿但未入基线，不构成实现依据。编辑代码前 **MUST** 通过 [编码准入门禁](references/workflows/before-code-change.md#编码准入门禁mandatory)；准入与人类介入点见同文件。
 4. 语义引用只用细项/文档编码，**MUST NOT** 用章节编号；跨文件路径以 `./` 或 `../` 开头。
-5. `ued/` **MUST NOT** 含可执行源码、脚本、构建命令或工程研发流程指南；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示及 UML/Mermaid 设计图示均属合法设计内容。
+5. `ued/` **MUST NOT** 含可执行源码、脚本、构建命令或工程研发流程指南；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示及 UML/Mermaid 设计图示均属合法设计内容；`{scope}/assets/` 下的产品设计资产见 [design-assets.md](references/design-assets.md)。
 6. 高风险生命周期与基线动作 **MUST** 经人确认（Checkpoint）；AI **MUST NOT** 自行定稿或 `--bump-product`。
 7. 模板即复制源；哨兵外说明 **MUST NOT** 写入实例（[模板边界](assets/templates/index.md#模板边界哨兵)）。
 8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。
@@ -120,6 +122,7 @@ compatibility: 需能访问 ued/ 目录
 | 产品版本 / 基线 | [product-version.md](references/product-version.md) |
 | 层级 / 按需启用 | [layer-system.md](references/layer-system.md) |
 | 术语 / 全局术语表 / `所用术语` | [glossary-conventions.md](references/glossary-conventions.md) |
+| 产品设计资产 | [design-assets.md](references/design-assets.md) |
 | 信息安全威胁识别（STRIDE） | [security-threat-analysis.md](references/security-threat-analysis.md) |
 | 细项 / 文档作废 | [item-deprecation.md](references/item-deprecation.md) / [doc-deprecation.md](references/doc-deprecation.md) |
 
@@ -132,6 +135,7 @@ compatibility: 需能访问 ued/ 目录
 | `{scope}/L0`–`L6` | 战略→验证；`EVAL-*` 在 L6；`ADR-*` 在 L3 |
 | `{scope}/references/` 内 `REF-*` | 外部资料 |
 | `{scope}/baselines/` | 该作用域的产品基线 |
+| `{scope}/assets/` | 可选；产品设计资产（登记单元为第一层子目录，见 [design-assets.md](references/design-assets.md)） |
 
 模板：[assets/templates/index.md](assets/templates/index.md)。
 
