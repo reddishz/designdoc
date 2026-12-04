@@ -11,7 +11,8 @@
 
 ## 实际案例
 
-[iSouQuote](https://isou.net/) 用 design-doc 维护整套设计文档：项目规划、成本测算与报价。设计文档见 [isou.net/design](https://isou.net/design)；索引、产品基线与编码一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
+- [iSouQuote](https://isou.net/)：项目规划、成本测算与报价。设计文档见 [isou.net/design](https://isou.net/design)；索引、产品基线与编码一览见 [设计文档索引](https://srs.pub/case/isou-ued.html)。
+- [OpenDMR](https://github.com/reddishz/OpenDMR)：宝锋 DM-32 / DM-32UV 开源 DMR 固件。设计文档见 [`ued/`（develop）](https://github.com/reddishz/OpenDMR/tree/develop/ued)。
 
 ## 为什么使用 design-doc？
 
@@ -194,7 +195,7 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)
 
-Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法见 [srs.pub](https://srs.pub/)；完整在线设计文档见 [iSouQuote · design](https://isou.net/design)，索引一览见 [iSouQuote 设计文档索引](https://srs.pub/case/isou-ued.html)。
+Agent Skills / IDE 手册见 [docs/](./docs/README.md)。产品需求写法见 [srs.pub](https://srs.pub/)。案例：[iSouQuote · design](https://isou.net/design)、[OpenDMR · ued](https://github.com/reddishz/OpenDMR/tree/develop/ued)。
 
 ## 许可证
 
