@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.50-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.51-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.51 | 扩 RUL 定义含实现约束；划清产品级质量规则与工程习惯；编码规范模板 `来源` 标明可选 |
 | v10.50 | 收口编码规范：不变量 5 与规范力/许可领域/冲突优先级/迁移双权威；模板增例外表与待确认节 |
 | v10.49 | 新增可选《编码规范》L5 文档形态：内容领域与规则属性框架；默认不必写；门禁级规则用 RUL/CON，不新增类型码 |
 | v10.48 | 收口《产品设计资产》：划清与验证证据/插图边界；组织单元与根文件并存；路径示例与 `assets/` 跳过扫描回归 |
