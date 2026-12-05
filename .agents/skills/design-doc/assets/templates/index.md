@@ -4,7 +4,7 @@
 
 ## 编写约定
 
-- **不得包含可执行源码、脚本、构建命令与工程研发流程指南**；允许算法、规则、约束、逻辑、流程、状态、假定、接口契约、决策说明、详细设计单元（结构与依赖）、表现与交互规格、局部数据表示以及 UML/Mermaid 设计图示等设计性内容。
+- **不得包含**工程源码仓库式内容、可直接编译的完整实现、构建/CI/发布命令或格式化工具配置正文等工程流程与工具指南；**允许**算法、规则、约束、逻辑、流程、状态、假定、接口契约、决策说明、详细设计单元、表现与交互规格、局部数据表示、UML/Mermaid 图示，以及按 [coding-standards.md](../../references/coding-standards.md) 编写的可选编码规范（含最小示意/伪代码）。
 - **细项编码**：按 [编码体系](../../references/coding-system.md) 执行，默认简洁编码（`{类型码}-{序号}`，默认三位补零、超过 999 自然四位），项目前缀需明确配置。正文中定义的细项须在文末维护**本文档细项编码清单**，并同步更新全局索引。清单之后维护**本文引用**（跨文档契约链接的钉住表，见 [本文引用](../../references/coding-system.md#本文引用跨文档钉住mandatory)）。
 - **交叉引用**：只允许引用细项编码或文档编码，不得用章节编号定位；正文引用写作 `[{编码}（{标题}）](锚点)`，表格型追溯可写裸编码。跨文件路径 MUST 以 `./` 或 `../` 开头（见 [交叉引用规则](../../references/coding-system.md#交叉引用规则)）；跨层只由下层引用上层，同层 `依赖` 允许。
 - **`{当前用户.作者}`**：按当前作用域 `README.md` 的项目元信息解析，解析不到时回落为技能默认值（解析链单点见 [runtime-config.md](../../references/workflows/runtime-config.md)）。
@@ -74,7 +74,7 @@
 | L3 | 概念架构 | 初稿/正式/草案/废弃 | 原则、组件、宏观决策（非特性清单） | [l3-concept-architecture.md](l3-concept-architecture.md) ✅ |
 | L4 | 逻辑/系统设计 | 初稿/正式/草案/废弃 | 系统设计、接口契约、动作 | [l4-system-design.md](l4-system-design.md) ✅ |
 | L5 | 详细设计 | 初稿/正式/草案/废弃 | 详细设计单元（DDU）、结构、契约与数据、行为与算法、运行、表现与交互、约束与异常（按需视角） | [l5-detailed-design.md](l5-detailed-design.md) ✅ |
-| L5 | 编码规范（可选） | 初稿/正式/草案/废弃 | 代码实现约束框架；默认不必建；规则用 RUL/CON；见 [coding-standards.md](../../references/coding-standards.md) | [l5-coding-standards.md](l5-coding-standards.md) ✅ |
+| L5 | 编码规范（可选） | 初稿/正式/草案/废弃 | 源代码实现约束（非文档 ID）；默认不必建；约束升 RUL/CON；见 [coding-standards.md](../../references/coding-standards.md) | [l5-coding-standards.md](l5-coding-standards.md) ✅ |
 | L6 | 验证与确认 | 初稿/正式/草案/废弃 | 验证策略、测试场景、需求追溯 | [l6-verification.md](l6-verification.md) ✅ |
 
 ### 专项模板

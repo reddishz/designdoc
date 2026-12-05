@@ -6,7 +6,7 @@
 
 1. 确认 `ued/` 目录结构；增量则先向上核对。
 2. 从 `assets/templates/` 取模板；**默认按需裁剪，禁止无指令全量生成 L0–L6**。
-3. 按模板生成，**MUST NOT** 含具体实现代码。
+3. 按模板生成，**MUST NOT** 含工程实现源码或构建/CI 命令；编码规范允许的最小示意/伪代码除外。
 4. **Checkpoint 1**：暂停，确认大纲与核心细项（增量时含上层是否同步）。
 5. 确认后按 [allocate-and-lock.md](allocate-and-lock.md) 分配编码。
 6. 立即更新当前作用域 `README.md` 与文档末尾清单（状态默认 `初稿`）。单系统改 `ued/README.md`；多子系统结构改 `ued/{subsystem}/README.md`（系统根注册表由 system-design-doc 维护）。

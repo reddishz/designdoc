@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.49"
+  version: "10.50"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -30,8 +30,10 @@ metadata:
     - "废弃功能"
     - "设计规范"
     - "编码规范"
+    - "代码规范"
     - "coding standards"
     - "coding style"
+    - "code standards"
     - "文档规范"
     - "功能需求"
     - "术语"
@@ -108,7 +110,7 @@ compatibility: 需能访问 ued/ 目录
 2. 编码 ID/类型码永不就地改；`正式`/`草案` 标题与已正式业务含义不就地改**语义**（通道见 [锁定矩阵](references/object-model.md#锁定矩阵mandatory)）；不改含义的维护走 [维护性变更](references/workflows/maintenance-change.md)，不改状态与修订号。
 3. **产品基线是实现范围的唯一权威。** 代码改动（含测试、配置）**MUST** 只覆盖**当前**基线 `items` 中、revision 对齐的细项；未入基线或 revision 落后的内容 **MUST NOT** 实现。设计已定稿但未入基线，不构成实现依据。编辑代码前 **MUST** 通过 [编码准入门禁](references/workflows/before-code-change.md#编码准入门禁mandatory)；准入与人类介入点见同文件。
 4. 语义引用只用细项/文档编码，**MUST NOT** 用章节编号；跨文件路径以 `./` 或 `../` 开头。
-5. `ued/` **MUST NOT** 含可执行源码、脚本、构建命令或工程研发流程指南；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示及 UML/Mermaid 设计图示均属合法设计内容；`{scope}/assets/` 下的产品设计资产见 [design-assets.md](references/design-assets.md)。
+5. `ued/` **MUST NOT** 含工程源码仓库式内容、可直接编译的完整实现、构建/CI/发布命令或格式化工具配置正文等**工程流程与工具指南**；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示、UML/Mermaid 设计图示，以及按 [coding-standards.md](references/coding-standards.md) 编写的**可选 L5 编码规范**（代码实现约束；允许最小示意/伪代码）均属合法设计内容；`{scope}/assets/` 下的产品设计资产见 [design-assets.md](references/design-assets.md)。
 6. 高风险生命周期与基线动作 **MUST** 经人确认（Checkpoint）；AI **MUST NOT** 自行定稿或 `--bump-product`。
 7. 模板即复制源；哨兵外说明 **MUST NOT** 写入实例（[模板边界](assets/templates/index.md#模板边界哨兵)）。
 8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。

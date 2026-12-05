@@ -1,5 +1,7 @@
 # 编码体系规范
 
+> **本文「编码」指设计文档与细项的 ID / 类型码规则**，不是源代码 Coding Standards（见 [coding-standards.md](coding-standards.md)）。
+
 编码的形态、类型码表、属性名封闭集、定义块形态、引用与分配规则。对象×字段×状态权限见 [object-model.md](object-model.md)；易重叠类型的专论见 [type-profiles.md](type-profiles.md)。
 
 ## 需求级别说明
