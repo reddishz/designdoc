@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.48"
+  version: "10.49"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -29,6 +29,9 @@ metadata:
     - "实现"
     - "废弃功能"
     - "设计规范"
+    - "编码规范"
+    - "coding standards"
+    - "coding style"
     - "文档规范"
     - "功能需求"
     - "术语"
@@ -90,6 +93,7 @@ compatibility: 需能访问 ued/ 目录
 | 写/改 EVAL | [eval-report-profile.md](references/eval-report-profile.md) + 模板 [eval.md](assets/templates/eval.md) |
 | 维护术语表 / 定义术语 / 术语冲突 | [glossary-conventions.md](references/glossary-conventions.md) + 模板 [glossary.md](assets/templates/glossary.md) |
 | 产品设计资产（Logo / 图标 / 插画等非文档交付物） | [design-assets.md](references/design-assets.md) |
+| 编码规范（可选；代码组织/安全/资源等实现约束，默认不必写） | [coding-standards.md](references/coding-standards.md) + 模板 [l5-coding-standards.md](assets/templates/l5-coding-standards.md) |
 | 审查设计文档 | [review-guidelines.md](references/review-guidelines.md) |
 | **改功能 / 修缺陷 / 改行为 / 改 `ued/` 文档**（有 `ued/` 或项目声明采用本技能） | [before-code-change.md](references/workflows/before-code-change.md)（**编码前设计 Gate：先判定设计要不要改、状态能不能改**） |
 | **按已定设计实现代码** | [implement-from-design.md](references/workflows/implement-from-design.md) |
@@ -123,6 +127,7 @@ compatibility: 需能访问 ued/ 目录
 | 层级 / 按需启用 | [layer-system.md](references/layer-system.md) |
 | 术语 / 全局术语表 / `所用术语` | [glossary-conventions.md](references/glossary-conventions.md) |
 | 产品设计资产 | [design-assets.md](references/design-assets.md) |
+| 编码规范（可选） | [coding-standards.md](references/coding-standards.md) |
 | 信息安全威胁识别（STRIDE） | [security-threat-analysis.md](references/security-threat-analysis.md) |
 | 细项 / 文档作废 | [item-deprecation.md](references/item-deprecation.md) / [doc-deprecation.md](references/doc-deprecation.md) |
 

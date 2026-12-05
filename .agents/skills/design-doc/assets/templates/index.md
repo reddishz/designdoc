@@ -74,6 +74,7 @@
 | L3 | 概念架构 | 初稿/正式/草案/废弃 | 原则、组件、宏观决策（非特性清单） | [l3-concept-architecture.md](l3-concept-architecture.md) ✅ |
 | L4 | 逻辑/系统设计 | 初稿/正式/草案/废弃 | 系统设计、接口契约、动作 | [l4-system-design.md](l4-system-design.md) ✅ |
 | L5 | 详细设计 | 初稿/正式/草案/废弃 | 详细设计单元（DDU）、结构、契约与数据、行为与算法、运行、表现与交互、约束与异常（按需视角） | [l5-detailed-design.md](l5-detailed-design.md) ✅ |
+| L5 | 编码规范（可选） | 初稿/正式/草案/废弃 | 代码实现约束框架；默认不必建；规则用 RUL/CON；见 [coding-standards.md](../../references/coding-standards.md) | [l5-coding-standards.md](l5-coding-standards.md) ✅ |
 | L6 | 验证与确认 | 初稿/正式/草案/废弃 | 验证策略、测试场景、需求追溯 | [l6-verification.md](l6-verification.md) ✅ |
 
 ### 专项模板

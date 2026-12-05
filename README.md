@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.48-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.49-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.49 | 新增可选《编码规范》L5 文档形态：内容领域与规则属性框架；默认不必写；门禁级规则用 RUL/CON，不新增类型码 |
 | v10.48 | 收口《产品设计资产》：划清与验证证据/插图边界；组织单元与根文件并存；路径示例与 `assets/` 跳过扫描回归 |
 | v10.47 | 新增《产品设计资产》：非文档型交付物的定义/纳入/组织/引用/维护；检查器跳过作用域 `assets/` 下 `.md` |
 | v10.46 | 版本字段改名（`design-doc版本目标` / `design-doc版本` / `design_doc_version`）；作用域 README 末低调 design-doc 页脚；配套 system-design-doc v2.4（`system-design-doc版本*`） |
