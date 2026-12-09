@@ -31,7 +31,7 @@
 | 全局约束与决策 | `SYS-CON`（跨子系统约束）、`SYS-ADR`（跨子系统架构决策） | L2/L3/L5 细化落实并在 `来源` 回指 `SYS-CON`；内部取舍用子系统 L3 `ADR` |
 | 依赖与版本 | 发布清单钉住组合版本、外部依赖与 `architecture_rev` | 自有 `产品版本`、`baselines/`，基线写 `depends_on` / `external_deps` |
 | 验证 | 架构一致性、依赖闭合、跨子系统集成验证口径 | L6 需求验证、EVAL 基线评估 |
-| 术语 | 全局唯一 `ued/glossary.md` | 在文档「术语和概念」中定义本文术语并登记至全局表 |
+| 术语与命名 | **产品概念**：全局唯一 `ued/glossary.md`（权威与纪律见 design-doc）；架构文 **MUST** 引用、**MUST NOT** 重定义。**架构实体/关系**：`subsystem_key`、职责分配、系统交互、`SYS-CON`/`SYS-ADR` 由本技能约束，**不**经 glossary 注册 | 在文档「术语和概念」中定义**产品/领域**术语并登记至全局表；内部 `CMP` 等仍属本作用域 |
 
 ## 共享库
 

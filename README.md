@@ -3,8 +3,8 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.53-blue.svg)](./.agents/skills/design-doc/SKILL.md)
-[![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.54-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/system--design--doc-v2.5-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.54 | 与 system-design-doc 划清术语职责：产品概念归 design-doc；架构实体/关系归系统技能；撤回子系统适用范围导向（配套 system-design-doc v2.5） |
 | v10.53 | 收口术语：名称/定义分权；算法局部≠临时量；基线用语按语义分列；外部标准登记规则；说明文本术语扫描 |
 | v10.52 | 概念与术语管理 T1–T6：权威优先、相关才定义、内涵定义、禁未收口指称；基线说明用语对齐；借鉴 ISO 704/10241-1 且规则自包含 |
 | v10.51 | 扩 RUL 定义含实现约束；划清产品级质量规则与工程习惯；编码规范模板 `来源` 标明可选 |

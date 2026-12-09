@@ -21,6 +21,7 @@ ued/
 
 - `ued/architecture/` 是系统层保留目录，**MUST NOT** 登记为子系统，也 **MUST NOT** 建立 `L0-vision/`–`L6-verification/`、`baselines/`、编码计数器或全局编码索引。
 - 系统层与子系统层的文档扫描相互隔离：`SYS-CON` 与 `SYS-ADR` 属于系统级命名空间，不进入任何子系统的编码集合。
+- `ued/glossary.md` 只承载**产品/领域概念**（规则见 design-doc）；系统架构正文涉及此类概念时 **MUST** 引用其权威定义，**MUST NOT** 在系统层重定义。子系统键名、职责、交互关系与 `SYS-*` 由本页与注册表约束，**不**经 glossary 注册。
 
 ## `system-architecture.md` 规范
 

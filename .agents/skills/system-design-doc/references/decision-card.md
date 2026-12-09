@@ -19,7 +19,8 @@
 | 把一组子系统作为一个产品集发布 | [system-release.md](workflows/system-release.md) |
 | 审查系统架构、结构、依赖与发布 | [review-system.md](workflows/review-system.md) |
 | 只改某个子系统内部设计（L0–L6、内部 `CMP`） | 转 [design-doc](../../design-doc/SKILL.md) |
-| 统一术语 | `design-doc` 术语规范；全局表仍在 `ued/glossary.md` |
+| 统一**产品**术语 | [design-doc · glossary-conventions](../../design-doc/references/glossary-conventions.md)；全局表 `ued/glossary.md`；本技能不另建 glossary |
+| 架构实体 / 关系命名 | 本技能：注册表、`system-architecture.md`、`SYS-*`（不经 glossary） |
 | 从旧多应用结构或 `system-design-doc` v1.x 迁移 | [migration-from-design-doc.md](migration-from-design-doc.md) |
 
 ## 第三步：停点

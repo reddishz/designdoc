@@ -8,7 +8,7 @@ description: >
   子系统内部的分层设计、组件（CMP）、编码与产品基线由 design-doc 负责。
 license: MIT
 metadata:
-  version: "2.4"
+  version: "2.5"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [system, subsystem, architecture, design, documentation, release, dependency]
@@ -56,7 +56,7 @@ compatibility: 需能访问 `ued/` 系统根；子系统内部校验需 design-d
 | **共享库** | 普通子系统 | 与业务子系统同规则；可有零个或多个；**不设固定 `shared/`** |
 
 - 系统层保留前缀 `SYS`（仅 `SYS-CON` / `SYS-ADR`），不建立第二套 L0–L6、产品基线或全局编码计数器。
-- 术语表固定为 `ued/glossary.md`（全系统唯一）；子系统校验时用 `--glossary ued/glossary.md`。
+- 产品/领域术语表固定为 `ued/glossary.md`（全系统唯一，规则见 design-doc）；子系统校验时用 `--glossary ued/glossary.md`。**MUST NOT** 另建系统级 glossary 或在本技能内复制产品术语管理体系。架构实体命名（`subsystem_key`、职责分配、交互关系、`SYS-*`）由本技能架构模型约束。
 
 ## 运行时步骤
 
@@ -107,7 +107,7 @@ compatibility: 需能访问 `ued/` 系统根；子系统内部校验需 design-d
 7. 系统发布是**不可变组合锁**；发布后 **MUST NOT** 修改，只能发新版本；新发布 **MUST** 通过 `architecture_rev` 指向修订记录中已存在的 `正式` 架构修订。
 8. 公开接口破坏性变更 **MUST** 使用 MAJOR；PATCH **MUST NOT** 改变接口语义。
 9. 高风险动作（架构实质变更定稿、登记、激活、废弃、系统发布）**MUST** 经人确认。
-10. 术语在系统内只有一个权威定义（`ued/glossary.md`）；系统检查器与 `design-doc` 检查器互不导入，各自只查自己规范内的部分。
+10. 产品/领域术语在系统内只有一个权威定义（`ued/glossary.md`，按 [design-doc · glossary-conventions](../design-doc/references/glossary-conventions.md)）；架构文档涉及产品概念时 **MUST** 引用该权威，**MUST NOT** 另立产品术语定义或第二张表。系统/子系统等架构实体与关系类型由本技能规范，**不**经 glossary 注册。系统检查器与 `design-doc` 检查器互不导入，各自只查自己规范内的部分。
 
 ## 范围与工具
 

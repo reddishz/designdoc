@@ -73,8 +73,9 @@ python3 .agents/skills/design-doc/scripts/check_docs.py -p ued --cross-scope-dep
 
 - [ ] 子系统定义使用自己的前缀且不含 `SYS-*`；子系统内部可简写，跨子系统与系统级引用写全量编码。
 - [ ] 同一完整编码只在一个子系统中定义；`SYS-CON` / `SYS-ADR` 仅在 `ued/architecture/` 定义。
-- [ ] `ued/glossary.md` 全系统唯一；子系统没有自己的 glossary。
-- [ ] 术语 `定义位置` 指向的文档存在且唯一。
+- [ ] `ued/glossary.md` 全系统唯一；子系统没有自己的 glossary；**无**第二套系统级产品术语表。
+- [ ] 产品/领域术语按 design-doc 规范；`定义位置` 指向的文档存在且唯一；架构正文涉及产品概念时未另立定义。
+- [ ] 架构实体命名与关系类型遵循本技能（注册表 / 职责分配 / 系统交互 / `SYS-*`），未误用 glossary 做架构注册。
 - [ ] 每个子系统 `design-doc` 检查通过（使用 `--glossary`）。
 
 ## 常见驳回
