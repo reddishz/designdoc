@@ -9,7 +9,7 @@
 ```text
 ued/
 ├── README.md                         # 系统入口、子系统注册表（5 列）、系统发布索引
-├── glossary.md                       # 全系统唯一术语表
+├── glossary.md                       # 全系统唯一产品/领域术语表（非架构实体注册）
 ├── architecture/                     # 系统层专属目录（非 design-doc 作用域）
 │   ├── system-architecture.md        # 系统架构描述（职责分配与系统约束的唯一真源）
 │   └── SYS-ADR-001-{slug}.md         # 系统级架构决策（按需）
