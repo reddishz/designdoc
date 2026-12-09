@@ -130,7 +130,7 @@ items:
 | `created` / `updated` | MUST；新建时相同；PATCH 只改 `updated` |
 | `prev` | 首版 `null`；否则 MUST 为完整基线 `vX.Y.Z`，且 `baselines/{其两段}.yaml` 存在；**MUST NOT** 按 patch 建文件名 |
 | `design_doc_version` | MUST（新建时由检查器 / `--bump-product` 盖章）；取值为创建基线时使用的 design-doc 版本，仅用于追溯基线生成环境，**不代表**成员文档均已完成该版本迁移（迁移进度见各文档 `design-doc版本`）；**MUST** 加引号（未加引号的 `10.10` 会被 YAML 解析为 `10.1`）；创建后 PATCH 与立新基线均 **MUST NOT** 改写旧文件的值。存量缺失仅 INFO，按[design-doc版本记录](spec-upgrade.md)处理：历史基线保留原状，**MUST NOT** 补写，更不得为凑齐而改写成当前版本 |
-| `patch_log` | MUST；每升一次 tip（含 `.0`）追加一条；**MUST NOT** 改写旧条；只记版本/日期/说明，不保存当次 `items` |
+| `patch_log` | MUST；每升一次 tip（含 `.0`）追加一条；**MUST NOT** 改写旧条；只记版本/日期/说明，不保存当次 `items`。**新写**的 `note` 与 README `## 产品基线`「说明」列若指称成员关系，**MUST** 使用 [glossary-conventions.md](glossary-conventions.md) 所列基线成员**规范用语**（含与漂移表一致的「未入基线 / 可入基线 / 入基线」及「进入 `items` / 基线成员」等，彼此不算换皮）；适用 T1 与「禁未收口指称」；**MUST NOT** 为统一用语改写历史 `note` |
 | `added`/`removed`/`changed` | 只表达**基线版本之间**的成员与 revision 差异；相对 `prev` 指向的历史基线重算（累计值，不是相对上一 PATCH），首份基线无前驱、三块恒空；**MUST NOT** 记录开发期操作历史 |
 | `items` | 首份基线的 PATCH 可增删成员（只改 `items`，不写增量字段）；其他基线创建后成员不变；按 `code` 字典序 |
 | `depends_on` / `external_deps` | 可选扩展块；仅多子系统结构由 system-design-doc 写入。本技能升版 **MUST** 原样保留，**MUST NOT** 删除或改写；PATCH **MUST NOT** 触碰依赖块。写入时机见 [system-design-doc · 依赖字段的写入时机](../../system-design-doc/references/version-alignment.md#依赖字段的写入时机) |

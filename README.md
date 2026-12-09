@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.51-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.52-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.4-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -32,7 +32,7 @@
 - **现成模板** — 含产品路线图、规划总览、架构决策（ADR）和外部资料（REF）
 - **全局编码** — 文档和细项都有唯一编号，正文用编码跳转，不用「见上一节」
 - **四种状态** — 初稿 / 正式 / 草案 / 废弃。正式后不就地改含义；废弃保留编号，便于追溯
-- **术语单一权威** — 全局术语表固定为 `ued/glossary.md`，每个术语只有一个权威定义；文档可声明重点使用的术语
+- **术语单一权威** — 全局术语表固定为 `ued/glossary.md`，每个术语只有一个权威定义；概念指称须可追溯权威、禁止未收口同义叫法；新术语按判定流程先定义再使用
 - **维护性变更** — 统一用语、修正措辞或引用路径、名称非语义调整等不改含义的维护，在变更记录留下 `N（维护）` 行（同号一条，后续批次追加为片段），不改状态、修订号或基线，与实质变更分开处理
 - **产品基线** — 每个产品版本一份可实现细项清单；首份基线可在开发期增删成员，后续基线成员变化立新基线，写代码只认当前版
 - **按文档实现** — 改功能/修 bug 先对照设计文档；实现只依据已定稿且已入当前产品基线的内容，未入基线会先拦住
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.52 | 概念与术语管理 T1–T6：权威优先、相关才定义、内涵定义、禁未收口指称；基线说明用语对齐；借鉴 ISO 704/10241-1 且规则自包含 |
 | v10.51 | 扩 RUL 定义含实现约束；划清产品级质量规则与工程习惯；编码规范模板 `来源` 标明可选 |
 | v10.50 | 收口编码规范：不变量 5 与规范力/许可领域/冲突优先级/迁移双权威；模板增例外表与待确认节 |
 | v10.49 | 新增可选《编码规范》L5 文档形态：内容领域与规则属性框架；默认不必写；门禁级规则用 RUL/CON，不新增类型码 |

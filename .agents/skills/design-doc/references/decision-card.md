@@ -13,7 +13,7 @@
 | 统一用语 / 修正措辞或路径 / 名称与标题非语义调整，语义不变 | [maintenance-change.md](workflows/maintenance-change.md) | 与实质变更或状态转换混提交；跳过 `--refs` 与全文扫描；改动修订号 / 基线 / 钉住 |
 | 废弃 / 受控复活 | [item-deprecation.md](item-deprecation.md) / [doc-deprecation.md](doc-deprecation.md) + [状态定义](status-definitions.md) | 废弃字段不齐；仍有活细项就整份废弃；复活条件未逐条满足或未取得人确认 |
 | 定稿 / 发版 / 基线变更 | [lifecycle.md](workflows/lifecycle.md)（Checkpoint 5）与 [baseline-change.md](workflows/baseline-change.md) | 未经人确认的定稿 / `--bump-product`；未跑检查 |
-| 维护术语 / 解决术语冲突 | [glossary-conventions.md](glossary-conventions.md) | 同一术语在不同文档各定义一次；用第二张表或应用命名空间并存同名不同义 |
+| 维护术语 / 解决术语冲突 / 未收口叫法 / 是否新概念 | [glossary-conventions.md](glossary-conventions.md) | 同一术语在不同文档各定义一次；用第二张表或应用命名空间并存同名不同义；用未登记同义叫法替代权威用语；未经确认在正文引入新术语 |
 | 审查设计文档 | [review-guidelines.md](review-guidelines.md) | 包内或文档间存在未解消冲突；把冲突留给「优先级表」 |
 
 ## 最小命令集

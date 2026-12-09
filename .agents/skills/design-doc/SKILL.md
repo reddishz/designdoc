@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.51"
+  version: "10.52"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -93,7 +93,7 @@ compatibility: 需能访问 ued/ 目录
 | 基线 PATCH / MINOR / MAJOR | [baseline-change.md](references/workflows/baseline-change.md) |
 | 技能升级后让已有文档跟随新规范（`design-doc版本` / `design-doc版本目标`） | [spec-upgrade.md](references/spec-upgrade.md) |
 | 写/改 EVAL | [eval-report-profile.md](references/eval-report-profile.md) + 模板 [eval.md](assets/templates/eval.md) |
-| 维护术语表 / 定义术语 / 术语冲突 | [glossary-conventions.md](references/glossary-conventions.md) + 模板 [glossary.md](assets/templates/glossary.md) |
+| 维护术语表 / 定义术语 / 术语冲突 / 是否新概念 / 禁未收口叫法 | [glossary-conventions.md](references/glossary-conventions.md)（含 T1–T6 与判定流程）+ 模板 [glossary.md](assets/templates/glossary.md) |
 | 产品设计资产（Logo / 图标 / 插画等非文档交付物） | [design-assets.md](references/design-assets.md) |
 | 编码规范（可选；代码组织/安全/资源等实现约束，默认不必写） | [coding-standards.md](references/coding-standards.md) + 模板 [l5-coding-standards.md](assets/templates/l5-coding-standards.md) |
 | 审查设计文档 | [review-guidelines.md](references/review-guidelines.md) |
@@ -113,7 +113,7 @@ compatibility: 需能访问 ued/ 目录
 5. `ued/` **MUST NOT** 含工程源码仓库式内容、可直接编译的完整实现、构建/CI/发布命令或格式化工具配置正文等**工程流程与工具指南**；算法、契约、状态机、详细设计单元（`DDU`）、内部结构与依赖约束、表现与交互规格、局部数据表示、UML/Mermaid 设计图示，以及按 [coding-standards.md](references/coding-standards.md) 编写的**可选 L5 编码规范**（代码实现约束；允许最小示意/伪代码）均属合法设计内容；`{scope}/assets/` 下的产品设计资产见 [design-assets.md](references/design-assets.md)。
 6. 高风险生命周期与基线动作 **MUST** 经人确认（Checkpoint）；AI **MUST NOT** 自行定稿或 `--bump-product`。
 7. 模板即复制源；哨兵外说明 **MUST NOT** 写入实例（[模板边界](assets/templates/index.md#模板边界哨兵)）。
-8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。
+8. 术语在项目内**只有一个权威定义**；全局索引固定为 `ued/glossary.md`（子系统校验用 `--glossary` 指向它），同名冲突 **MUST** 当轮收口，**MUST NOT** 用第二张表并存。概念指称 **MUST** 可追溯权威用语；**MUST NOT** 用未收口同义叫法替代；新术语按 [glossary-conventions.md](references/glossary-conventions.md) 判定并先定义再使用。
 9. 本技能只处理**单一作用域**（`ued/` 或 `ued/{subsystem}/`）；系统根的子系统注册表、跨子系统依赖钉住与系统发布 **MUST** 交给 [system-design-doc](../system-design-doc/SKILL.md)，**MUST NOT** 在作用域 README 里另建注册表或系统级版本。
 10. **细项扁平、不可嵌套**：文档包含细项；细项定义块 **MUST NOT** 嵌套在另一细项正文内；载体表/图用 `TABLE` / `GRAPH`，不另建领域类型码或第二套编码。
 

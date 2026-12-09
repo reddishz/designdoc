@@ -32,7 +32,7 @@
 | [spec-upgrade.md](spec-upgrade.md) | design-doc版本（逐篇）、作用域design-doc版本目标、基线 `design_doc_version`、升级影响表 |
 | [item-deprecation.md](item-deprecation.md) | 细项废弃 |
 | [doc-deprecation.md](doc-deprecation.md) | 整份文档废弃与归档 |
-| [glossary-conventions.md](glossary-conventions.md) | 术语定义、全局术语表与 `所用术语` |
+| [glossary-conventions.md](glossary-conventions.md) | 概念与术语管理（T1–T6）、全局术语表与 `所用术语` |
 | [design-assets.md](design-assets.md) | 产品设计资产：定义、纳入、组织（组织单元 / 根文件）、引用与维护 |
 | [coding-standards.md](coding-standards.md) | 编码规范（可选）：内容领域、规则属性、与 Style/工程习惯边界；L5 文档形态 |
 | [review-guidelines.md](review-guidelines.md) | 审核检查项 |
