@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.52"
+  version: "10.53"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -50,7 +50,7 @@ metadata:
     - "全局唯一编码管理与冲突检测"
     - "自动化文档规范性审查"
     - "跨文档引用一致性维护"
-    - "全局术语表与单一权威定义"
+    - "全局术语表索引与单一权威定义（定义在定义文档）"
     - "非语义维护与变更追溯"
     - "变更代码前的设计对照与文档优先（编码前设计 Gate）"
     - "项目接入：根 AGENTS.md 托管块与宿主适配（与宿主无关）"
