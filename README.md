@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.62-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.63-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.6-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -45,7 +45,8 @@
 
 | 版本 | 主要变化 |
 |------|----------|
-| v10.62 | L1 识别提示（买/用/批/供/约束）；采集素材≠REF，确认后进 STK/SCN |
+| v10.63 | 访谈/故事/纪要不另立「素材」；要素融入 L1 STK/SCN/CON |
+| v10.62 | L1 识别提示（买/用/批/供/约束）；访谈/故事确认后进 STK/SCN，勿整份塞 REF |
 | v10.61 | 有 L2 无 L1：须补最小 STK/SCN 或 README 留据；审查与逆向裁层对齐 |
 | v10.60 | 审查轻量补：验证总策略覆盖适用 FR/NFR；跨层设计闭环编排（不新增类型/矩阵） |
 | v10.59 | 审查收口：逆向回填仍须正式文档 HP1；E0–E3/裁层留据口径；L4 `触发动作` 可选标注；EVAL `关键` 语义 |
