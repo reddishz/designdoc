@@ -71,6 +71,8 @@ IF（Interface）用于定义**系统边界上的契约**，不仅包含 HTTP AP
 
 混写句（「系统应当用 Redis 在 5 秒内发出支付成功通知」）MUST 拆成：L2 FR「支付成功后 5 秒内发出通知」+ L5 `ALG` / `CON`（缓存与重试），后者 `来源` 回指该 FR。**MUST NOT** 把整句标成 L5 的 FR——类型身份不随实现所在层搬家。
 
+**逆向落 FR / NFR**：从代码或页面回填需求时，MUST 执行 [reverse-from-existing.md](workflows/reverse-from-existing.md) 的证据等级、落槽表与手段剥离自检；MUST NOT 把实现清单直接写成正式「系统应当」。
+
 - **UC vs FLW**：有没有不了解内部结构的用户能走完这条路径？能 → UC；不能 → FLW。
 - **ACT vs FLW**：一个动作 → ACT；多个动作的顺序与分支 → FLW。
 - **ACT vs IF**：见上文《IF 与 ACT 的边界判定》。

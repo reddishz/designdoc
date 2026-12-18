@@ -88,6 +88,8 @@
 
 **混写拆条（MUST）**：一句里同时有对外承诺和实现手段时，不是一条细项。拆成 L2 的 `FR` / `NFR`（黑盒承诺）+ 本层的 `DDU` / `ALG` / `CON` / `RUL` / `IF` / `DEC`（手段），后者 `来源` 回指前者。L5 出现「系统应当…」而尚未有对应 L2 需求时，先补 L2 定义，再写本稿；**MUST NOT** 在详细设计里直接定义 `FR` / `NFR` / `AC` / `UC`。类型码用错（本应是 `ALG` 却标成 `FR`）按 [锁定矩阵](object-model.md#锁定矩阵mandatory) 作废后新建，MUST NOT 就地改类型码。
 
+**逆向回填**：从实现补设计时，混写拆条与「无需实施」MUST 结合 [reverse-from-existing.md](workflows/reverse-from-existing.md) 的证据等级与手段剥离自检执行；仅有代码证据时默认 `初稿`，不得径直定稿为正式需求。
+
 `FR` 的 `优先级`（P0/P1/P2）是实现优先级，**不是** GB/T 9385 的「基本 / 有条件 / 可选」（那是验收必要性）；两套各自取值，MUST NOT 混用。流程与手段的判别见 [type-profiles.md · UC / FR / FLW / ACT](type-profiles.md#uc--fr--flw--act-的边界)。
 
 ### 属性行定义集（封闭）
