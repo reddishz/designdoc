@@ -12,6 +12,7 @@ DesignDoc 文档检查工具
 - 修订号递增时机（仅 `正式→草案` 解冻或 `废弃→草案` 复活时 +1）、修订号不得改小、变更记录倒序
 - 维护性变更：`变更记录` 中的 `N（维护）` 行（批次片段 / 类型 / 倒序 / 末尾 `；语义不变`）、与同号语义行的位置、文档修订号只与最新语义行比对
 - 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`design_doc_version` 为创建时使用的 design-doc 版本（加引号，有后继后不改；不证明成员文档已迁移）
+- 有意未入基线：正式∉items 两字段皆无→悬空正式；仅一行→有意未入字段不完整；成对齐全→合法有意未入（升版不得吞入）；已在 items 不得带这两字段（否则基线含非成员）；`PLN` 不得写 `未入基线原因`；复审日到期 INFO
 - design-doc版本（逐篇迁移记录）：README `design-doc版本目标` 与各文档 `design-doc版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
 - 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
@@ -22,7 +23,7 @@ DesignDoc 文档检查工具
 - 零章节编号引用门禁、文件名与结构合规
 - 定义块形态：禁粗体式定义位、锚点行齐备且与编码一致、属性行形态、属性名白名单
   （《属性行定义集（封闭）》，白名单外一律 ERROR）、前三部分连续
-- 属性行组段位：治理段（`细项状态` / `修订版本号` / `创建日期` / `最后修订日期`）齐备且居首、基线谱系段（有则）次之、追溯段居末
+- 属性行组段位：治理段（`细项状态` / `修订版本号` / `创建日期` / `最后修订日期`）齐备且居首、基线谱系段（有则）次之、基线外留置段（有意未入时）再次之、追溯段居末
 - 修订号不变式：`初稿` → rev = 1、`草案` → rev ≥ 2、`最后修订日期` 不晚于本文档 `变更记录` 最新日期；细项 `草案` 而文档 `正式` 为门控违规
 - 正式文档含 TBD / 待定 等未决标记 → ERROR；正式 FR/NFR 缺 `验证方式` → WARNING；缺 `来源` → ERROR
 - 正式 FR/NFR 的 `来源` 只指向自身或下层 → 同缺 `来源`（ERROR）
@@ -103,6 +104,7 @@ LEGACY_TYPE_CODES = {"API", "FLD", "DICT", "README", "CHANGELOG"}
 # 属性名集是封闭的——白名单外的属性名 MUST 改写进正文段，MUST NOT 自造名承载。
 FALLBACK_FIXED_ATTRS = ("细项状态", "修订版本号", "创建日期", "最后修订日期",
                         "引入版本", "退出版本",
+                        "未入基线原因", "建议复审日期",
                         "废弃时间", "废弃类别", "废弃原因", "替代方案", "复活时间",
                         "出处", "来源", "依赖")
 FALLBACK_TYPE_ATTRS: Dict[str, Tuple[str, ...]] = {
@@ -479,6 +481,7 @@ ATTR_NAME_ARROW = re.compile(r"`([^`]+)`\s*\u2192")
 # 属性行组段位（房规：coding-system.md ·《细项定义块形态》）
 GOV_SEGMENT = ("细项状态", "修订版本号", "创建日期", "最后修订日期")
 LINEAGE_SEGMENT = ("引入版本", "退出版本")
+OUTSIDE_BASELINE_SEGMENT = ("未入基线原因", "建议复审日期")
 TRACE_SEGMENT = ("出处", "来源", "依赖")  # 追溯段固定序；`依赖` 不豁免依据方向
 LAYER_ORDER = ["L0", "L1", "L2", "L3", "L4", "L5", "L6"]  # 自上而下；`来源` 不得只指向下层
 REV_VALUE = re.compile(r"^[1-9]\d*$")
@@ -3178,8 +3181,16 @@ class DesignDocChecker:
                 self.add_issue("ERROR", "产品基线成员非正式",
                                f"{loc_for(code)}: `{code}` 在基线中，但当前细项状态为 "
                                f"'{st or '（空）'}'（MUST 为正式）")
+            elif code not in formal:
+                # 正式但不进 collect_formal_items：典型为有意未入仍留在 items。
+                # MUST NOT 用空 live 去做 revision 对照（会假报 revision=0 落后）。
+                self.add_issue(
+                    "ERROR", "基线含非成员",
+                    f"{loc_for(code)}: `{code}` 为有意未入基线（两字段齐全）或其"
+                    "它非成员正式项，MUST NOT 留在产品基线 items；"
+                    "见 product-version · 有意未入基线")
             else:
-                live = formal.get(code) or {}
+                live = formal[code]
                 try:
                     file_rev = int(it.get("revision") or 0)
                 except (TypeError, ValueError):
@@ -3996,17 +4007,17 @@ class DesignDocChecker:
         return out
 
     def _check_attr_segments(self, doc: DocInfo, item: ItemInfo, idx: int) -> None:
-        """属性行组段位校验：治理段齐备且居首，基线谱系段有则紧随，追溯段居末。
+        """属性行组段位：治理 →（有则）谱系 →（有则）基线外留置 →（废弃时）废弃登记 → 内容 → 追溯。
 
         房规单点承载于 `references/coding-system.md` ·《细项定义块形态》与
-        《追溯类属性行命名》；本方法只执行校验。废弃登记字段的值形态一并在此判，
-        因为它同样落在属性行组内（紧随治理段）。
+        《追溯类属性行命名》；本方法只执行校验。废弃登记与基线外留置的值形态一并在此判。
         """
         attrs = self._attr_group(doc, idx)
         if not attrs:
             return                      # 整组缺失属「缺属性行」，不在本方法职责内
         self._check_gov_segment(doc, item, attrs)
         self._check_lineage_segment(doc, item, attrs)
+        self._check_outside_baseline_segment(doc, item, attrs)
         self._check_trace_segment(doc, item, attrs)
         self._check_dep_item(doc, item, attrs)
         self._check_deprecation_values(doc, item, attrs)
@@ -4031,7 +4042,8 @@ class DesignDocChecker:
                 "ERROR", "属性名未在定义集内",
                 f"{doc.path}:{lineno} `{item.code}` 定义块的属性行 `{name}` 未在"
                 "《属性行定义集（封闭）》登记；该类型码允许的自有属性为 "
-                f"{hint}（固定属性为治理段 / 基线谱系段 / 废弃登记段 / 追溯段）。"
+                f"{hint}（固定属性为治理段 / 基线谱系段 / 基线外留置段 / "
+                "废弃登记段 / 追溯段）。"
                 "未登记的语义 MUST 改写进正文段（属性行组后空一行，形态自由），"
                 "MUST NOT 自造属性名")
 
@@ -4160,6 +4172,149 @@ class DesignDocChecker:
                 "WARNING", "规划项带引入版本",
                 f"{loc}: `PLN` 不是产品基线成员，`引入版本` 不表示实现范围；"
                 "历史缓存可删除，不强制迁移")
+
+    def _check_outside_baseline_segment(self, doc: DocInfo, item: ItemInfo,
+                                        attrs: List[Tuple[str, str, int]]) -> None:
+        """基线外留置段：仅当出现 `未入基线原因` 时校验位置与成对；PLN 的建议复审日仍在内容段。"""
+        names = [n for n, _v, _l in attrs]
+        pos: Dict[str, int] = {}
+        for i, n in enumerate(names):
+            pos.setdefault(n, i)
+        if item.type_code == "PLN":
+            if "未入基线原因" in pos:
+                self.add_issue(
+                    "ERROR", "规划项带未入基线原因",
+                    f"{doc.path}:{attrs[pos['未入基线原因']][2]} `{item.code}`: "
+                    "`PLN` 永不进产品基线，MUST NOT 写 `未入基线原因`；复审用 PLN 自有"
+                    " `建议复审日期`")
+            return
+        if "未入基线原因" not in pos:
+            return
+        hits = [(i, n) for i, n in enumerate(names) if n in OUTSIDE_BASELINE_SEGMENT]
+        gov_idxs = [pos[n] for n in GOV_SEGMENT if n in pos]
+        lin_idxs = [pos[n] for n in LINEAGE_SEGMENT if n in pos]
+        start = (max(lin_idxs) + 1) if lin_idxs else (
+            (max(gov_idxs) + 1) if gov_idxs else 0)
+        misplaced = False
+        for k, (i, n) in enumerate(hits):
+            if i != start + k:
+                self.add_issue(
+                    "ERROR", "基线外留置段位置错乱",
+                    f"{doc.path}:{attrs[i][2]} `{item.code}`: `{n}` 排在第 "
+                    f"{i + 1} 行，MUST 紧随治理段与（有则）谱系段"
+                    f"（第 {start + 1} 行起）")
+                misplaced = True
+                break
+        order = [n for _i, n in hits]
+        expect: List[str] = []
+        for seg_name in OUTSIDE_BASELINE_SEGMENT:
+            expect.extend([seg_name] * order.count(seg_name))
+        if not misplaced and order != expect:
+            self.add_issue(
+                "ERROR", "基线外留置段顺序错乱",
+                f"{doc.path}:{attrs[hits[0][0]][2]} `{item.code}`: 基线外留置段为 "
+                f"{' → '.join(order)}，MUST 为 {' → '.join(expect)}")
+
+    def check_outside_baseline(self) -> None:
+        """有意未入基线 / 悬空正式：对照各作用域当前产品基线 items。"""
+        if yaml is None:
+            return
+        from datetime import date as _date
+
+        def _present(val: str) -> bool:
+            return bool(val) and "{" not in val and val.lower() not in EMPTY_MARKS
+
+        scopes = self._scope_dirs_with_product()
+        if not scopes:
+            return
+        for scope, pv, rpath in scopes:
+            bpath = find_baseline_dir(scope) / f"{pv}.yaml"
+            if not bpath.is_file():
+                continue
+            try:
+                data = load_baseline(bpath)
+            except Exception:  # noqa: BLE001
+                continue
+            in_items: Set[str] = set()
+            for it in data.get("items") or []:
+                if isinstance(it, dict) and it.get("code"):
+                    in_items.add(str(it.get("code")).strip())
+            scope_res = scope.resolve()
+            for doc in self.docs:
+                try:
+                    Path(doc.path).resolve().relative_to(scope_res)
+                except ValueError:
+                    continue
+                for item in doc.items:
+                    if not item.defined:
+                        continue
+                    owner = self.item_def_doc.get(item.code)
+                    if owner is not None and owner is not doc:
+                        continue
+                    status = item.item_status or item.def_status or ""
+                    attrs = {n: v for n, v, _ in self._attr_group(doc, item.line - 1)}
+                    reason = (attrs.get("未入基线原因") or "").strip()
+                    review = (attrs.get("建议复审日期") or "").strip()
+                    has_reason = _present(reason)
+                    has_review = _present(review)
+                    loc = f"{doc.path}:{item.line} `{item.code}`"
+
+                    if item.type_code == "PLN":
+                        if has_reason:
+                            self.add_issue(
+                                "ERROR", "规划项带未入基线原因",
+                                f"{loc}: `PLN` MUST NOT 写 `未入基线原因`")
+                        continue
+
+                    if item.code in in_items:
+                        if has_reason or has_review:
+                            self.add_issue(
+                                "WARNING", "基线成员带未入基线字段",
+                                f"{loc}: 已在当前基线 `items` 中，MUST NOT 写 "
+                                "`未入基线原因` / 有意未入用的 `建议复审日期`；"
+                                f"见 {rpath} → baselines/{pv}.yaml")
+                        continue
+
+                    if status != "正式":
+                        if has_reason or has_review:
+                            self.add_issue(
+                                "WARNING", "非正式细项带未入基线字段",
+                                f"{loc}: 仅 `正式` 且有意未入当前基线时才写 "
+                                "`未入基线原因` / `建议复审日期`"
+                                f"（当前 `{status or '（空）'}`）")
+                        continue
+
+                    if has_reason and has_review:
+                        if not DATE_VALUE.match(review):
+                            self.add_issue(
+                                "WARNING", "未入基线建议复审日期格式",
+                                f"{loc}: `建议复审日期` '{review[:24]}' MUST 为 YYYY-MM-DD")
+                        else:
+                            try:
+                                due = _date.fromisoformat(review)
+                            except ValueError:
+                                self.add_issue(
+                                    "WARNING", "未入基线建议复审日期格式",
+                                    f"{loc}: `建议复审日期` '{review}' 不是有效日期")
+                            else:
+                                if due < _date.today():
+                                    self.add_issue(
+                                        "INFO", "有意未入待复审",
+                                        f"{loc}: 建议复审日期 {review} 已过，请重新评估——"
+                                        "纳入基线 / 续留（改原因与日期）/ 废弃设计")
+                        continue
+
+                    if has_reason or has_review:
+                        self.add_issue(
+                            "WARNING", "有意未入字段不完整",
+                            f"{loc}: 有意未入 MUST 同时写 `未入基线原因` 与 "
+                            "`建议复审日期`（缺一不可）")
+                    else:
+                        self.add_issue(
+                            "WARNING", "悬空正式",
+                            f"{loc}: `正式` 不在当前基线 `items`（{pv}），须补 "
+                            "`未入基线原因`+`建议复审日期`，或纳入基线，或调整状态/"
+                            "叙事；见 product-version · 有意未入基线")
 
     def _check_rev_invariants(self, doc: DocInfo, item: ItemInfo,
                               attrs: List[Tuple[str, str, int]],
@@ -5611,6 +5766,7 @@ class DesignDocChecker:
         self.check_title_lock()
         self.check_ref_freshness()
         self.check_pln_closure()
+        self.check_outside_baseline()
         return self.issues
 
     # ------------------------------------------------------------------ 输出

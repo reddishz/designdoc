@@ -3062,6 +3062,213 @@ def run_l5_ddu_and_ref_cases():
     return 1 if fails else 0
 
 
+def run_outside_baseline_cases():
+    """有意未入基线：悬空正式 / 成对字段 / 成员不得带字段。"""
+    import tempfile
+    import yaml
+
+    check_docs = _load_checker()
+    titles = {
+        "悬空正式", "有意未入字段不完整", "基线成员带未入基线字段",
+        "有意未入待复审", "规划项带未入基线原因",
+    }
+    readme = """# 有意未入测试
+
+## 项目元信息
+
+| 字段 | 值 |
+|------|----|
+| project_name | 有意未入测试 |
+| project_code | OUT |
+| 产品版本 | v1.0 |
+| design-doc版本目标 | {sv}
+
+## 产品基线
+
+| 产品基线 | 日期 | 说明 |
+|----------|------|------|
+""".replace("{sv}", check_docs.installed_spec_version() or "10.58")
+
+    def fr_block(code, status, extra=""):
+        return f"""<a id="{code.lower()}"></a>
+### {code}：样例
+
+- **细项状态**：{status}
+- **修订版本号**：1
+- **创建日期**：2026-01-15
+- **最后修订日期**：2026-01-15
+{extra}- **优先级**：P1
+- **来源**：[OUT-GOL-001（目标）](../L0-vision/L0-001.md#out-gol-001)
+
+系统应当提供样例能力。
+"""
+
+    def l2(body):
+        return f"""# OUT-L2-001
+
+| 属性 | 值 |
+| ---- | -- |
+| 文档编码 | OUT-L2-001 |
+| 层级 | L2 - 系统需求 |
+| 修订版本号 | 1 |
+| 状态 | 初稿 |
+| 作者 | 测试 |
+| 创建日期 | 2026-01-15 |
+| 最后更新 | 2026-01-15 |
+| design-doc版本 | {check_docs.installed_spec_version() or "10.58"} |
+
+## 需求定义
+
+{body}
+"""
+
+    fails = []
+
+    def run_root(files, items):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "L2-requirements").mkdir()
+            (root / "baselines").mkdir()
+            (root / "README.md").write_text(readme, encoding="utf-8")
+            for rel, text in files.items():
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8")
+            (root / "baselines" / "v1.0.yaml").write_text(
+                yaml.safe_dump({
+                    "product_version": "v1.0",
+                    "baseline_revision": "v1.0.0",
+                    "created": "2026-01-15",
+                    "updated": "2026-01-15",
+                    "prev": None,
+                    "patch_log": [{"baseline_revision": "v1.0.0",
+                                   "date": "2026-01-15", "note": "t"}],
+                    "added": [], "removed": [], "changed": [],
+                    "items": items,
+                    "design_doc_version": check_docs.installed_spec_version() or "10.58",
+                }, allow_unicode=True, sort_keys=False),
+                encoding="utf-8")
+            checker = check_docs.DesignDocChecker(str(root))
+            with contextlib.redirect_stdout(io.StringIO()):
+                issues = checker.run_checks()
+            return {i["title"] for i in issues if i["title"] in titles}
+
+    # 1. 悬空正式
+    got = run_root(
+        {"L2-requirements/OUT-L2-001.md": l2(fr_block("OUT-FR-001", "正式"))},
+        [])
+    if "悬空正式" not in got:
+        fails.append(("悬空正式应 WARNING", sorted(got)))
+
+    # 2. 有意未入齐全 → 无悬空
+    ok_extra = (
+        "- **未入基线原因**：本版工期不足，暂不实现\n"
+        "- **建议复审日期**：2099-12-31\n"
+    )
+    got = run_root(
+        {"L2-requirements/OUT-L2-001.md": l2(fr_block("OUT-FR-001", "正式", ok_extra))},
+        [])
+    if got & {"悬空正式", "有意未入字段不完整"}:
+        fails.append(("有意未入齐全不应悬空", sorted(got)))
+
+    # 3. 缺复审日
+    got = run_root(
+        {"L2-requirements/OUT-L2-001.md": l2(fr_block(
+            "OUT-FR-001", "正式", "- **未入基线原因**：暂缓\n"))},
+        [])
+    if "有意未入字段不完整" not in got:
+        fails.append(("缺复审日应不完整", sorted(got)))
+
+    # 4. 已在 items 仍写字段 → 成员带字段 + 基线含非成员；不得假报 revision 落后
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "L2-requirements").mkdir()
+        (root / "baselines").mkdir()
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        (root / "L2-requirements" / "OUT-L2-001.md").write_text(
+            l2(fr_block("OUT-FR-001", "正式", ok_extra)), encoding="utf-8")
+        (root / "baselines" / "v1.0.yaml").write_text(
+            yaml.safe_dump({
+                "product_version": "v1.0",
+                "baseline_revision": "v1.0.0",
+                "created": "2026-01-15",
+                "updated": "2026-01-15",
+                "prev": None,
+                "patch_log": [{"baseline_revision": "v1.0.0",
+                               "date": "2026-01-15", "note": "t"}],
+                "added": [], "removed": [], "changed": [],
+                "items": [{"code": "OUT-FR-001", "type": "FR", "title": "样例",
+                           "revision": 1, "doc": "OUT-L2-001"}],
+                "design_doc_version": check_docs.installed_spec_version() or "10.58",
+            }, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = checker.run_checks()
+        titles4 = {i["title"] for i in issues}
+        if "基线成员带未入基线字段" not in titles4:
+            fails.append(("成员带字段应 WARNING", sorted(titles4 & titles)))
+        if "基线含非成员" not in titles4:
+            fails.append(("有意未入仍在 items 应 ERROR 基线含非成员",
+                          sorted(t for t in titles4 if "基线" in t or "未入" in t)))
+        if "产品基线 revision 落后" in titles4:
+            fails.append(("有意未入在 items 不得假报 revision 落后",
+                          [i["description"] for i in issues
+                           if i["title"] == "产品基线 revision 落后"]))
+
+    # 5. 仅建议复审日期 → 不完整（非悬空）
+    got = run_root(
+        {"L2-requirements/OUT-L2-001.md": l2(fr_block(
+            "OUT-FR-001", "正式", "- **建议复审日期**：2099-12-31\n"))},
+        [])
+    if "有意未入字段不完整" not in got:
+        fails.append(("仅复审日应不完整", sorted(got)))
+    if "悬空正式" in got:
+        fails.append(("仅复审日不应再报悬空正式", sorted(got)))
+
+    # 6. collect_formal_items / bump 不得吞入有意未入
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "L2-requirements").mkdir()
+        (root / "baselines").mkdir()
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        body = (
+            fr_block("OUT-FR-001", "正式")
+            + "\n"
+            + fr_block("OUT-FR-002", "正式", ok_extra)
+        )
+        (root / "L2-requirements" / "OUT-L2-001.md").write_text(
+            l2(body), encoding="utf-8")
+        (root / "baselines" / "v1.0.yaml").write_text(
+            yaml.safe_dump({
+                "product_version": "v1.0",
+                "baseline_revision": "v1.0.0",
+                "created": "2026-01-15",
+                "updated": "2026-01-15",
+                "prev": None,
+                "patch_log": [{"baseline_revision": "v1.0.0",
+                               "date": "2026-01-15", "note": "t"}],
+                "added": [], "removed": [], "changed": [],
+                "items": [],
+                "design_doc_version": check_docs.installed_spec_version() or "10.58",
+            }, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker.run_checks()
+        from baseline_ops import collect_formal_items
+        codes = {r["code"] for r in collect_formal_items(checker.docs)}
+        if "OUT-FR-002" in codes:
+            fails.append(("有意未入不得进 collect_formal_items", sorted(codes)))
+        if "OUT-FR-001" not in codes:
+            fails.append(("悬空正式仍应可被收集待纳入", sorted(codes)))
+
+    for name, detail in fails:
+        print(f"  FAIL 有意未入：{name}：{detail}")
+    print(f"有意未入基线回归用例{'全部通过' if not fails else '有失败'}")
+    return 1 if fails else 0
+
+
 def main():
     require_test_deps()
     verbose = "-v" in sys.argv or "--verbose" in sys.argv
@@ -3112,6 +3319,7 @@ def main():
     rc |= run_template_body_hygiene_cases()
     rc |= run_version_flow_cases()
     rc |= run_spec_version_cases()
+    rc |= run_outside_baseline_cases()
     rc |= run_agents_block_cases()
     rc |= run_dec_layer_cases()
     rc |= run_trace_coverage_cases()

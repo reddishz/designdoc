@@ -231,20 +231,59 @@ def extract_item_revision(lines: List[str], item_line: int) -> int:
 
 
 # 基线成员 = 正式，且不是规划项。PLN 的「正式」只表示想法记录已定论。
+# 有意未入基线（两字段齐全）虽正式也不进 items，见 product-version.md。
 NON_BASELINE_TYPES = frozenset({"PLN"})
+_EMPTY_MARKS = frozenset({"无", "暂无", "-", "—", "n/a", ""})
+ATTR_OUTSIDE_REASON = re.compile(
+    r"^\s*[-*+]\s+\*\*未入基线原因\*\*\s*[:：]\s*(.+?)\s*$"
+)
+ATTR_OUTSIDE_REVIEW = re.compile(
+    r"^\s*[-*+]\s+\*\*建议复审日期\*\*\s*[:：]\s*(.+?)\s*$"
+)
 
 
-def is_baseline_member(item) -> bool:
-    """可进入产品基线 `items`：已定义、`正式`、类型码不是 `PLN`。"""
+def _attr_present(val: str) -> bool:
+    v = (val or "").strip()
+    return bool(v) and "{" not in v and v.lower() not in _EMPTY_MARKS
+
+
+def has_intentional_outside_baseline(lines: List[str], item_line: int) -> bool:
+    """定义块是否成对具备有意未入字段（未入基线原因 + 建议复审日期）。"""
+    idx = max(0, item_line - 1)
+    j = idx + 1
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    reason = review = ""
+    while j < len(lines) and lines[j].strip():
+        line = lines[j]
+        if line.lstrip().startswith("#"):
+            break
+        m = ATTR_OUTSIDE_REASON.match(line)
+        if m:
+            reason = m.group(1).strip()
+        m = ATTR_OUTSIDE_REVIEW.match(line)
+        if m:
+            review = m.group(1).strip()
+        j += 1
+    return _attr_present(reason) and _attr_present(review)
+
+
+def is_baseline_member(item, lines: Optional[List[str]] = None) -> bool:
+    """可进入产品基线 `items`：已定义、`正式`、非 `PLN`、且非有意未入基线。"""
     if not getattr(item, "defined", False):
         return False
     status = (getattr(item, "item_status", None) or getattr(item, "def_status", "") or "").strip()
     if status != "正式":
         return False
-    return (getattr(item, "type_code", "") or "") not in NON_BASELINE_TYPES
+    if (getattr(item, "type_code", "") or "") in NON_BASELINE_TYPES:
+        return False
+    if lines is not None and has_intentional_outside_baseline(lines, item.line):
+        return False
+    return True
 
 
 def collect_formal_items(docs) -> List[Dict[str, Any]]:
+    """收集当前应进入基线 `items` 的正式细项（排除 PLN 与有意未入）。"""
     rows: List[Dict[str, Any]] = []
     seen = set()
     for doc in docs:
@@ -252,7 +291,7 @@ def collect_formal_items(docs) -> List[Dict[str, Any]]:
             continue
         doc_code = doc.doc_code or Path(doc.path).stem
         for item in doc.items:
-            if not is_baseline_member(item):
+            if not is_baseline_member(item, doc.lines):
                 continue
             if item.code in seen:
                 continue
