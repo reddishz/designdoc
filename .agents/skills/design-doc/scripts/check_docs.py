@@ -110,7 +110,7 @@ FALLBACK_TYPE_ATTRS: Dict[str, Tuple[str, ...]] = {
     "FR": ("优先级", "处理规则", "验证方式"),
     "NFR": ("类别", "优先级", "度量标准", "验证方式"),
     "UC": ("参与者",), "PRN": (), "DEC": (), "CMP": ("满足需求",),
-    "IF": ("类型", "所属组件"), "FLW": (), "ALG": ("复杂度",),
+    "IF": ("类型", "所属组件", "触发动作"), "FLW": (), "ALG": ("复杂度",),
     "DDU": (), "TABLE": (), "GRAPH": (), "DOM": ("所属组件",), "ACT": (),
     "ASM": (), "RSK": ("概率",),
     "MET": (), "TC": ("测试类型", "测试优先级", "验收标准"),
@@ -517,10 +517,11 @@ TYPE_LAYER_LOCK = {
 }
 DEP_EXCLUSIVE_ATTRS = (
     "来源", "处理规则", "所属组件", "参与者", "验证方式", "满足需求",
+    "目标", "验收标准", "触发动作",
 )
 # 《本文引用》进表契约位置（coding-system.md ·《本文引用（跨文档钉住）》）
 PIN_ATTRS = {"来源", "依赖", "处理规则", "验证方式", "满足需求",
-             "所属组件", "参与者", "目标", "验收标准"}
+             "所属组件", "参与者", "目标", "验收标准", "触发动作"}
 PIN_HEADERS = ("引用对象", "类型", "所在文档", "钉住代际", "钉住日期")
 TBD_MARK = re.compile(r"\b(?:TBD|TBS|TBR)\b|待定(?!稿)|待补充|待填写")
 
@@ -2013,7 +2014,7 @@ class DesignDocChecker:
                 self._check_eval_meta(doc)
 
     def _check_eval_meta(self, doc: DocInfo) -> None:
-        """EVAL 文档元信息：对照版本 / 评估日期 / 评估类型。房规见 type-profiles.md。"""
+        """EVAL 文档元信息：对照版本 / 评估日期 / 评估类型 / 后续动作。房规见 type-profiles.md。"""
         cv = (doc.meta.get("对照版本") or "").strip()
         if not cv:
             self.add_issue("WARNING", "EVAL缺对照版本",
@@ -2037,6 +2038,13 @@ class DesignDocChecker:
             self.add_issue("WARNING", "EVAL评估类型非法",
                            f"{doc.path}: `评估类型` '{et[:24]}' 不在 "
                            f"{'/'.join(sorted(allowed))}")
+        # `后续动作` SHOULD：有值则必须落在封闭枚举；缺行不报（与 type-profiles 一致）
+        fa = (doc.meta.get("后续动作") or "").strip()
+        fa_allowed = {"无需", "运维调参", "需改设计", "待观察"}
+        if fa and fa not in fa_allowed:
+            self.add_issue("WARNING", "EVAL后续动作非法",
+                           f"{doc.path}: `后续动作` '{fa[:24]}' 不在 "
+                           f"{'/'.join(sorted(fa_allowed))}")
 
     def check_duplicate_codes(self) -> None:
         """检查重复编码（文档编码与细项编码）"""

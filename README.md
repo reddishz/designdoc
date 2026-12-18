@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.55-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.56-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.6-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.56 | 一致性收口：EVAL `评估类型`/`后续动作`、IF `触发动作` 入封闭集、依赖互斥与本文引用补全、PLN 登记/创建日期分工、审查清单补漏 |
 | v10.55 | 禁未收口指称接上架构权威；清除「适用范围」残留语义（配套 system-design-doc v2.6） |
 | v10.54 | 与 system-design-doc 划清术语职责：产品概念归 design-doc；架构实体/关系归系统技能；撤回子系统适用范围导向（配套 system-design-doc v2.5） |
 | v10.53 | 收口术语：名称/定义分权；算法局部≠临时量；基线用语按语义分列；外部标准登记规则；说明文本术语扫描 |
