@@ -12,7 +12,7 @@ DesignDoc 文档检查工具
 - 修订号递增时机（仅 `正式→草案` 解冻或 `废弃→草案` 复活时 +1）、修订号不得改小、变更记录倒序
 - 维护性变更：`变更记录` 中的 `N（维护）` 行（批次片段 / 类型 / 倒序 / 末尾 `；语义不变`）、与同号语义行的位置、文档修订号只与最新语义行比对
 - 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`design_doc_version` 为创建时使用的 design-doc 版本（加引号，有后继后不改；不证明成员文档已迁移）
-- 有意未入基线：正式∉items 两字段皆无→悬空正式；仅一行→有意未入字段不完整；成对齐全→合法有意未入（升版不得吞入）；已在 items 不得带这两字段（否则基线含非成员）；`PLN` 不得写 `未入基线原因`；复审日到期 INFO
+- 有意未入基线：正式∉items 两字段皆无→悬空正式；仅一行或日期无效/原因占位→字段不完整或日期格式 ERROR；原因+合法 YYYY-MM-DD→有意未入（升版不得吞入）；已在 items 不得带这两字段（否则基线含非成员）；`PLN` 不得写 `未入基线原因`；复审日到期 INFO
 - design-doc版本（逐篇迁移记录）：README `design-doc版本目标` 与各文档 `design-doc版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
 - 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
@@ -70,6 +70,8 @@ from baseline_ops import (  # noqa: E402
     bump_full_patch,
     build_snapshot,
     collect_formal_items,
+    is_valid_intentional_outside,
+    outside_attr_present,
     require_titles,
     compute_delta,
     dump_baseline,
@@ -4216,13 +4218,13 @@ class DesignDocChecker:
                 f"{' → '.join(order)}，MUST 为 {' → '.join(expect)}")
 
     def check_outside_baseline(self) -> None:
-        """有意未入基线 / 悬空正式：对照各作用域当前产品基线 items。"""
+        """有意未入基线 / 悬空正式：对照各作用域当前产品基线 items。
+
+        合法性与 `baseline_ops.is_valid_intentional_outside` 共用：仅有效对才排除升版。
+        """
         if yaml is None:
             return
         from datetime import date as _date
-
-        def _present(val: str) -> bool:
-            return bool(val) and "{" not in val and val.lower() not in EMPTY_MARKS
 
         scopes = self._scope_dirs_with_product()
         if not scopes:
@@ -4255,8 +4257,8 @@ class DesignDocChecker:
                     attrs = {n: v for n, v, _ in self._attr_group(doc, item.line - 1)}
                     reason = (attrs.get("未入基线原因") or "").strip()
                     review = (attrs.get("建议复审日期") or "").strip()
-                    has_reason = _present(reason)
-                    has_review = _present(review)
+                    has_reason = outside_attr_present(reason)
+                    has_review_text = outside_attr_present(review)
                     loc = f"{doc.path}:{item.line} `{item.code}`"
 
                     if item.type_code == "PLN":
@@ -4267,7 +4269,7 @@ class DesignDocChecker:
                         continue
 
                     if item.code in in_items:
-                        if has_reason or has_review:
+                        if has_reason or has_review_text:
                             self.add_issue(
                                 "WARNING", "基线成员带未入基线字段",
                                 f"{loc}: 已在当前基线 `items` 中，MUST NOT 写 "
@@ -4276,7 +4278,7 @@ class DesignDocChecker:
                         continue
 
                     if status != "正式":
-                        if has_reason or has_review:
+                        if has_reason or has_review_text:
                             self.add_issue(
                                 "WARNING", "非正式细项带未入基线字段",
                                 f"{loc}: 仅 `正式` 且有意未入当前基线时才写 "
@@ -4284,31 +4286,28 @@ class DesignDocChecker:
                                 f"（当前 `{status or '（空）'}`）")
                         continue
 
-                    if has_reason and has_review:
-                        if not DATE_VALUE.match(review):
+                    if is_valid_intentional_outside(reason, review):
+                        due = _date.fromisoformat(review)
+                        if due < _date.today():
                             self.add_issue(
-                                "WARNING", "未入基线建议复审日期格式",
-                                f"{loc}: `建议复审日期` '{review[:24]}' MUST 为 YYYY-MM-DD")
-                        else:
-                            try:
-                                due = _date.fromisoformat(review)
-                            except ValueError:
-                                self.add_issue(
-                                    "WARNING", "未入基线建议复审日期格式",
-                                    f"{loc}: `建议复审日期` '{review}' 不是有效日期")
-                            else:
-                                if due < _date.today():
-                                    self.add_issue(
-                                        "INFO", "有意未入待复审",
-                                        f"{loc}: 建议复审日期 {review} 已过，请重新评估——"
-                                        "纳入基线 / 续留（改原因与日期）/ 废弃设计")
+                                "INFO", "有意未入待复审",
+                                f"{loc}: 建议复审日期 {review} 已过，请重新评估——"
+                                "纳入基线 / 续留（改原因与日期）/ 废弃设计")
                         continue
 
-                    if has_reason or has_review:
+                    if has_reason and has_review_text:
+                        # 两行都写了但未构成合法有意未入（日期非法等）→ 不得排除，须修
+                        self.add_issue(
+                            "ERROR", "未入基线建议复审日期格式",
+                            f"{loc}: `建议复审日期` '{review[:40]}' MUST 为有效 "
+                            "YYYY-MM-DD；无效留置不得当作有意未入排除出基线候选")
+                        continue
+
+                    if has_reason or has_review_text:
                         self.add_issue(
                             "WARNING", "有意未入字段不完整",
-                            f"{loc}: 有意未入 MUST 同时写 `未入基线原因` 与 "
-                            "`建议复审日期`（缺一不可）")
+                            f"{loc}: 有意未入 MUST 同时写有效的 `未入基线原因` 与 "
+                            "`建议复审日期`（YYYY-MM-DD）；缺一或占位不可")
                     else:
                         self.add_issue(
                             "WARNING", "悬空正式",

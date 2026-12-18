@@ -121,7 +121,7 @@
 
 段位顺序与流转伴随口径见《细项定义块形态》、[status-definitions.md · 流转伴随字段](status-definitions.md#流转伴随字段只随指定转换写入)；基线谱系与有意未入基线见 [product-version.md](product-version.md)；废弃登记字段的用法见 [item-deprecation.md](item-deprecation.md)；`出处` / `来源` / `依赖` 的语义分界见《追溯类属性行命名》。
 
-**有意未入基线（摘要）**：成员范围以当前 `baselines/*.yaml` 的 `items` 为 SSoT。`细项状态=正式`、类型非 `PLN`、且**故意**不在当前 `items` 时：两字段齐全 = 有意未入（合法例外）；两皆无 = **悬空正式**；仅一行 = **有意未入字段不完整**（先补齐，勿直接当悬空去纳入）。已在 `items` 中 MUST NOT 写这两字段。不设「暂缓 / 排除」等多取值枚举；动机写在原因里。细则见 [product-version.md · 有意未入基线](product-version.md#有意未入基线记录型mandatory)。
+**有意未入基线（摘要）**：成员范围以当前 `baselines/*.yaml` 的 `items` 为 SSoT。`细项状态=正式`、类型非 `PLN`、且**故意**不在当前 `items` 时：原因非占位 + 合法 `YYYY-MM-DD` = 有意未入（合法例外）；两皆无 = **悬空正式**；仅一行 / 占位 / 非法日期 = **不完整或日期格式**（不得排除出基线候选）。已在 `items` 中 MUST NOT 写这两字段。不设「暂缓 / 排除」等多取值枚举。细则见 [product-version.md · 有意未入基线](product-version.md#有意未入基线记录型mandatory)。
 
 #### 类型码自有属性（按类型码取用）
 

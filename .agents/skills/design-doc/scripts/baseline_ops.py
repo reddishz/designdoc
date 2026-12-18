@@ -231,9 +231,10 @@ def extract_item_revision(lines: List[str], item_line: int) -> int:
 
 
 # 基线成员 = 正式，且不是规划项。PLN 的「正式」只表示想法记录已定论。
-# 有意未入基线（两字段齐全）虽正式也不进 items，见 product-version.md。
+# 有意未入基线（两字段均有效）虽正式也不进 items，见 product-version.md。
 NON_BASELINE_TYPES = frozenset({"PLN"})
-_EMPTY_MARKS = frozenset({"无", "暂无", "-", "—", "n/a", ""})
+OUTSIDE_EMPTY_MARKS = frozenset({"无", "暂无", "-", "—", "n/a", ""})
+OUTSIDE_DATE_VALUE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ATTR_OUTSIDE_REASON = re.compile(
     r"^\s*[-*+]\s+\*\*未入基线原因\*\*\s*[:：]\s*(.+?)\s*$"
 )
@@ -242,13 +243,28 @@ ATTR_OUTSIDE_REVIEW = re.compile(
 )
 
 
-def _attr_present(val: str) -> bool:
+def outside_attr_present(val: str) -> bool:
+    """原因/日期取值非空、非占位（与检查器 EMPTY_MARKS 口径一致）。"""
     v = (val or "").strip()
-    return bool(v) and "{" not in v and v.lower() not in _EMPTY_MARKS
+    return bool(v) and "{" not in v and v.lower() not in OUTSIDE_EMPTY_MARKS
 
 
-def has_intentional_outside_baseline(lines: List[str], item_line: int) -> bool:
-    """定义块是否成对具备有意未入字段（未入基线原因 + 建议复审日期）。"""
+def is_valid_outside_review_date(val: str) -> bool:
+    """建议复审日期：须为可解析的 YYYY-MM-DD（日历有效）。"""
+    v = (val or "").strip()
+    if not outside_attr_present(v) or not OUTSIDE_DATE_VALUE.match(v):
+        return False
+    try:
+        date.fromisoformat(v)
+    except ValueError:
+        return False
+    return True
+
+
+def parse_outside_baseline_attrs(
+    lines: List[str], item_line: int
+) -> Tuple[str, str]:
+    """从定义块属性行组读取 `未入基线原因` / `建议复审日期`（缺则空串）。"""
     idx = max(0, item_line - 1)
     j = idx + 1
     while j < len(lines) and not lines[j].strip():
@@ -265,7 +281,18 @@ def has_intentional_outside_baseline(lines: List[str], item_line: int) -> bool:
         if m:
             review = m.group(1).strip()
         j += 1
-    return _attr_present(reason) and _attr_present(review)
+    return reason, review
+
+
+def is_valid_intentional_outside(reason: str, review: str) -> bool:
+    """两字段均有效才认定有意未入：原因非占位 + 合法复审日。"""
+    return outside_attr_present(reason) and is_valid_outside_review_date(review)
+
+
+def has_intentional_outside_baseline(lines: List[str], item_line: int) -> bool:
+    """定义块是否构成合法有意未入（无效日期 / 占位不得排除出基线候选）。"""
+    reason, review = parse_outside_baseline_attrs(lines, item_line)
+    return is_valid_intentional_outside(reason, review)
 
 
 def is_baseline_member(item, lines: Optional[List[str]] = None) -> bool:

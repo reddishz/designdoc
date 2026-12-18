@@ -3070,7 +3070,7 @@ def run_outside_baseline_cases():
     check_docs = _load_checker()
     titles = {
         "悬空正式", "有意未入字段不完整", "基线成员带未入基线字段",
-        "有意未入待复审", "规划项带未入基线原因",
+        "有意未入待复审", "规划项带未入基线原因", "未入基线建议复审日期格式",
     }
     readme = """# 有意未入测试
 
@@ -3262,6 +3262,124 @@ def run_outside_baseline_cases():
             fails.append(("有意未入不得进 collect_formal_items", sorted(codes)))
         if "OUT-FR-001" not in codes:
             fails.append(("悬空正式仍应可被收集待纳入", sorted(codes)))
+
+    # 7. 非法复审日不得当作有意未入排除；应报日期格式 ERROR
+    bad_date = (
+        "- **未入基线原因**：工期不足\n"
+        "- **建议复审日期**：明年再说\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "L2-requirements").mkdir()
+        (root / "baselines").mkdir()
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        (root / "L2-requirements" / "OUT-L2-001.md").write_text(
+            l2(fr_block("OUT-FR-001", "正式", bad_date)), encoding="utf-8")
+        (root / "baselines" / "v1.0.yaml").write_text(
+            yaml.safe_dump({
+                "product_version": "v1.0",
+                "baseline_revision": "v1.0.0",
+                "created": "2026-01-15",
+                "updated": "2026-01-15",
+                "prev": None,
+                "patch_log": [{"baseline_revision": "v1.0.0",
+                               "date": "2026-01-15", "note": "t"}],
+                "added": [], "removed": [], "changed": [],
+                "items": [],
+                "design_doc_version": check_docs.installed_spec_version() or "10.58",
+            }, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = checker.run_checks()
+        titles7 = {i["title"] for i in issues}
+        if "未入基线建议复审日期格式" not in titles7:
+            fails.append(("非法日期应 ERROR 格式", sorted(titles7 & titles)))
+        from baseline_ops import collect_formal_items
+        codes = {r["code"] for r in collect_formal_items(checker.docs)}
+        if "OUT-FR-001" not in codes:
+            fails.append(("非法日期不得排除出基线候选", sorted(codes)))
+
+    # 8. 合法但已过期 → 仍有意未入（排除）；INFO 待复审；不改基线
+    expired = (
+        "- **未入基线原因**：本版不做\n"
+        "- **建议复审日期**：2020-01-01\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "L2-requirements").mkdir()
+        (root / "baselines").mkdir()
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        (root / "L2-requirements" / "OUT-L2-001.md").write_text(
+            l2(fr_block("OUT-FR-001", "正式", expired)), encoding="utf-8")
+        (root / "baselines" / "v1.0.yaml").write_text(
+            yaml.safe_dump({
+                "product_version": "v1.0",
+                "baseline_revision": "v1.0.0",
+                "created": "2026-01-15",
+                "updated": "2026-01-15",
+                "prev": None,
+                "patch_log": [{"baseline_revision": "v1.0.0",
+                               "date": "2026-01-15", "note": "t"}],
+                "added": [], "removed": [], "changed": [],
+                "items": [],
+                "design_doc_version": check_docs.installed_spec_version() or "10.58",
+            }, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            issues = checker.run_checks()
+        titles8 = {i["title"] for i in issues}
+        if "有意未入待复审" not in titles8:
+            fails.append(("过期应 INFO 待复审", sorted(titles8 & titles)))
+        if titles8 & {"悬空正式", "有意未入字段不完整", "未入基线建议复审日期格式"}:
+            fails.append(("过期合法对不应再报悬空/不完整/格式",
+                          sorted(titles8 & titles)))
+        from baseline_ops import collect_formal_items
+        codes = {r["code"] for r in collect_formal_items(checker.docs)}
+        if "OUT-FR-001" in codes:
+            fails.append(("过期有意未入仍须排除出候选", sorted(codes)))
+        data = yaml.safe_load((root / "baselines" / "v1.0.yaml").read_text(
+            encoding="utf-8"))
+        if data.get("items"):
+            fails.append(("过期复审不得自动改写基线 items", data.get("items")))
+
+    # 9. 取消留置字段后重新进入基线候选（可逆）
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "L2-requirements").mkdir()
+        (root / "baselines").mkdir()
+        (root / "README.md").write_text(readme, encoding="utf-8")
+        (root / "baselines" / "v1.0.yaml").write_text(
+            yaml.safe_dump({
+                "product_version": "v1.0",
+                "baseline_revision": "v1.0.0",
+                "created": "2026-01-15",
+                "updated": "2026-01-15",
+                "prev": None,
+                "patch_log": [{"baseline_revision": "v1.0.0",
+                               "date": "2026-01-15", "note": "t"}],
+                "added": [], "removed": [], "changed": [],
+                "items": [],
+                "design_doc_version": check_docs.installed_spec_version() or "10.58",
+            }, allow_unicode=True, sort_keys=False),
+            encoding="utf-8")
+        path = root / "L2-requirements" / "OUT-L2-001.md"
+        path.write_text(l2(fr_block("OUT-FR-001", "正式", ok_extra)),
+                        encoding="utf-8")
+        checker = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker.run_checks()
+        from baseline_ops import collect_formal_items
+        if "OUT-FR-001" in {r["code"] for r in collect_formal_items(checker.docs)}:
+            fails.append(("取消前应排除", "still in collect"))
+        path.write_text(l2(fr_block("OUT-FR-001", "正式")), encoding="utf-8")
+        checker2 = check_docs.DesignDocChecker(str(root))
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker2.run_checks()
+        codes2 = {r["code"] for r in collect_formal_items(checker2.docs)}
+        if "OUT-FR-001" not in codes2:
+            fails.append(("取消留置后应重新进入基线候选", sorted(codes2)))
 
     for name, detail in fails:
         print(f"  FAIL 有意未入：{name}：{detail}")
