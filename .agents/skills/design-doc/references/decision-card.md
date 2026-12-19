@@ -22,6 +22,7 @@
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <ued路径>
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <ued路径> --refs {编码}
 python3 .agents/skills/design-doc/scripts/check_docs.py --check-templates
+python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 ```
 
 检查通过 ≠ 语义正确；定稿、废弃、复活与基线动作仍须人确认。

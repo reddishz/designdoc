@@ -4,6 +4,8 @@
 
 **MUST 读**：[`product-version.md`](../product-version.md)。
 
+首份基线、MINOR、MAJOR 执行前按 [skill-update.md](../skill-update.md) 做一次技能包版本检查（可用缓存）；PATCH **MUST NOT** 为此检查。有更新只提示。目标 ≠ 已装时先请用户确认。
+
 执行见 [升产品版本（MANDATORY）](../product-version.md#升产品版本mandatory)。先判断这次是「更新当前基线的 revision」还是「立新基线」：
 
 - 更新当前基线（revision 同步、澄清纠错；**首份基线**另可增删成员）：`check_docs.py --bump-product --patch --note '…'`

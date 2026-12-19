@@ -24,7 +24,7 @@
 
 ## 判定规则
 
-1. **目标与已装不一致**：`design-doc版本目标` ≠ 已装 design-doc 版本 → 检查器 WARNING。这是「有待跟进的升级」的正常信号，直到作者确认目标。
+1. **目标与已装不一致**：`design-doc版本目标` ≠ 已装 design-doc 版本 → 检查器 WARNING。这是「升级未完成」：Agent 只执行已装规则。写新文档、定稿、换基线前 MUST 请用户确认目标或退回技能包（见 [skill-update.md](skill-update.md)）。有意停在旧规范时 MUST NOT 只改目标、不换技能包。
 2. **逐篇待迁移**：文档 `design-doc版本` 低于作用域 `design-doc版本目标` → WARNING，列出该篇。检查器**不**据版本号大小判定是否需要改内容，判定以[迁移性质](#迁移性质判定)与升级影响表为准。
 3. **文档超前**：文档 `design-doc版本` 高于已装 design-doc 版本 → ERROR。通常是技能回退或版本不一致，MUST 恢复对应版本的技能包后再校验。
 4. **缺失**：文档缺 `design-doc版本` → WARNING（存量允许，不阻断）；新建文档由模板带入当前已装版本。
@@ -70,6 +70,7 @@
 
 | design-doc版本 | 变更项 | 影响文档类型 / 章节 | 动作 | 性质 |
 |----------|--------|--------------------|------|------|
+| 10.65 | 技能包版本发现：本地 `VERSION`+`released`；`--check-skill-update` 对照上游公开 VERSION；7 日缓存；约定时机提示有更新。目标≠已装视为升级未完成。不自动升级、不按跨度下令改文档 | 技能包与检查器；设计文档封面不改 | 设计文档：`不处理存量` | 维护（发现与提示，不改设计语义） |
 | 10.64 | 10.60–10.63 评审补强（不加类型/机检）：①有调研依据的 L1 `出处` SHOULD 可定位（类型/日期/角色/记录号，仍无链接、多来源可并列）；②STK 拆分以目标/权限/责任/约束实质差异为准；③场景优先级不得直接继承为下属 FR 优先级；④追溯矩阵 `不适用` MUST 附排除理由；⑤保留「确认后」写入 STK/SCN，愿望≠FR | L1 / L6 模板；object-model；coding-system 出处例；审查 / layer-system | 设计文档：`不处理存量` | 维护（说明收口） |
 | 10.63 | 取消「素材」伪概念：访谈/用户故事/纪要不另立类型或文档槽；核心要素融入 L1（角色→STK，情境步骤→SCN，硬边界→CON，`出处` 摘要）；原稿可留 `ued/` 外；仍 **MUST NOT** 整份塞 REF。修订 10.62 措辞 | L1 模板；object-model / coding-system / 逆向 / 审查选槽 | 设计文档：`不处理存量` | 维护（说明收口） |
 | 10.62 | L1 识别与选槽：①识别提示（谁买/谁用/谁批/谁供/谁约束；客户≠末端用户；交付角色默认不进 STK）；②访谈/故事/纪要确认后进 STK/SCN，`出处` 可摘要；**MUST NOT** 整份登记为 REF；③object-model / coding-system / 逆向 / 审查对齐。不加机检（「素材」用语见 10.63 收口） | L1 模板与选槽；易把访谈/故事整份塞 REF 的项目 | 设计文档：`不处理存量`（新写 L1 与新登记 REF 适用） | 维护（说明收口） |
@@ -159,3 +160,4 @@
 - design-doc版本号**不进入**文档修订版本号、产品版本、基线 `baseline_revision` 或 `items`。
 - 规范迁移本身不触发基线 PATCH / MINOR / MAJOR：规范维护性更新不改 `items` 与 `revision`。是否立新基线由产品基线规则单独决定（见 [product-version.md](product-version.md)）。
 - 系统根的 system-design-doc 版本见 [system-design-doc · version-alignment](../../system-design-doc/references/version-alignment.md)（根 README 目标 + 系统架构 / SYS-ADR 逐篇记录）；子系统内部仍用本技能的 `design-doc版本*`。
+- 已装技能包是否落后于上游正式源，见 [skill-update.md](skill-update.md)。发现更新不等于文档必须迁移。

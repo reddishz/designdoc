@@ -14,6 +14,7 @@ DesignDoc 文档检查工具
 - 产品基线：`baselines/vX.Y.yaml` 与 README `产品版本` 对齐；`items` 须为正式且非 `PLN` 的细项；增量字段相对前驱历史基线复算，首份恒空；`design_doc_version` 为创建时使用的 design-doc 版本（加引号，有后继后不改；不证明成员文档已迁移）
 - 有意未入基线：正式∉items 两字段皆无→悬空正式；仅一行或日期无效/原因占位→字段不完整或日期格式 ERROR；原因+合法 YYYY-MM-DD→有意未入（升版不得吞入）；已在 items 不得带这两字段（否则基线含非成员）；`PLN` 不得写 `未入基线原因`；复审日到期 INFO
 - design-doc版本（逐篇迁移记录）：README `design-doc版本目标` 与各文档 `design-doc版本` 对照已装规范；低于目标列为待迁移，高于已装规范为 ERROR（规则见 `references/spec-upgrade.md`）
+- 技能包 VERSION 与 SKILL.md 版本/日期一致；`--check-skill-update` 对照上游公开 VERSION（规则见 `references/skill-update.md`）
 - 基线谱系缓存：`引入版本` / `退出版本` 为产品基线号；立新基线时按成员归属回写（首份取 `items`，其余取 `added` / `removed`）；`初稿` / 初稿期作废不得带；`PLN` 不是成员，已写的 `引入版本` 只提示；有 `退出版本` 则须已 `废弃`
 - 废弃流程字段（含 `建议归档日期`）、`替代方案` 值形态与活跃引用
 - REF 时效字段齐备性与复查周期（超期提示复核）
@@ -63,6 +64,11 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
+from skill_update import (  # noqa: E402
+    check_skill_update,
+    format_report as format_skill_update_report,
+    local_contract_error,
+)
 from baseline_ops import (  # noqa: E402
     BASELINE_REVISION_RE,
     KNOWN_BASELINE_KEYS,
@@ -5732,6 +5738,9 @@ class DesignDocChecker:
         print(f"📄 找到 {len(self.docs)} 个文档")
 
         print("🔧 运行检查规则...")
+        contract_err = local_contract_error()
+        if contract_err:
+            self.add_issue("ERROR", "技能包 VERSION 契约失败", contract_err)
         self.check_doc_meta()
         self.check_glossary()
         self.check_duplicate_codes()
@@ -5898,6 +5907,9 @@ class TemplateChecker:
             except Exception as exc:  # noqa: BLE001
                 self.add_issue("ERROR", "读取模板失败", f"{path.name}: {exc}")
         self.link_files = check_package_internal_links(SKILL_ROOT, self.add_issue)
+        contract_err = local_contract_error()
+        if contract_err:
+            self.add_issue("ERROR", "技能包 VERSION 契约失败", contract_err)
         return self.issues
 
     def _check_one(self, path: Path, text: str) -> None:
@@ -6081,12 +6093,32 @@ def main() -> int:
     parser.add_argument("--cross-scope-deps", action="store_true",
                         help="系统根只读跨作用域细项 `依赖` 检查（跨子系统成环与"
                              "目标状态）；须以 -p ued 在系统根运行，配合 system-design-doc 审查")
+    parser.add_argument("--check-skill-update", action="store_true",
+                        help="对照上游公开 VERSION，报告已装技能包是否落后（不阻断；"
+                             "7 日内默认用缓存。规则见 references/skill-update.md）")
+    parser.add_argument("--force-skill-update", action="store_true",
+                        help="配合 --check-skill-update：忽略缓存，强制查询上游")
     args = parser.parse_args()
 
     if args.check_templates:
         tpl_checker = TemplateChecker()
         tpl_checker.run()
         return tpl_checker.print_summary()
+
+    if args.check_skill_update:
+        target = ""
+        readme = Path(args.path) / "README.md"
+        if readme.is_file():
+            try:
+                text = readme.read_text(encoding="utf-8")
+            except OSError:
+                text = ""
+            m = re.search(r"\|\s*design-doc版本目标\s*\|\s*([0-9]+\.[0-9]+)\s*\|", text)
+            if m:
+                target = m.group(1)
+        result = check_skill_update(force=args.force_skill_update, target=target)
+        print(format_skill_update_report(result))
+        return 1 if result.get("local_error") else 0
 
     if args.instantiate:
         return _print_instantiated(args.instantiate, args.segment)

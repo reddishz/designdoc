@@ -14,7 +14,9 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.64"
+  version: "10.65"
+  released: "2026-12-19"
+  source: "https://github.com/reddishz/designdoc/tree/master/.agents/skills/design-doc"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [design, documentation, product, architecture, specification]
@@ -92,6 +94,7 @@ compatibility: 需能访问 ued/ 目录
 | 定稿确认 / 提交收尾 / 基线漂移询问 | [lifecycle.md](references/workflows/lifecycle.md)（Checkpoint 5；见上「仅当」） |
 | 基线 PATCH / MINOR / MAJOR | [baseline-change.md](references/workflows/baseline-change.md) |
 | 技能升级后让已有文档跟随新规范（`design-doc版本` / `design-doc版本目标`） | [spec-upgrade.md](references/spec-upgrade.md) |
+| 发现已装技能包是否落后于上游正式源 | [skill-update.md](references/skill-update.md) |
 | 写/改 EVAL | [eval-report-profile.md](references/eval-report-profile.md) + 模板 [eval.md](assets/templates/eval.md) |
 | 维护术语表 / 定义术语 / 术语冲突 / 是否新概念 / 禁未收口叫法 | [glossary-conventions.md](references/glossary-conventions.md)（含 T1–T6 与判定流程）+ 模板 [glossary.md](assets/templates/glossary.md) |
 | 产品设计资产（Logo / 图标 / 插画等非文档交付物） | [design-assets.md](references/design-assets.md) |
@@ -153,6 +156,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --bump-
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --refs {编码}
 python3 .agents/skills/design-doc/scripts/check_docs.py -p <scope路径> --print-release-version
 python3 .agents/skills/design-doc/scripts/check_docs.py -p ued --cross-scope-deps
+python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 python3 .agents/skills/design-doc/scripts/tests/run_fixtures.py
 ```
 

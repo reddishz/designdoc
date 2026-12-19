@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.64-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.65-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.6-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -36,7 +36,7 @@
 - **维护性变更** — 统一用语、修正措辞或引用路径、名称非语义调整等不改含义的维护，在变更记录留下 `N（维护）` 行（同号一条，后续批次追加为片段），不改状态、修订号或基线，与实质变更分开处理
 - **产品基线** — 每个产品版本一份可实现细项清单；首份基线可在开发期增删成员，后续基线成员变化立新基线，写代码只认当前版
 - **按文档实现** — 改功能/修 bug 先对照设计文档；实现只依据已定稿且已入当前产品基线的内容，未入基线会先拦住
-- **可检查** — `check_docs.py` 核对编码、状态、引用是否对得上
+- **可检查** — `check_docs.py` 核对编码、状态、引用是否对得上；`--check-skill-update` 提示已装技能包是否落后上游
 - **多 IDE** — Cursor、Windsurf、Claude Code、VS Code 等可自动发现本 skill
 
 ## 版本演进
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.65 | 技能包版本发现：VERSION/released、上游对照、约定时机提示 |
 | v10.64 | L1 出处可定位；STK 实质差异拆分；场景优先级不继承 FR；矩阵不适用须理由 |
 | v10.63 | 访谈/故事/纪要不另立「素材」；要素融入 L1 STK/SCN/CON |
 | v10.62 | L1 识别提示（买/用/批/供/约束）；访谈/故事确认后进 STK/SCN，勿整份塞 REF |
@@ -142,6 +143,7 @@ AI 会选用模板、分配编码，并默认标为「初稿」。提交前会�
 
 ```
 python3 .agents/skills/design-doc/scripts/check_docs.py -p ued
+python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 ```
 
 多子系统结构下，对每个子系统分别检查，并把项目术语表指过去：
