@@ -10,7 +10,7 @@
 
 | 概念 | 含义 |
 |------|------|
-| **已装版本** | 项目内本技能包的版本。Agent **只执行**这一版规则 |
+| **已装版本** | 当前生效的本技能包版本（项目内或用户目录全局安装）。Agent **只执行**这一版规则 |
 | **项目目标** | 作用域 README `design-doc版本目标`。常态 **MUST** 等于已装版本 |
 | **文档版本** | 该篇 `design-doc版本`。可暂时落后于目标 |
 | **上游版本** | 正式源上 [VERSION](../VERSION) 所载版本 |
@@ -23,10 +23,10 @@
 
 ## 发布契约
 
-本包根目录 [VERSION](../VERSION) 与 `SKILL.md` 的 `metadata.version` / `metadata.released` **MUST** 同版本、同日期。取值：`version` 为裸数字 `主.次`；`released` 为 `YYYY-MM-DD`。
+本包根目录 [VERSION](../VERSION) 与 `SKILL.md` 的 `metadata.version` / `metadata.released` **MUST** 同版本、同日期。取值：`version` 为裸数字 `主.次`；`released` 为真实日历日 `YYYY-MM-DD`。
 
 ```text
-version: 10.67
+version: 10.68
 released: 2026-12-19
 ```
 
@@ -47,7 +47,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update --force-skill-update
 ```
 
-比较已装版本与上游版本，结果三态：`已对齐` / `有更新` / `无法查询`。另报告本地 `VERSION` 与 `SKILL.md` 是否一致，以及（若给了作用域）目标是否等于已装。
+比较已装版本与上游版本，结果四态：`已对齐` / `有更新` / `无法查询` / `已装超前`。另报告本地 `VERSION` 与 `SKILL.md` 是否一致，以及（若给了作用域）目标是否等于已装。
 
 跨度与发布年龄只说明落后程度，**MUST NOT** 据此推断是否须批量改设计文档。是否迁移，**MUST** 在技能包更新后按新包 [spec-upgrade.md](spec-upgrade.md) 影响表判定：出现 `需迁移` 才要求处理存量文档。
 
@@ -61,7 +61,8 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update --f
 | 发布年龄 | 30 天 / 90 天 | 只写入提示语气（「发布已超过 N 天」），**不**禁止查询 |
 
 - 用户主动检查或 `--force-skill-update`：**MUST** 上网（除非已关闭网络）。
-- 其余约定时机：先看缓存；满 7 天可再查。
+- 其余约定时机：先看缓存；满 7 天可再查。缓存中的读取点 **MUST** 等于当前有效 URL（默认上游或 `DESIGN_DOC_VERSION_URL`）；不一致则视为无缓存，立即按当前读取点查询。
+- 关网或本次查询失败时，仅可回退**同一读取点**的旧缓存；读取点已变则 **MUST NOT** 拿旧地址的版本充当当前上游。
 - 缓存落在用户缓存目录，**MUST NOT** 写入项目仓库。
 
 ### 提示
@@ -69,6 +70,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update --f
 - `已对齐`：默认可沉默；主动检查时可说已对齐。
 - `有更新`：说明已装、上游、发布日；跨度大或发布已超过 90 天时，建议安排升级技能包。不阻断当前实现，不自动改文件。
 - `无法查询`：说明未能确认是否最新；有旧缓存则标明来自缓存。
+- `已装超前`：已装高于当前读取点上的版本。提示核对本包是否为正式发布，或读取点是否指错源。不阻断当前工作，不自动改文件。
 - 同一会话同一结论只说一次。
 
 ## 时机
@@ -85,7 +87,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update --f
 
 ## 升级（人确认后）
 
-1. 更新项目内技能包（先列出将覆盖的文件；**MUST NOT** 擅自覆盖或提交）。
+1. 更新已装技能包（先列出将覆盖的文件；**MUST NOT** 擅自覆盖或提交）。
 2. 将 `design-doc版本目标` 改为新的已装版本。
 3. 按新包 [spec-upgrade.md](spec-upgrade.md) 汇总跨版动作并逐篇处理。
 4. 运行 `check_docs.py`：目标 = 已装，待迁移收敛。

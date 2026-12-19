@@ -8,7 +8,7 @@ description: >
   子系统内部的分层设计、组件（CMP）、编码与产品基线由 design-doc 负责。
 license: MIT
 metadata:
-  version: "2.7"
+  version: "2.8"
   released: "2026-12-19"
   source: "https://github.com/reddishz/designdoc/tree/master/.agents/skills/system-design-doc"
   author: "designdoc"

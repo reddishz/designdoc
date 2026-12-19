@@ -3,8 +3,8 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.67-blue.svg)](./.agents/skills/design-doc/SKILL.md)
-[![Skill](https://img.shields.io/badge/system--design--doc-v2.7-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.68-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/system--design--doc-v2.8-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.68 | 版本发现缓存绑定读取点；发布日须为真实日期；对照结果补 `已装超前`；安装说明不再禁止全局安装（配套 system-design-doc v2.8） |
 | v10.67 | 安装说明补 `npx skills add`；版本发现与对齐同样落到 system-design-doc v2.7 |
 | v10.66 | 落实设计卡住时向用户提示反馈：GitHub Issues 或邮件 |
 | v10.65 | 技能包版本发现：VERSION/released、上游对照、约定时机提示 |
@@ -115,7 +116,7 @@
 
 ### 1. 安装
 
-把技能装进**当前项目**的 `.agents/skills/`。单系统装 `design-doc`；多子系统同时装 `system-design-doc`。两个 skill 规则独立，各自带检查器。
+默认装进**当前项目**的 `.agents/skills/`，便于随仓库共享、按项目钉住版本。单系统装 `design-doc`；多子系统同时装 `system-design-doc`。两个 skill 规则独立，各自带检查器。本机各项目共用时，也可以全局安装。
 
 复制或链接：
 
@@ -134,9 +135,10 @@ npx skills add reddishz/designdoc --skill design-doc
 npx skills add reddishz/designdoc --skill system-design-doc
 ```
 
-- 装到项目内 `.agents/skills/`，不要用 `-g` 装到用户目录：检查命令和接入说明都按项目内路径写。
+- 项目安装是默认：技能随仓库走，协作者拿到同一版。需要本机各项目共用时，用 `npx skills add ... -g` 装到用户目录即可。
+- 下文检查命令和接入说明按项目内路径写。全局安装时，改成实际技能目录再跑。
 - 装上技能不等于项目已接入。还须按 design-doc 写入根 `AGENTS.md` 托管块。
-- 复制、链接、`npx skills add` 三条通道效果相同：已装版本就是当前生效规则。
+- 复制、链接、项目级或全局的 `npx skills add`，已装版本都是当前生效规则。全局安装时，各项目共用同一已装版本。
 - 有意停在旧规范：不要替换技能包，也不要跑 `npx skills update`。
 - 升级须人确认后再覆盖文件；文档是否迁移，分别按各技能的 spec-upgrade 影响表判定。版本检查用各技能自己的 `--check-skill-update`，不依赖 Node。
 

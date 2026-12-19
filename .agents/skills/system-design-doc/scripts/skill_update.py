@@ -48,9 +48,20 @@ def parse_version_text(text: str) -> Tuple[str, str]:
             version = val
         elif key == "released":
             released = val
-    if not VERSION_RE.match(version) or not DATE_RE.match(released):
+    if not VERSION_RE.match(version) or not valid_released(released):
         return "", ""
     return version, released
+
+
+def valid_released(released: str) -> bool:
+    """`YYYY-MM-DD` 且为真实日历日。"""
+    if not DATE_RE.match(released or ""):
+        return False
+    try:
+        datetime.strptime(released, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 def read_skill_metadata() -> Tuple[str, str]:
@@ -132,6 +143,15 @@ def cache_fresh(cache: Optional[Dict], today: date) -> bool:
     return (today - checked) < timedelta(days=CACHE_DAYS)
 
 
+def cache_for_url(cache: Optional[Dict], url: str) -> Optional[Dict]:
+    """仅当缓存记录的读取点等于当前有效 URL 时才可复用。"""
+    if not cache:
+        return None
+    if str(cache.get("url") or "") != url:
+        return None
+    return cache
+
+
 def fetch_upstream(url: str, timeout: float = 5.0) -> Tuple[str, str, str]:
     """返回 (version, released, error)。"""
     req = urllib.request.Request(
@@ -179,7 +199,7 @@ def check_skill_update(*, force: bool = False, today: Optional[date] = None,
     no_net = os.environ.get("SYSTEM_DESIGN_DOC_NO_NETWORK", "").strip() in (
         "1", "true", "yes")
     url = os.environ.get("SYSTEM_DESIGN_DOC_VERSION_URL", "").strip() or DEFAULT_URL
-    cache = load_cache()
+    cache = cache_for_url(load_cache(), url)
 
     if not force and cache_fresh(cache, today) and cache.get("upstream_version"):
         result["upstream_version"] = str(cache.get("upstream_version") or "")

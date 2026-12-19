@@ -1070,16 +1070,26 @@ def run_skill_update_cases() -> int:
     if err or ver != skill_update.read_skill_metadata()[0]:
         fails.append(("本包 VERSION 契约", err or ver))
 
-    parsed = skill_update.parse_version_text("version: 2.7\nreleased: 2026-12-19\n")
-    if parsed != ("2.7", "2026-12-19"):
+    parsed = skill_update.parse_version_text("version: 2.8\nreleased: 2026-12-19\n")
+    if parsed != ("2.8", "2026-12-19"):
         fails.append(("解析 VERSION", parsed))
     if skill_update.parse_version_text("nope") != ("", ""):
         fails.append(("非法 VERSION 应失败", "parsed"))
+    if skill_update.parse_version_text("version: 2.8\nreleased: 2026-13-40\n") != ("", ""):
+        fails.append(("非法日历日应失败", "2026-13-40"))
+    if skill_update.parse_version_text("version: 2.8\nreleased: 2026-02-30\n") != ("", ""):
+        fails.append(("不存在的日期应失败", "2026-02-30"))
+    if skill_update.parse_version_text("version: 2.8\nreleased: 2024-02-29\n") != (
+            "2.8", "2024-02-29"):
+        fails.append(("闰日应通过", "2024-02-29"))
 
     with tempfile.TemporaryDirectory() as tmp:
         cache = Path(tmp) / "cache.json"
         upstream = Path(tmp) / "VERSION"
+        other = Path(tmp) / "OTHER"
+        missing = Path(tmp) / "MISSING"
         upstream.write_text("version: 2.99\nreleased: 2026-12-20\n", encoding="utf-8")
+        other.write_text("version: 2.01\nreleased: 2026-12-21\n", encoding="utf-8")
         env_keys = {
             "SYSTEM_DESIGN_DOC_UPDATE_CACHE": str(cache),
             "SYSTEM_DESIGN_DOC_VERSION_URL": upstream.resolve().as_uri(),
@@ -1096,6 +1106,23 @@ def run_skill_update_cases() -> int:
             second = skill_update.check_skill_update(force=False, today=date(2026, 12, 20))
             if second.get("source") != "缓存":
                 fails.append(("7 日内应走缓存", second.get("source")))
+            os.environ["SYSTEM_DESIGN_DOC_VERSION_URL"] = other.resolve().as_uri()
+            os.environ["SYSTEM_DESIGN_DOC_NO_NETWORK"] = "1"
+            blocked = skill_update.check_skill_update(force=False, today=date(2026, 12, 20))
+            if blocked.get("status") != "无法查询" or blocked.get("source") != "已关闭网络":
+                fails.append(("关网且读取点已变时不得回退旧缓存", blocked))
+            os.environ["SYSTEM_DESIGN_DOC_NO_NETWORK"] = ""
+            switched = skill_update.check_skill_update(force=False, today=date(2026, 12, 20))
+            if switched.get("source") != "网络" or switched.get("upstream_version") != "2.01":
+                fails.append(("切换读取点后不得复用旧缓存", switched))
+            if switched.get("status") != "已装超前":
+                fails.append(("上游低于已装应为已装超前", switched.get("status")))
+            os.environ["SYSTEM_DESIGN_DOC_VERSION_URL"] = missing.resolve().as_uri()
+            missed = skill_update.check_skill_update(force=False, today=date(2026, 12, 20))
+            if missed.get("status") != "无法查询" or missed.get("upstream_version"):
+                fails.append(("读取点已变且查询失败时不得回退旧缓存", missed))
+            os.environ["SYSTEM_DESIGN_DOC_VERSION_URL"] = upstream.resolve().as_uri()
+            skill_update.check_skill_update(force=True, today=date(2026, 12, 19))
             third = skill_update.check_skill_update(force=False, today=date(2026, 12, 27))
             if third.get("source") != "网络":
                 fails.append(("满 7 日应再查", third.get("source")))
