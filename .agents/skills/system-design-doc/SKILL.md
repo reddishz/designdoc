@@ -8,7 +8,9 @@ description: >
   子系统内部的分层设计、组件（CMP）、编码与产品基线由 design-doc 负责。
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.7"
+  released: "2026-12-19"
+  source: "https://github.com/reddishz/designdoc/tree/master/.agents/skills/system-design-doc"
   author: "designdoc"
   spec-compliance: 遵循 Agent Skills 开放标准
   tags: [system, subsystem, architecture, design, documentation, release, dependency]
@@ -61,7 +63,7 @@ compatibility: 需能访问 `ued/` 系统根；子系统内部校验需 design-d
 ## 运行时步骤
 
 1. 判定结构：`ued/README.md` 含**子系统注册表** → 本技能适用；否则是单系统，改用 `design-doc`。
-2. 按任务路由读对应 workflow 或 rule；按需加载，不一次通读全部文件。
+2. 按任务路由读对应 workflow 或 rule；按需加载，不一次通读全部文件。约定时机按 [skill-update.md](references/skill-update.md) 检查技能包是否落后；有更新只提示。
 3. 变更系统架构职责划分、登记 / 激活 / 废弃子系统、创建系统发布前：先给短计划，停在人审 Checkpoint。
 4. 改完运行：
    ```bash
@@ -92,6 +94,7 @@ compatibility: 需能访问 `ued/` 系统根；子系统内部校验需 design-d
 | 审查系统架构、结构与发布 | [review-system.md](references/workflows/review-system.md) |
 | 版本对齐、依赖冲突、外部依赖 | [version-alignment.md](references/version-alignment.md) |
 | 技能升级后让系统层文档跟随新规范（`system-design-doc版本目标` / 封面 `system-design-doc版本`） | [spec-upgrade.md](references/spec-upgrade.md) |
+| 发现已装技能包是否落后于上游正式源 | [skill-update.md](references/skill-update.md) |
 | 接口兼容性与破坏性变更 | [compatibility.md](references/compatibility.md) |
 | 从旧多应用结构或 v1.x 迁移至 v2.0 | [migration-from-design-doc.md](references/migration-from-design-doc.md) |
 | 子系统内部设计（L0–L6、内部 CMP） | 转 [design-doc](../design-doc/SKILL.md) |
@@ -122,6 +125,7 @@ compatibility: 需能访问 `ued/` 系统根；子系统内部校验需 design-d
 ```bash
 python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued --print-member-commands
+python3 .agents/skills/system-design-doc/scripts/check_system.py --check-skill-update
 python3 .agents/skills/system-design-doc/scripts/tests/run_fixtures.py
 ```
 

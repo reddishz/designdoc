@@ -18,7 +18,7 @@
 
 ## 判定规则
 
-1. **目标与已装不一致**：根 README `system-design-doc版本目标` ≠ 已装版本 → WARNING。
+1. **目标与已装不一致**：根 README `system-design-doc版本目标` ≠ 已装版本 → WARNING。这是「升级未完成」：Agent 只执行已装规则。写新系统文档、定稿、创建系统发布前 MUST 请用户确认目标或退回技能包（见 [skill-update.md](skill-update.md)）。有意停在旧规范时 MUST NOT 只改目标、不换技能包。
 2. **逐篇待迁移**：文档 `system-design-doc版本` 低于根目标 → WARNING，列出该篇。检查器不据版本号大小判定是否需要改内容，以[迁移性质](#迁移性质判定)与影响表为准。
 3. **文档超前**：文档 `system-design-doc版本` 高于已装版本 → ERROR（技能回退或版本不一致）。
 4. **缺失**：系统架构或 `SYS-ADR` 缺 `system-design-doc版本` → WARNING（存量允许，不阻断）。新建文档由模板带入。
@@ -57,6 +57,7 @@
 
 | system-design-doc版本 | 变更项 | 影响对象 | 动作 | 性质 |
 |----------|--------|----------|------|------|
+| 2.7 | 技能包版本发现：本地 `VERSION`+`released`；`--check-skill-update` 对照上游公开 VERSION；7 日缓存；约定时机提示有更新。目标≠已装视为升级未完成。不自动升级、不按跨度下令改文档。配套 design-doc 10.67 | 技能包与检查器；系统层文档封面不改 | `不处理存量` | 维护（发现与提示，不改系统架构语义） |
 | 2.6 | 目录树 glossary 注释改为「产品/领域术语表」；`check_system.py` 文件头版本与 Skill 对齐。配套 design-doc 10.55（禁未收口指称承认本技能为架构概念权威） | 架构描述说明；检查器注释 | `核对即可` | 维护 |
 | 2.5 | 明确与 design-doc 术语分工：不另建系统 glossary、不复制产品术语管理体系；产品概念引用 `ued/glossary.md` / design-doc 权威；架构实体与关系由本技能约束。配套 design-doc 10.54 | 系统架构写法；审查清单；根 README 目标可升 `2.5` | 设计文档：`核对即可` | 维护（口径澄清） |
 | 2.4 | 字段改名（品牌可见）：根 README `规范版本目标`→`system-design-doc版本目标`；系统架构 / SYS-ADR 封面 `规范版本`→`system-design-doc版本`；检查器只认新名。改法见下方[2.4 迁移清单](#24-迁移清单) | 系统根 README；`system-architecture.md`；各 `SYS-ADR-*.md` | **需迁移**（清单逐项） | 维护（仅元信息；依判定第 6 条不写修订记录、不改 `architecture_rev`） |

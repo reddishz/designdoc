@@ -1053,7 +1053,63 @@ def main() -> int:
               for i in c.issues))
 
     print(f"\n{PASS} passed, {FAIL} failed")
-    return 1 if FAIL else 0
+    rc = 1 if FAIL else 0
+    rc |= run_skill_update_cases()
+    return rc
+
+
+def run_skill_update_cases() -> int:
+    """VERSION 契约、缓存节流、上游对照（file URL，不访问外网）。"""
+    import os
+    from datetime import date
+
+    import skill_update  # noqa: E402
+
+    fails = []
+    ver, rel, err = skill_update.read_local_version()
+    if err or ver != skill_update.read_skill_metadata()[0]:
+        fails.append(("本包 VERSION 契约", err or ver))
+
+    parsed = skill_update.parse_version_text("version: 2.7\nreleased: 2026-12-19\n")
+    if parsed != ("2.7", "2026-12-19"):
+        fails.append(("解析 VERSION", parsed))
+    if skill_update.parse_version_text("nope") != ("", ""):
+        fails.append(("非法 VERSION 应失败", "parsed"))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = Path(tmp) / "cache.json"
+        upstream = Path(tmp) / "VERSION"
+        upstream.write_text("version: 2.99\nreleased: 2026-12-20\n", encoding="utf-8")
+        env_keys = {
+            "SYSTEM_DESIGN_DOC_UPDATE_CACHE": str(cache),
+            "SYSTEM_DESIGN_DOC_VERSION_URL": upstream.resolve().as_uri(),
+            "SYSTEM_DESIGN_DOC_NO_NETWORK": "",
+        }
+        old = {k: os.environ.get(k) for k in env_keys}
+        try:
+            os.environ.update(env_keys)
+            first = skill_update.check_skill_update(force=True, today=date(2026, 12, 19))
+            if first.get("status") != "有更新" or first.get("upstream_version") != "2.99":
+                fails.append(("强制查询应发现上游 2.99", first))
+            if first.get("source") != "网络":
+                fails.append(("强制查询来源应为网络", first.get("source")))
+            second = skill_update.check_skill_update(force=False, today=date(2026, 12, 20))
+            if second.get("source") != "缓存":
+                fails.append(("7 日内应走缓存", second.get("source")))
+            third = skill_update.check_skill_update(force=False, today=date(2026, 12, 27))
+            if third.get("source") != "网络":
+                fails.append(("满 7 日应再查", third.get("source")))
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    for name, detail in fails:
+        print(f"  FAIL 技能包版本发现：{name}：{detail}")
+    print(f"技能包版本发现用例{'全部通过' if not fails else '有失败'}")
+    return 1 if fails else 0
 
 
 def re_match_h1(line: str) -> bool:

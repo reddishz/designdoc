@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.66"
+  version: "10.67"
   released: "2026-12-19"
   source: "https://github.com/reddishz/designdoc/tree/master/.agents/skills/design-doc"
   author: "designdoc"

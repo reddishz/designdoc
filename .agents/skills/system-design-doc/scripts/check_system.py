@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""系统 / 子系统结构与架构一致性检查器（system-design-doc v2.6）。
+"""系统 / 子系统结构与架构一致性检查器（system-design-doc v2.7）。
 
 只检查系统级架构权威与编排，不检查子系统文档内部规则：
 
 - 系统根 README：5 列子系统注册表、当前结构、架构入口、发布索引、`system-design-doc版本目标`（与已装规范比对）；系统架构与 SYS-ADR 的逐篇 `system-design-doc版本`（缺失 / 超前 / 待迁移）；
+- 技能包 VERSION 与 SKILL.md 版本/日期一致；`--check-skill-update` 对照上游公开 VERSION（规则见 `references/skill-update.md`）；
   根上不得有产品版本 / 基线 / L0–L6 / 全局设计索引
 - 系统架构（ued/architecture/）：独立扫描通道，与子系统文档完全隔离；
   校验 system-architecture.md 元信息、必选章节、职责分配覆盖、系统交互契约、
@@ -42,6 +43,15 @@ VERSION_RE = re.compile(r"^v(\d+)\.(\d+)$")
 SPEC_VERSION_RE = re.compile(r"^\d+\.\d+$")
 SPEC_VERSION_META = re.compile(r'^\s+version:\s*"?(\d+\.\d+)"?\s*$', re.M)
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from skill_update import (  # noqa: E402
+    check_skill_update,
+    format_report as format_skill_update_report,
+    local_contract_error,
+)
 
 
 def spec_version_key(ver: str) -> Tuple[int, ...]:
@@ -664,6 +674,9 @@ class SystemChecker:
     # ---------------------------------------------------------------- 结构
 
     def check_structure(self) -> None:
+        contract_err = local_contract_error()
+        if contract_err:
+            self.add("ERROR", "技能包 VERSION 契约失败", contract_err)
         if not self.ued_path.is_dir():
             return
         if self.meta.get("doc_mode"):
@@ -2063,7 +2076,28 @@ def main() -> int:
     parser.add_argument("-v", "--verbose", action="store_true", help="显示详细信息")
     parser.add_argument("--print-member-commands", action="store_true",
                         help="打印每个子系统的 design-doc 校验命令")
+    parser.add_argument("--check-skill-update", action="store_true",
+                        help="对照上游公开 VERSION，报告已装技能包是否落后（不阻断；"
+                             "7 日内默认用缓存。规则见 references/skill-update.md）")
+    parser.add_argument("--force-skill-update", action="store_true",
+                        help="配合 --check-skill-update：忽略缓存，强制查询上游")
     args = parser.parse_args()
+
+    if args.check_skill_update:
+        target = ""
+        readme = Path(args.path) / "README.md"
+        if readme.is_file():
+            try:
+                text = readme.read_text(encoding="utf-8")
+            except OSError:
+                text = ""
+            m = re.search(
+                r"\|\s*system-design-doc版本目标\s*\|\s*([0-9]+\.[0-9]+)\s*\|", text)
+            if m:
+                target = m.group(1)
+        result = check_skill_update(force=args.force_skill_update, target=target)
+        print(format_skill_update_report(result))
+        return 1 if result.get("local_error") else 0
 
     checker = SystemChecker(args.path)
     checker.load()

@@ -2,7 +2,9 @@
 
 本技能以源码发布：默认分支上的正式提交即当前发布。项目把技能包拷进仓库后，本地不会自动知道上游已前进。本文规定如何发现落后、何时提示、以及人确认后如何对齐。文档迁移仍走 [spec-upgrade.md](spec-upgrade.md)。
 
-skills.sh 或其他外部安装器的集成不在本版范围内。更早、尚未包含本机制的拷贝无法凭空获得检查能力，不在本文补救。
+安装可用复制、链接，或 `npx skills add`（见仓库 README）。无论哪条通道，**已装 = 生效**；`npx skills update` 与手工替换一样，须人确认后才覆盖。版本检查不依赖 Node 或 skills CLI。`system-design-doc` 使用同一套发现与对齐口径，版本号与读取点各自独立。
+
+更早、尚未包含本机制的拷贝无法凭空获得检查能力，不在本文补救。
 
 ## 版本模型
 
@@ -24,7 +26,7 @@ skills.sh 或其他外部安装器的集成不在本版范围内。更早、尚�
 本包根目录 [VERSION](../VERSION) 与 `SKILL.md` 的 `metadata.version` / `metadata.released` **MUST** 同版本、同日期。取值：`version` 为裸数字 `主.次`；`released` 为 `YYYY-MM-DD`。
 
 ```text
-version: 10.66
+version: 10.67
 released: 2026-12-19
 ```
 

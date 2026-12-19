@@ -3,8 +3,8 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.66-blue.svg)](./.agents/skills/design-doc/SKILL.md)
-[![Skill](https://img.shields.io/badge/system--design--doc-v2.6-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.67-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/system--design--doc-v2.7-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.67 | 安装说明补 `npx skills add`；版本发现与对齐同样落到 system-design-doc v2.7 |
 | v10.66 | 落实设计卡住时向用户提示反馈：GitHub Issues 或邮件 |
 | v10.65 | 技能包版本发现：VERSION/released、上游对照、约定时机提示 |
 | v10.64 | L1 出处可定位；STK 实质差异拆分；场景优先级不继承 FR；矩阵不适用须理由 |
@@ -114,7 +115,30 @@
 
 ### 1. 安装
 
-把本仓库的 `.agents/skills/design-doc/` 复制或链接到你项目的 `.agents/skills/design-doc/`。项目由多个子系统组成时，同时复制 `.agents/skills/system-design-doc/`；两个 skill 规则独立，各自带检查器。
+把技能装进**当前项目**的 `.agents/skills/`。单系统装 `design-doc`；多子系统同时装 `system-design-doc`。两个 skill 规则独立，各自带检查器。
+
+复制或链接：
+
+```bash
+# 在你的项目根执行；路径按本仓库实际位置改
+cp -R /path/to/designdoc/.agents/skills/design-doc .agents/skills/design-doc
+# 多子系统再加：
+# cp -R /path/to/designdoc/.agents/skills/system-design-doc .agents/skills/system-design-doc
+```
+
+或用 skills CLI（需 Node.js），在项目根执行：
+
+```bash
+npx skills add reddishz/designdoc --skill design-doc
+# 多子系统再加：
+npx skills add reddishz/designdoc --skill system-design-doc
+```
+
+- 装到项目内 `.agents/skills/`，不要用 `-g` 装到用户目录：检查命令和接入说明都按项目内路径写。
+- 装上技能不等于项目已接入。还须按 design-doc 写入根 `AGENTS.md` 托管块。
+- 复制、链接、`npx skills add` 三条通道效果相同：已装版本就是当前生效规则。
+- 有意停在旧规范：不要替换技能包，也不要跑 `npx skills update`。
+- 升级须人确认后再覆盖文件；文档是否迁移，分别按各技能的 spec-upgrade 影响表判定。版本检查用各技能自己的 `--check-skill-update`，不依赖 Node。
 
 ### 2. 开始写
 
@@ -152,6 +176,7 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 ```
 python3 .agents/skills/design-doc/scripts/check_docs.py -p ued/{子系统} --glossary ued/glossary.md
 python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
+python3 .agents/skills/system-design-doc/scripts/check_system.py --check-skill-update
 ```
 
 改标题或作废某条编码前，加上 `--refs {编码}` 可列出它出现过的所有位置。
@@ -211,6 +236,8 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [术语与概念](./.agents/skills/design-doc/references/glossary-conventions.md)
 - [产品版本与基线](./.agents/skills/design-doc/references/product-version.md)
 - [design-doc版本与逐篇迁移](./.agents/skills/design-doc/references/spec-upgrade.md)
+- [design-doc 技能包版本发现](./.agents/skills/design-doc/references/skill-update.md)
+- [system-design-doc 技能包版本发现](./.agents/skills/system-design-doc/references/skill-update.md)
 - [使用卡点与反馈](./.agents/skills/design-doc/references/feedback.md)
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)

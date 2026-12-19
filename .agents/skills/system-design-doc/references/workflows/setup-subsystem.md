@@ -21,6 +21,8 @@ AI **MUST NOT** 自行完成上述动作。
 
 ## 新建并登记
 
+开始前按 [skill-update.md](../skill-update.md) 做一次技能包版本检查（可用缓存）；有更新只提示，不阻断登记。目标 ≠ 已装时先请用户确认。
+
 1. **定键**：`^[a-z][a-z0-9-]*$`；不可与现有键、保留名（`architecture`、`releases`、`references`、`assets`、`deprecated`、`baselines`、`glossary`）冲突。键登记后不可改、不可复用。
 2. **定目录**：`ued/{目录}/`，单层、唯一；不必等于键，但建议一致。
 3. **定前缀**：需要全局唯一编码时给 `[A-Z][A-Z0-9]{1,4}`（**MUST NOT** 为 `SYS`）；不需要则留空。前缀全系统唯一、不得复用。
