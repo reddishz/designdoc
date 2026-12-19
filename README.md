@@ -3,7 +3,7 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.65-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.66-blue.svg)](./.agents/skills/design-doc/SKILL.md)
 [![Skill](https://img.shields.io/badge/system--design--doc-v2.6-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.66 | 落实设计卡住时向用户提示反馈：GitHub Issues 或邮件 |
 | v10.65 | 技能包版本发现：VERSION/released、上游对照、约定时机提示 |
 | v10.64 | L1 出处可定位；STK 实质差异拆分；场景优先级不继承 FR；矩阵不适用须理由 |
 | v10.63 | 访谈/故事/纪要不另立「素材」；要素融入 L1 STK/SCN/CON |
@@ -210,6 +211,7 @@ python3 .agents/skills/system-design-doc/scripts/check_system.py -p ued
 - [术语与概念](./.agents/skills/design-doc/references/glossary-conventions.md)
 - [产品版本与基线](./.agents/skills/design-doc/references/product-version.md)
 - [design-doc版本与逐篇迁移](./.agents/skills/design-doc/references/spec-upgrade.md)
+- [使用卡点与反馈](./.agents/skills/design-doc/references/feedback.md)
 - [审核指南](./.agents/skills/design-doc/references/review-guidelines.md)
 - [检查脚本](./.agents/skills/design-doc/scripts/check_docs.py)
 

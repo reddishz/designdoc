@@ -24,7 +24,7 @@ skills.sh 或其他外部安装器的集成不在本版范围内。更早、尚�
 本包根目录 [VERSION](../VERSION) 与 `SKILL.md` 的 `metadata.version` / `metadata.released` **MUST** 同版本、同日期。取值：`version` 为裸数字 `主.次`；`released` 为 `YYYY-MM-DD`。
 
 ```text
-version: 10.65
+version: 10.66
 released: 2026-12-19
 ```
 

@@ -31,6 +31,7 @@
 | [security-threat-analysis.md](security-threat-analysis.md) | 信息安全威胁识别（STRIDE）：适用条件、分析步骤、与现有类型的承接、边界 |
 | [spec-upgrade.md](spec-upgrade.md) | design-doc版本（逐篇）、作用域design-doc版本目标、基线 `design_doc_version`、升级影响表 |
 | [skill-update.md](skill-update.md) | 已装技能包与上游正式源的版本发现、节流与对齐 |
+| [feedback.md](feedback.md) | 落实设计时的规范卡点、向用户提示反馈、授权起草与 GitHub/邮件入口 |
 | [item-deprecation.md](item-deprecation.md) | 细项废弃 |
 | [doc-deprecation.md](doc-deprecation.md) | 整份文档废弃与归档 |
 | [glossary-conventions.md](glossary-conventions.md) | 产品概念与术语管理（T1–T6）；与 system-design-doc 架构命名分界 |

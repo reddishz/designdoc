@@ -14,7 +14,7 @@ description: >
   亦用于创建、审查、更新设计文档与产品基线。
 license: MIT
 metadata:
-  version: "10.65"
+  version: "10.66"
   released: "2026-12-19"
   source: "https://github.com/reddishz/designdoc/tree/master/.agents/skills/design-doc"
   author: "designdoc"
@@ -78,6 +78,7 @@ compatibility: 需能访问 ued/ 目录
 4. 解冻、废弃、批量编码或动基线前：先短计划，人审停点见各 workflow 的 Checkpoint。
 5. 改完跑 `check_docs.py`；通过≠语义正确。子系统校验用 `--glossary ued/glossary.md`；检查器按系统注册表只读解析其他子系统的文档编码与术语块，仅用于术语表 `定义位置`。
 6. **仅当**本轮改过 `ued/`、要定稿/提交、或有基线漂移须询问时，再加载 [lifecycle.md](references/workflows/lifecycle.md) 走 Checkpoint 5；未改设计文档则不必读 lifecycle。
+7. 落实设计时若已按现有规则落槽仍卡住，且卡住的是规范表达而非本项目未想清：加载 [feedback.md](references/feedback.md) 向用户提示反馈；不阻断当前工作。
 
 ## 任务路由
 
@@ -95,6 +96,7 @@ compatibility: 需能访问 ued/ 目录
 | 基线 PATCH / MINOR / MAJOR | [baseline-change.md](references/workflows/baseline-change.md) |
 | 技能升级后让已有文档跟随新规范（`design-doc版本` / `design-doc版本目标`） | [spec-upgrade.md](references/spec-upgrade.md) |
 | 发现已装技能包是否落后于上游正式源 | [skill-update.md](references/skill-update.md) |
+| 落实设计时规范卡点 / 用户要反馈 design-doc | [feedback.md](references/feedback.md) |
 | 写/改 EVAL | [eval-report-profile.md](references/eval-report-profile.md) + 模板 [eval.md](assets/templates/eval.md) |
 | 维护术语表 / 定义术语 / 术语冲突 / 是否新概念 / 禁未收口叫法 | [glossary-conventions.md](references/glossary-conventions.md)（含 T1–T6 与判定流程）+ 模板 [glossary.md](assets/templates/glossary.md) |
 | 产品设计资产（Logo / 图标 / 插画等非文档交付物） | [design-assets.md](references/design-assets.md) |
@@ -176,3 +178,4 @@ python3 .agents/skills/design-doc/scripts/tests/run_fixtures.py
 - **改功能/修 bug 直接改代码？** → 有 `ued/` 或项目声明采用本技能时否；先过 [Gate](references/workflows/before-code-change.md)  
 - **新项目还没有 `ued/` 怎么办？** → 先接入：根 `AGENTS.md` 写入托管块，并按使用的宿主接上常驻入口（见 [project-agents-guide.md](references/project-agents-guide.md)），再起草设计；检查器无 `ued/` 时仍检查 AGENTS  
 - **冲突听谁的？** → 不允许并存；当轮修正（见上文「一致性」）  
+- **规范落不进、场景写不进怎么办？** → 先按现有规则落槽；仍卡住则按 [feedback.md](references/feedback.md) 提示用户，可起草后由用户发 GitHub 或邮件  

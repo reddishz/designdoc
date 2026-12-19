@@ -29,4 +29,4 @@ python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 
 ## 读多少
 
-只读 `SKILL.md` + 本卡 + 上表对应的**一个** workflow，再按该 workflow 的「MUST 另读」打开单点规则。其余文件按需，不整包预读。
+只读 `SKILL.md` + 本卡 + 上表对应的**一个** workflow，再按该 workflow 的「MUST 另读」打开单点规则。其余文件按需，不整包预读。落实中规范卡点再读 [feedback.md](feedback.md)。
