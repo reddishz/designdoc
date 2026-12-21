@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -123,12 +124,17 @@ def load_cache() -> Optional[Dict]:
 
 def save_cache(payload: Dict) -> None:
     path = cache_path()
+    tmp = path.with_name(path.name + ".tmp")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-                        encoding="utf-8")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                       encoding="utf-8")
+        os.replace(tmp, path)
     except OSError:
-        pass
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
 
 
 def cache_fresh(cache: Optional[Dict], today: date) -> bool:
@@ -157,7 +163,8 @@ def fetch_upstream(url: str, timeout: float = 5.0) -> Tuple[str, str, str]:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             text = resp.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError,
+            http.client.HTTPException) as exc:
         return "", "", f"无法查询上游：{exc}"
     version, released = parse_version_text(text)
     if not version:

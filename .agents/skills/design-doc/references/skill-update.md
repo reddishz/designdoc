@@ -10,7 +10,7 @@
 
 | 概念 | 含义 |
 |------|------|
-| **已装版本** | 当前生效的本技能包版本（项目内或用户目录全局安装）。Agent **只执行**这一版规则 |
+| **已装版本** | 当前生效的本技能包版本（项目内或用户目录全局安装）。Agent **只执行**这一版规则。同一项目同时存在项目内与全局副本时，以项目内副本为该项目已装版本；项目接入仍以项目内为准 |
 | **项目目标** | 作用域 README `design-doc版本目标`。常态 **MUST** 等于已装版本 |
 | **文档版本** | 该篇 `design-doc版本`。可暂时落后于目标 |
 | **上游版本** | 正式源上 [VERSION](../VERSION) 所载版本 |
@@ -26,8 +26,8 @@
 本包根目录 [VERSION](../VERSION) 与 `SKILL.md` 的 `metadata.version` / `metadata.released` **MUST** 同版本、同日期。取值：`version` 为裸数字 `主.次`；`released` 为真实日历日 `YYYY-MM-DD`。
 
 ```text
-version: 10.68
-released: 2026-12-19
+version: 10.69
+released: 2026-12-21
 ```
 
 上游读取点（当前）：
@@ -36,7 +36,7 @@ released: 2026-12-19
 
 机器 **MUST NOT** 解析 README 充当版本接口。可用环境变量 `DESIGN_DOC_VERSION_URL` 改读取点；`DESIGN_DOC_NO_NETWORK=1` 关闭网络检查。
 
-只读取该公开文件。请求不携带项目名、路径、文档内容或用户标识。访问公开 URL 仍会留下常规网络元信息（如 IP、时间）。网络失败 **MUST NOT** 阻断本地工作。
+只读取该公开文件。请求不携带项目名、路径、文档内容或用户标识。访问公开 URL 仍会留下常规网络元信息（如 IP、时间）。网络失败（含超时、畸形或截断的 HTTP 响应）**MUST NOT** 阻断本地工作，也 **MUST NOT** 以未捕获异常退出。无同一读取点缓存时，结果记为 `无法查询`；有缓存则标明来自缓存。
 
 ## 检查
 
@@ -46,6 +46,8 @@ released: 2026-12-19
 python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update
 python3 .agents/skills/design-doc/scripts/check_docs.py --check-skill-update --force-skill-update
 ```
+
+`--force-skill-update` **MUST** 与 `--check-skill-update` 一起使用。`--check-skill-update` **MUST NOT** 与 `--check-templates`、`--instantiate`、`--bump-product`、`--print-release-version`、`--cross-scope-deps`、`--refs` 同用。误用时检查器直接报错，**MUST NOT** 改跑其他检查。作用域 README 的 `design-doc版本目标` 按全量检查同一套口径读取：先忽略围栏代码，再做表解析与 `norm`（去掉 `*` 与反引号）。
 
 比较已装版本与上游版本，结果四态：`已对齐` / `有更新` / `无法查询` / `已装超前`。另报告本地 `VERSION` 与 `SKILL.md` 是否一致，以及（若给了作用域）目标是否等于已装。
 

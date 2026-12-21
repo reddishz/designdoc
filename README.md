@@ -3,8 +3,8 @@
 与 AI 协作编写标准化的产品设计文档：分层清楚、编码可追溯；定稿并进入当前产品基线后，才作为实现依据。
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Skill](https://img.shields.io/badge/design--doc-v10.68-blue.svg)](./.agents/skills/design-doc/SKILL.md)
-[![Skill](https://img.shields.io/badge/system--design--doc-v2.8-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/design--doc-v10.69-blue.svg)](./.agents/skills/design-doc/SKILL.md)
+[![Skill](https://img.shields.io/badge/system--design--doc-v2.9-blue.svg)](./.agents/skills/system-design-doc/SKILL.md)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Standard-green.svg)](https://agentskills.io/specification)
 
 把本仓库的 skill 装进项目后，直接对 AI 说「写一份 L4 系统设计」即可。多数项目从需求（L2）和系统设计（L4）起步，不必一次生成全套。单系统用 `design-doc`；由多个子系统组成的系统另加 `system-design-doc` 管注册表、依赖钉住与系统发布。
@@ -45,6 +45,7 @@
 
 | 版本 | 主要变化 |
 |------|----------|
+| v10.69 | 版本发现把畸形/截断 HTTP 收成可报告结果；误用检查开关直接报错；目标版本按全量检查口径读取并忽略围栏内示意表。全局安装仍允许，但项目接入与已装版本以项目内技能目录为准（配套 system-design-doc v2.9） |
 | v10.68 | 版本发现缓存绑定读取点；发布日须为真实日期；对照结果补 `已装超前`；安装说明不再禁止全局安装（配套 system-design-doc v2.8） |
 | v10.67 | 安装说明补 `npx skills add`；版本发现与对齐同样落到 system-design-doc v2.7 |
 | v10.66 | 落实设计卡住时向用户提示反馈：GitHub Issues 或邮件 |
@@ -136,9 +137,9 @@ npx skills add reddishz/designdoc --skill system-design-doc
 ```
 
 - 项目安装是默认：技能随仓库走，协作者拿到同一版。需要本机各项目共用时，用 `npx skills add ... -g` 装到用户目录即可。
-- 下文检查命令和接入说明按项目内路径写。全局安装时，改成实际技能目录再跑。
-- 装上技能不等于项目已接入。还须按 design-doc 写入根 `AGENTS.md` 托管块。
-- 复制、链接、项目级或全局的 `npx skills add`，已装版本都是当前生效规则。全局安装时，各项目共用同一已装版本。
+- 下文检查命令按项目内路径写。只做了全局安装时，把命令里的技能目录改成实际安装位置再跑。
+- 装上技能不等于项目已接入。项目接入仍要求技能位于该项目的 `.agents/skills/`：根 `AGENTS.md` 托管块和 Cursor 常驻规则写死这一路径，且托管块正文须与技能块源逐字一致，不能靠改路径迁就全局安装。全局安装不能替代项目内这份目录。
+- 复制、链接、项目级或全局的 `npx skills add`，已装版本都是当前生效规则。同一项目同时有项目内与全局副本时，以项目内副本为该项目已装版本。仅全局安装、项目内没有副本时，各项目共用该全局已装版本；升级该全局包会同时改变这些项目的已装。若某项目的 `design-doc版本目标` 仍钉在旧版，即进入「升级未完成」，须确认改目标或退回技能包。
 - 有意停在旧规范：不要替换技能包，也不要跑 `npx skills update`。
 - 升级须人确认后再覆盖文件；文档是否迁移，分别按各技能的 spec-upgrade 影响表判定。版本检查用各技能自己的 `--check-skill-update`，不依赖 Node。
 

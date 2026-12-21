@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""系统 / 子系统结构与架构一致性检查器（system-design-doc v2.8）。
+"""系统 / 子系统结构与架构一致性检查器（system-design-doc v2.9）。
 
 只检查系统级架构权威与编排，不检查子系统文档内部规则：
 
@@ -2069,6 +2069,27 @@ class SystemChecker:
         return cmds
 
 
+def read_skill_update_target(scope: Path) -> str:
+    """从系统根 README 读 `system-design-doc版本目标`。先忽略围栏代码，再按 `parse_meta` / `norm`。"""
+    readme = Path(scope) / "README.md"
+    if not readme.is_file():
+        return ""
+    try:
+        lines = mask_fences(readme.read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+    raw = norm(parse_meta(lines).get("system-design-doc版本目标") or "")
+    return raw if SPEC_VERSION_RE.match(raw) else ""
+
+
+def reject_skill_update_cli(parser, args) -> None:
+    """版本检查独占一组开关；误用直接报错，不静默改跑别的检查。"""
+    if args.force_skill_update and not args.check_skill_update:
+        parser.error("--force-skill-update 只能与 --check-skill-update 一起使用")
+    if args.check_skill_update and args.print_member_commands:
+        parser.error("--check-skill-update 不能与 --print-member-commands 同时使用")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SystemDesignDoc 系统检查工具")
     parser.add_argument("-p", "--path", default="./ued", help="系统根 ued/ 路径")
@@ -2082,19 +2103,10 @@ def main() -> int:
     parser.add_argument("--force-skill-update", action="store_true",
                         help="配合 --check-skill-update：忽略缓存，强制查询上游")
     args = parser.parse_args()
+    reject_skill_update_cli(parser, args)
 
     if args.check_skill_update:
-        target = ""
-        readme = Path(args.path) / "README.md"
-        if readme.is_file():
-            try:
-                text = readme.read_text(encoding="utf-8")
-            except OSError:
-                text = ""
-            m = re.search(
-                r"\|\s*system-design-doc版本目标\s*\|\s*([0-9]+\.[0-9]+)\s*\|", text)
-            if m:
-                target = m.group(1)
+        target = read_skill_update_target(Path(args.path))
         result = check_skill_update(force=args.force_skill_update, target=target)
         print(format_skill_update_report(result))
         return 1 if result.get("local_error") else 0

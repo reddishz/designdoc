@@ -16,7 +16,7 @@ design-doc 面向所有支持 skill 的宿主（Cursor、Codex、Claude Code、Q
 接入（或「检查接入」）按下列顺序逐项确认，缺哪项补哪项。每次写入前都要向用户说明内容并取得确认：
 
 1. 确认项目采用 design-doc：存在设计目录（默认 `ued/`），或用户明确要采用但尚未建立。若已有产品/文档/代码、要从现状纳入设计，接入后的首轮设计落盘走 [reverse-from-existing.md](workflows/reverse-from-existing.md)，勿当绿田全量 `create-document`。
-2. 确认技能已安装：技能目录下有 `SKILL.md`（本项目安装于 `.agents/skills/design-doc/`）。按 [skill-update.md](skill-update.md) 做一次技能包版本检查（可用缓存）；有更新只提示，不阻断接入。
+2. 确认技能已安装：项目内 `.agents/skills/design-doc/SKILL.md` 存在。全局安装只让本机宿主发现技能，**不**替代项目内这份目录；托管块与常驻规则写死项目内路径，且正文须与块源逐字一致，**MUST NOT** 为全局安装改路径。按 [skill-update.md](skill-update.md) 做一次技能包版本检查（可用缓存）；有更新只提示，不阻断接入。
 3. 根 `AGENTS.md` 含托管块，块号与正文与已装技能一致（见下文「写入规则」）。
 4. 宿主适配：按用户使用的宿主，确认其常驻入口已接上（见「宿主适配」）。未启用的宿主不必检查。
 5. 有旧式章节（上一版指南生成的「设计文档优先」）则迁移，见「旧式章节迁移」。

@@ -1126,6 +1126,10 @@ def run_skill_update_cases() -> int:
             third = skill_update.check_skill_update(force=False, today=date(2026, 12, 27))
             if third.get("source") != "网络":
                 fails.append(("满 7 日应再查", third.get("source")))
+            if cache.is_file():
+                leftover = list(cache.parent.glob("*.tmp"))
+                if leftover:
+                    fails.append(("缓存写入后不应留下临时文件", leftover))
         finally:
             for k, v in old.items():
                 if v is None:
@@ -1133,10 +1137,120 @@ def run_skill_update_cases() -> int:
                 else:
                     os.environ[k] = v
 
+    fails.extend(_skill_update_truncated_http_fails(skill_update))
+    fails.extend(_skill_update_cli_fails())
+
     for name, detail in fails:
         print(f"  FAIL 技能包版本发现：{name}：{detail}")
     print(f"技能包版本发现用例{'全部通过' if not fails else '有失败'}")
     return 1 if fails else 0
+
+
+def _skill_update_truncated_http_fails(mod):
+    """上游声明的长度大于实写字节时，须落入无法查询，不得抛 HTTPException。"""
+    import os
+    import threading
+    from datetime import date
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class _Truncated(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b"version: 2.99\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", "500")
+            self.end_headers()
+            self.wfile.write(body)
+            self.close_connection = True
+
+        def log_message(self, *_args):
+            return
+
+    fails = []
+    httpd = HTTPServer(("127.0.0.1", 0), _Truncated)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_keys = {
+                "SYSTEM_DESIGN_DOC_UPDATE_CACHE": str(Path(tmp) / "cache.json"),
+                "SYSTEM_DESIGN_DOC_VERSION_URL":
+                    f"http://127.0.0.1:{httpd.server_address[1]}/VERSION",
+                "SYSTEM_DESIGN_DOC_NO_NETWORK": "",
+            }
+            old = {k: os.environ.get(k) for k in env_keys}
+            try:
+                os.environ.update(env_keys)
+                try:
+                    result = mod.check_skill_update(force=True, today=date(2026, 12, 21))
+                except Exception as exc:  # noqa: BLE001
+                    fails.append(("截断响应不得抛异常", type(exc).__name__))
+                else:
+                    if result.get("status") != "无法查询":
+                        fails.append(("截断响应应为无法查询", result))
+                    if "无法查询上游" not in str(result.get("hint") or ""):
+                        fails.append(("截断响应应说明无法查询上游", result.get("hint")))
+            finally:
+                for k, v in old.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    return fails
+
+
+def _skill_update_cli_fails():
+    """误用版本检查开关须直接失败；目标版本按 parse_meta / norm 口径读取。"""
+    import os
+    import subprocess
+
+    fails = []
+    checker = SKILL / "scripts" / "check_system.py"
+    force_only = subprocess.run(
+        [sys.executable, str(checker), "--force-skill-update"],
+        capture_output=True, text=True)
+    if force_only.returncode == 0 or "force-skill-update" not in (
+            force_only.stderr + force_only.stdout):
+        fails.append(("--force-skill-update 单独使用应报错",
+                      (force_only.returncode, force_only.stderr[-200:])))
+    mixed = subprocess.run(
+        [sys.executable, str(checker), "--print-member-commands",
+         "--check-skill-update"],
+        capture_output=True, text=True)
+    mixed_out = mixed.stderr + mixed.stdout
+    if mixed.returncode == 0 or "不能与" not in mixed_out:
+        fails.append(("--print-member-commands 与 --check-skill-update 同用应报错",
+                      (mixed.returncode, mixed_out[-200:])))
+    with tempfile.TemporaryDirectory() as tmp:
+        scope = Path(tmp) / "ued"
+        scope.mkdir()
+        (scope / "README.md").write_text(
+            "# t\n\n| 字段 | 值 |\n|------|----|\n"
+            "| project_name | t |\n| system-design-doc版本目标 | **2.7** |\n",
+            encoding="utf-8")
+        env = os.environ.copy()
+        env["SYSTEM_DESIGN_DOC_NO_NETWORK"] = "1"
+        env["SYSTEM_DESIGN_DOC_UPDATE_CACHE"] = str(Path(tmp) / "cache.json")
+        proc = subprocess.run(
+            [sys.executable, str(checker), "-p", str(scope), "--check-skill-update"],
+            capture_output=True, text=True, env=env)
+        if "项目目标：2.7" not in proc.stdout:
+            fails.append(("加粗目标版本应按 norm 读出", proc.stdout))
+        (scope / "README.md").write_text(
+            "# t\n\n| 字段 | 值 |\n|------|----|\n"
+            "| project_name | t |\n| system-design-doc版本目标 | 2.7 |\n\n"
+            "```markdown\n| 字段 | 值 |\n|------|----|\n"
+            "| system-design-doc版本目标 | 99.99 |\n```\n",
+            encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(checker), "-p", str(scope), "--check-skill-update"],
+            capture_output=True, text=True, env=env)
+        if "项目目标：2.7" not in proc.stdout or "99.99" in proc.stdout:
+            fails.append(("围栏内假目标不得覆盖真实目标", proc.stdout))
+    return fails
 
 
 def re_match_h1(line: str) -> bool:

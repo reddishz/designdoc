@@ -6053,6 +6053,54 @@ def release_target_version(checker: "DesignDocChecker") -> str:
     return fv[1:]
 
 
+def read_skill_update_target(scope: Path) -> str:
+    """从作用域 README 读 `design-doc版本目标`。先忽略围栏代码，再按全量检查的表解析 + `norm`。"""
+    readme = Path(scope) / "README.md"
+    if not readme.is_file():
+        return ""
+    try:
+        lines = mask_fences(readme.read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+    meta: Dict[str, str] = {}
+    for _idx, header, rows in iter_tables(lines):
+        if len(header) != 2:
+            continue
+        if norm(header[0]) not in ("属性", "字段"):
+            continue
+        for _row_idx, cells in rows:
+            if len(cells) < 2:
+                continue
+            key = norm(cells[0])
+            if key and key not in meta:
+                meta[key] = norm(cells[1])
+    raw = (meta.get("design-doc版本目标") or "").strip()
+    return raw if SPEC_VERSION_RE.match(raw) else ""
+
+
+def reject_skill_update_cli(parser, args) -> None:
+    """版本检查独占一组开关；误用直接报错，不静默改跑别的检查。"""
+    if args.force_skill_update and not args.check_skill_update:
+        parser.error("--force-skill-update 只能与 --check-skill-update 一起使用")
+    if not args.check_skill_update:
+        return
+    conflicts = []
+    if args.check_templates:
+        conflicts.append("--check-templates")
+    if args.instantiate:
+        conflicts.append("--instantiate")
+    if args.bump_product:
+        conflicts.append("--bump-product")
+    if args.print_release_version:
+        conflicts.append("--print-release-version")
+    if args.cross_scope_deps:
+        conflicts.append("--cross-scope-deps")
+    if args.refs:
+        conflicts.append("--refs")
+    if conflicts:
+        parser.error("--check-skill-update 不能与 " + "、".join(conflicts) + " 同时使用")
+
+
 def main() -> int:
     """命令行入口。"""
     import argparse
@@ -6099,6 +6147,7 @@ def main() -> int:
     parser.add_argument("--force-skill-update", action="store_true",
                         help="配合 --check-skill-update：忽略缓存，强制查询上游")
     args = parser.parse_args()
+    reject_skill_update_cli(parser, args)
 
     if args.check_templates:
         tpl_checker = TemplateChecker()
@@ -6106,16 +6155,7 @@ def main() -> int:
         return tpl_checker.print_summary()
 
     if args.check_skill_update:
-        target = ""
-        readme = Path(args.path) / "README.md"
-        if readme.is_file():
-            try:
-                text = readme.read_text(encoding="utf-8")
-            except OSError:
-                text = ""
-            m = re.search(r"\|\s*design-doc版本目标\s*\|\s*([0-9]+\.[0-9]+)\s*\|", text)
-            if m:
-                target = m.group(1)
+        target = read_skill_update_target(Path(args.path))
         result = check_skill_update(force=args.force_skill_update, target=target)
         print(format_skill_update_report(result))
         return 1 if result.get("local_error") else 0
